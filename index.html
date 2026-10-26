@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas</title>
+<style>
+  :root { --bg:#101216; --surface:#171a20; --text:#e8e9eb; --dim:#9aa0aa; --accent:#5b8cff; --done:#7bc47f; --border:rgba(255,255,255,0.09); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  .wrap { max-width:760px; margin:0 auto; padding:36px 20px 70px; }
+  h1 { font-size:30px; letter-spacing:-0.02em; margin-bottom:4px; }
+  .sub { color:var(--dim); font-size:14px; margin-bottom:26px; }
+  .stats { display:flex; gap:12px; margin-bottom:26px; flex-wrap:wrap; }
+  .stat { flex:1; min-width:130px; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px 18px; }
+  .stat b { display:block; font-size:24px; }
+  .stat span { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; }
+  form.add { display:flex; gap:10px; margin-bottom:18px; }
+  input[type="text"] { flex:1; height:46px; border-radius:12px; padding:0 16px; background:var(--surface); border:1px solid var(--border); color:var(--text); font-size:15px; outline:none; }
+  input[type="text"]:focus { border-color:var(--accent); }
+  button.addbtn { height:46px; padding:0 20px; border:none; border-radius:12px; background:var(--accent); color:#0d1117; font-weight:700; cursor:pointer; }
+  .task { display:grid; grid-template-columns:26px 1fr auto auto; gap:12px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:10px; }
+  .task.done h3 { color:var(--dim); text-decoration:line-through; }
+  .task h3 { font-size:15px; font-weight:600; }
+  .task .date { font-size:11px; color:var(--dim); }
+  .prog { min-width:130px; }
+  .prog input[type="range"] { width:100%; accent-color:var(--accent); }
+  .prog .pct { font-size:11px; color:var(--dim); text-align:right; }
+  .del { width:30px; height:30px; border:none; border-radius:9px; background:transparent; color:var(--dim); cursor:pointer; font-size:16px; }
+  .del:hover { color:#e88; background:rgba(255,120,120,0.1); }
+  .empty { text-align:center; color:var(--dim); padding:44px 0; }
+  footer { color:var(--dim); font-size:12px; text-align:center; margin-top:30px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Atlas</h1>
+  <p class="sub" id="date-line"></p>
+  <div class="stats">
+    <div class="stat"><b id="stat-total">0</b><span>Tasks</span></div>
+    <div class="stat"><b id="stat-done">0</b><span>Done</span></div>
+    <div class="stat"><b id="stat-pct">0%</b><span>Overall progress</span></div>
+  </div>
+  <form class="add" id="add-form">
+    <input type="text" id="task-input" placeholder="Add a task..." required autocomplete="off" maxlength="200">
+    <button class="addbtn" type="submit">Add</button>
+  </form>
+  <div id="list"></div>
+  <footer>Saved in this browser only.</footer>
+</div>
+<script>
+  var KEY = "atlas.tasks.v1";
+  var tasks = [];
+  try { tasks = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { tasks = []; }
+  var list = document.getElementById("list");
+  document.getElementById("date-line").textContent = new Date().toLocaleDateString(undefined, { weekday:"long", month:"long", day:"numeric" });
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(tasks)); } catch (e) {} }
+  function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+  function render() {
+    var done = tasks.filter(function(t){ return t.done; }).length;
+    var pct = tasks.length ? Math.round(tasks.reduce(function(a,t){ return a + (t.done ? 100 : t.progress); }, 0) / tasks.length) : 0;
+    document.getElementById("stat-total").textContent = tasks.length;
+    document.getElementById("stat-done").textContent = done;
+    document.getElementById("stat-pct").textContent = pct + "%";
+    if (!tasks.length) { list.innerHTML = '<div class="empty">No tasks yet. Add your first one above.</div>'; return; }
+    list.innerHTML = tasks.map(function(t){
+      return '<div class="task' + (t.done ? " done" : "") + '" data-id="' + t.id + '">' +
+        '<input type="checkbox" data-check ' + (t.done ? "checked" : "") + ' aria-label="Mark done">' +
+        '<div><h3>' + esc(t.title) + '</h3><div class="date">' + new Date(t.createdAt).toLocaleDateString() + '</div></div>' +
+        '<div class="prog"><input type="range" min="0" max="100" value="' + (t.done ? 100 : t.progress) + '" data-range aria-label="Progress"><div class="pct">' + (t.done ? 100 : t.progress) + '%</div></div>' +
+        '<button class="del" data-del aria-label="Delete task">\u00d7</button></div>';
+    }).join("");
+  }
+  document.getElementById("add-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var input = document.getElementById("task-input");
+    var title = input.value.trim();
+    if (!title) return;
+    tasks.unshift({ id: String(Date.now()) + Math.random(), title: title, done: false, progress: 0, createdAt: Date.now(), completedAt: null });
+    input.value = "";
+    save(); render();
+  });
+  list.addEventListener("change", function(e){
+    var row = e.target.closest(".task"); if (!row) return;
+    var t = tasks.find(function(x){ return x.id === row.dataset.id; });
+    if (!t) return;
+    if (e.target.matches("[data-check]")) { t.done = e.target.checked; t.progress = t.done ? 100 : t.progress; if (t.done) t.completedAt = Date.now(); }
+    save(); render();
+  });
+  list.addEventListener("input", function(e){
+    if (!e.target.matches("[data-range]")) return;
+    var row = e.target.closest(".task");
+    var t = tasks.find(function(x){ return x.id === row.dataset.id; });
+    if (t) { t.progress = Number(e.target.value); if (t.progress >= 100) { t.done = true; t.completedAt = Date.now(); } save(); render(); }
+  });
+  list.addEventListener("click", function(e){
+    if (!e.target.matches("[data-del]")) return;
+    var row = e.target.closest(".task");
+    tasks = tasks.filter(function(x){ return x.id !== row.dataset.id; });
+    save(); render();
+  });
+  render();
+</script>
+</body>
+</html>
