@@ -11,3 +11,12 @@
 
 **Next steps:** Rich notes per task, AI chat panel with `AI_CHAT_HISTORY.md` sync, kanban board, calendar view, tags/filtering, data export/import, keyboard shortcuts.
 
+## Session 2 (Dec 8, 2026)
+**User:** Change the colors entirely to be more premium.
+
+**Assistant:** Reworked `index.html` with an ink/champagne gold palette (v1.2.0):
+- Background `#0a0a0c`, surfaces `#131418`, accent `#d4a373` (champagne gold)
+- Sage success `#9fd4b1`, muted terracotta danger `#c98a8a`
+- Off-white text `#ecebe9`, subtle gradient mesh background
+- Updated stat cards, buttons, checkboxes, progress bars, and toast
+
