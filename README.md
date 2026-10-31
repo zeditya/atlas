@@ -9,3 +9,10 @@ Double-click `index.html`, or run:
 ```bash
 xdg-open index.html
 ```
+
+## Features
+
+- Add, complete, and delete tasks
+- A progress slider on every task
+- Overall progress, done count, and task count up top
+- Saved automatically in the browser
