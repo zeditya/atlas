@@ -20,3 +20,15 @@
 - Off-white text `#ecebe9`, subtle gradient mesh background
 - Updated stat cards, buttons, checkboxes, progress bars, and toast
 
+## Session 3 (Dec 9, 2026)
+**User:** Before adding features, analyze https://databox.com/dashboard-features and https://www.thoughtspot.com/data-trends/dashboard/best-dashboard-software, take the best features from every product mentioned (and note their shortcomings), and implement everything into Atlas. Then: add a "What should we call you?" screen so a shared HTML file recognizes whoever opens it, sync with device time, greet by time of day, and show the clock.
+
+**Assistant:** Fetched and analyzed both sources:
+- **Databox (10 features):** customizable, interactive, real-time processing, ease of use, flexible sharing, report export, drill-downs, integration flexibility, progress checking, device compatibility.
+- **ThoughtSpot (13 products: ThoughtSpot, Tableau, Power BI, Qlik Sense, QuickSight, Whatagraph, Domo, Cognos, Looker, Yellowfin, Oracle Analytics, Polymer, Zoho):** AI natural-language search, liveboards, drag-and-drop, predictive analytics, AI data prep, paginated reports, AI summaries, alerts, collaboration, semantic layer, mobile.
+- **Shortcomings to avoid:** crowded dashboards, tools only technical users can drive, slow performance, vanity metrics, set-and-forget dashboards.
+
+Rebuilt `index.html` as **Atlas v2.0.0** (single file, ~2000 lines, zero dependencies) with identity onboarding, live clock, time-aware greeting, 4 themes, search/filter/sort, task drill-down drawer (priority, due dates, tags, notes, subtasks, activity history), goals, 7-day chart, focus timer, JSON/CSV export, JSON import, print report, and keyboard shortcuts. Validated both script blocks and all DOM references.
+
+**Next steps:** AI chat panel, kanban board, calendar view, drag-and-drop widgets.
+

@@ -33,3 +33,17 @@ Build a personal "Notion killer": a premium, local-first task + knowledge operat
 - Gradient mesh background with soft gold and sage glows
 - Updated stat cards, buttons, checkboxes, and progress bars
 
+### v2.0.0 — Atlas workspace (Dec 9, 2026)
+Built from analysis of Databox's "10 features every great dashboard should have" and ThoughtSpot's 2026 dashboard-software roundup (13 tools):
+- **Identity & time** — "What should we call you?" onboarding (stored per browser, so a shared file greets each person by name), live device clock, time-aware greeting (morning/afternoon/evening/night)
+- **Customizable** — 4 themes: Ink (gold), Paper (light), Violet, Ocean
+- **Interactive** — live search across titles/notes/tags, All/Active/Done filters, sort by recent/progress/priority/title, task drill-down drawer
+- **Real-time** — instant re-render on every change, milestone toasts
+- **Ease of use** — keyboard shortcuts (`Ctrl/⌘ K` search, `N` new task, `Esc` close), empty states
+- **Sharing & reports** — Export JSON, Export CSV, Import JSON, print-friendly report view
+- **Drill-downs** — per-task detail drawer with editable title, priority, due date, tags, notes, progress, subtasks, and activity history
+- **Integration flexibility** — import/export round-trip, local-first data ownership
+- **Progress checking** — overall progress ring, active/completed/focus/streak stats, editable daily & weekly goals, last-7-days activity chart
+- **Cross-device** — responsive layout, touch-friendly controls
+- **Focus timer** — Pomodoro focus/break cycles that log focus minutes
+
