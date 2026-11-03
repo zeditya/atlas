@@ -14,5 +14,6 @@ xdg-open index.html
 
 - Add, complete, and delete tasks
 - A progress slider on every task
+- A greeting and live clock based on your device's time
 - Overall progress, done count, and task count up top
 - Saved automatically in the browser
