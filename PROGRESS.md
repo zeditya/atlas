@@ -47,3 +47,17 @@ Built from analysis of Databox's "10 features every great dashboard should have"
 - **Cross-device** — responsive layout, touch-friendly controls
 - **Focus timer** — Pomodoro focus/break cycles that log focus minutes
 
+### v3.0.0 — Premium animated experience (Dec 8, 2026)
+Analyzed ThoughtSpot best practices, Domo dashboard tools, and ThoughtSpot design examples. Implemented at-a-glance KPIs with trend context, insights narrative, live feel, personalization, clear visual hierarchy:
+- **Living greeting** — 8 time-of-day moods with 5 non-repeating rotating lines each; word-by-word blur-in animation; name in italic gold serif; contextual second line (welcome back after gap, streak nudges, all-done celebration, weekday messages)
+- **Claude-style suggestion chips** — max 2 actionable chips (focus on next task, start session, review, add)
+- **Premium animated UI** — aurora background (4 color washes), film grain, breathing orb with orbiting conic-gradient ring, glass panels with cursor-tracking spotlight, 3D-tilting KPI cards, count-up numbers, breathing focus ring, particle bursts on completion, shine-sweep buttons, staggered entrance choreography
+- **KPI row** — Focus today (vs 120-min goal), completion ring, tasks done, streak — with trend context
+- **Today at a glance** — live brief with completion %, focus logged, streak status, up-next task with one-tap focus
+- **Weekly activity chart** — completions per day, last 7 days
+- **Live device clock** — ticking seconds, day-elapsed progress bar, locale-aware 12h/24h
+- **Focus timer** — 15/25/50 min presets, running state, session complete toast
+- **Tasks** — filters (All/To do/Done), live search, undo-on-delete, `/` keyboard to focus input
+- **Name/onboarding** — remembers per browser; shared file greets each person by their own name
+- **Respects `prefers-reduced-motion`**
+

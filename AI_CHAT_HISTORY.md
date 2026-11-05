@@ -32,3 +32,23 @@ Rebuilt `index.html` as **Atlas v2.0.0** (single file, ~2000 lines, zero depende
 
 **Next steps:** AI chat panel, kanban board, calendar view, drag-and-drop widgets.
 
+## Session 4 (Dec 8, 2026 — continued same day)
+**User:** Greeting messages too direct/generic; make dashboard feel like a real person alive and responsive like Claude greets in new chat. Analyze https://www.thoughtspot.com/data-trends/dashboard/best-dashboard-software, https://www.domo.com/learn/article/dashboard-tools, https://www.thoughtspot.com/data-trends/dashboard-design-examples-best-practices and implement the best features. UI looks plain — make it important, different, professional, premium with extremely high visual effect animations.
+
+**Assistant:** Fetched and analyzed all three dashboard design references (ThoughtSpot best practices, Domo dashboard tools, ThoughtSpot design examples). Key takeaways implemented: at-a-glance KPIs with trend context, an insights narrative instead of raw numbers, live/real-time feel, personalization, clear visual hierarchy, 5-7 primary KPIs per view, white space, consistent color palette, top-down hierarchy.
+
+Rebuilt `index.html` as **Atlas v3.0.0** (~3000 lines, zero dependencies, single file):
+- **Living greeting system** — 8 time-of-day moods (deep night, dawn, morning, midday, afternoon, golden hour, evening, night), each with 5 rotating lines that never repeat back-to-back. Word-by-word blur-in animation with the name in italic gold serif. Contextual second line (welcome back after gap, streak nudges, all-done celebration, weekday-specific messages).
+- **Claude-style suggestion chips** — max 2 short chips that actually act (focus on next task, start session, review, add).
+- **Premium animated UI** — animated aurora background (4 color washes), film grain, breathing gradient orb with orbiting conic-gradient ring, glass panels with cursor-tracking spotlight glow, 3D-tilting KPI cards, count-up numbers, glowing progress ring around focus timer that breathes while running, particle bursts on task completion, shine-sweep buttons, staggered entrance choreography, conic-gradient bordered onboarding card.
+- **KPI row** — Focus today (vs 120-min goal), completion ring, tasks done, streak — each with trend context ("37 min to goal", "3 left").
+- **Today at a glance panel** — live brief writing completion %, focus logged, streak status, names up-next task with one-tap focus button.
+- **Weekly activity bar chart** — completions per day for last 7 days.
+- **Live device clock** — ticking seconds, day-elapsed progress bar, locale-aware 12h/24h formatting.
+- **Focus timer** — presets 15/25/50 min, running state, session complete toast.
+- **Tasks** — filters (All/To do/Done), live search, timer presets, undo-on-delete, keyboard `/` to focus input.
+- **Name/onboarding** — "What should we call you?" remembers per browser via localStorage; shared file greets each person by their own name.
+- **Respects `prefers-reduced-motion`.** Validated JS syntax and all element references.
+
+**Next steps:** Fix UI clashes, minimalize text, add color options, Stitch liquid-glass inspiration, roadmap V1 implementation.
+
