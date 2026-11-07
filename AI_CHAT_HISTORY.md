@@ -52,3 +52,15 @@ Rebuilt `index.html` as **Atlas v3.0.0** (~3000 lines, zero dependencies, single
 
 **Next steps:** Fix UI clashes, minimalize text, add color options, Stitch liquid-glass inspiration, roadmap V1 implementation.
 
+## Session 5 (Dec 8, 2026 — continued same day)
+**User:** UI elements clash, fix bugs, make text minimal, add more color options, too much info everywhere — make it minimal.
+
+**Assistant:** Fixed CSS/animation clashes and slimmed all copy:
+- **Animation conflicts fixed** — `.rise` fill changed from `forwards` to `backwards` so hover/tilt transforms no longer get overridden; chips and words no longer re-animate on every render (added signature guards); greeting no longer replays on tab switch.
+- **Layout overflows fixed** — grid-2 panel heights (direct-child only), timer ring SVG scales to container on mobile, week-chart bars wrapped in track container so they don't overflow labels, mobile task grid keeps 3 columns with actions aligned right.
+- **Text diet** — removed duplicate date line, topbar name, KPI subtexts/tags, panel subtitles, hero meta; capped suggestions at 2 chips; eyebrow is just the time-of-day; footer is one line; empty states one line; brief collapsed to "Up next".
+- **Color themes expanded to 7** — Champagne, Ocean, Blossom, Violet, Ember, Pearl, Verve. Theme dots in topbar pill; pick re-skins aurora, glows, timer ring, buttons, accents instantly; remembers per browser; applies pre-paint so no flash on load.
+- **Visual polish kept** — cursor-tracking spotlight on cards, 3D-tilt on KPI cards, aurora + grain toggles in appearance popover.
+
+**Next steps:** Stitch liquid-glass inspiration, roadmap V1 implementation.
+

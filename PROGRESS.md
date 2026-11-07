@@ -61,3 +61,10 @@ Analyzed ThoughtSpot best practices, Domo dashboard tools, and ThoughtSpot desig
 - **Name/onboarding** — remembers per browser; shared file greets each person by their own name
 - **Respects `prefers-reduced-motion`**
 
+### v3.1.0 — Polish, minimal text, 7 themes (Dec 8, 2026)
+- Fixed animation clashes (`.rise` fill `forwards`→`backwards`; no re-animation on render; no greeting replay on tab switch)
+- Fixed layout overflows (grid-2 panel heights, timer ring SVG scaling on mobile, week-chart bar container, mobile task 3-column grid)
+- Text diet — removed duplicate date line, topbar name, KPI subtexts/tags, panel subtitles, hero meta; suggestions capped at 2 chips; one-line footer and empty states
+- **7 color themes** — Champagne, Ocean, Blossom, Violet, Ember, Pearl, Verve; instant re-skin with no flash; remembers per browser
+- Cursor-tracking spotlight on cards; 3D-tilt on KPI cards; Aurora/Grain/Motion toggles in appearance popover
+

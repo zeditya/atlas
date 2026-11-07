@@ -1,6 +1,6 @@
 # Atlas
 
-A small page for my tasks and how far along they are. Everything is saved in this browser, nothing leaves the device.
+A private, local-first progress workspace in a single HTML file. No installation, account, or internet connection required.
 
 ## Open it
 
@@ -12,8 +12,7 @@ xdg-open index.html
 
 ## Features
 
-- Add, complete, and delete tasks
-- A progress slider on every task
-- A greeting and live clock based on your device's time
-- Overall progress, done count, and task count up top
-- Saved automatically in the browser
+- Tasks with priorities, due dates, and subtasks
+- Search, filters, and sorting
+- Seven colour themes with dark, light, and system modes
+- Everything saved in this browser
