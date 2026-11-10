@@ -68,3 +68,13 @@ Analyzed ThoughtSpot best practices, Domo dashboard tools, and ThoughtSpot desig
 - **7 color themes** — Champagne, Ocean, Blossom, Violet, Ember, Pearl, Verve; instant re-skin with no flash; remembers per browser
 - Cursor-tracking spotlight on cards; 3D-tilt on KPI cards; Aurora/Grain/Motion toggles in appearance popover
 
+### v3.2.0 — Stitch liquid-glass inspiration (Dec 8, 2026)
+Analyzed Stitch "Student Dashboard — Verve" zip and implemented its design signatures:
+- **Floating glass pill header** — brand pill, center pill nav (Today / Inbox / Upcoming / Projects with IntersectionObserver scrollspy), theme/avatar cluster pill
+- **Liquid glass panes** — `backdrop-filter: blur(20px) saturate(160%)` over corner color-wash blobs on every panel/card
+- **Pill buttons** throughout
+- **"Verve" theme** — 7th theme from Stitch palette (burnt orange `#D95D39` + mint on deep green-black)
+- **Appearance popover** — replaced 7 tiny dots with compact popover (themes + Aurora/Grain/Motion + day capacity)
+- **Quick Notes panel** — autosaving textarea stored in browser
+- **Mobile bottom navigation** — Today / Inbox / + capture / Focus / Projects with floating action button
+
