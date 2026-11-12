@@ -15,4 +15,6 @@ xdg-open index.html
 - Tasks with priorities, due dates, and subtasks
 - Search, filters, and sorting
 - Seven colour themes with dark, light, and system modes
+- Today planning, Inbox, and Upcoming views
+- Command palette and keyboard shortcuts
 - Everything saved in this browser
