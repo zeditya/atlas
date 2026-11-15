@@ -79,3 +79,29 @@ Rebuilt `index.html` as **Atlas v3.0.0** (~3000 lines, zero dependencies, single
 
 **Next steps:** Implement Atlas_Product_Vision_and_Build_Roadmap_version01.docx V1 slice.
 
+## Session 7 (Dec 8, 2026 — continued same day)
+**User:** Analyze `Atlas_Product_Vision_and_Build_Roadmap_version01.docx` and implement everything it says.
+
+**Assistant:** Extracted and analyzed the full roadmap docx (312 lines, 26KB). Per the doc's own instruction, implemented the **V1 "Planning foundation" slice** plus feasible V2 session work in the single file, on a repository layer so later phases (React/Next, IndexedDB/cloud sync, calendar, AI, PWA) slot in later:
+
+- **Repository/storage layer** (`Store` abstraction) — UI talks to Store, not localStorage directly; IndexedDB/sync can slot in behind it later. Keys: `atlas.tasks.v2`, `atlas.projects.v1`, `atlas.sessions.v1`, `atlas.prefs.v1`, `atlas.session.active.v1`, `atlas.note.v1`.
+- **Richer task schema** — `projectId`, `priority` (P1–P4), `dueAt`, `scheduledFor`, `todayOrder` (manual ordering), `estimateMinutes`, `notes`, `subtasks[]`, `recurrence`, `dependencies[]`, `tags[]`, `energy`, `actualFocusMinutes`, `createdAt`, `completedAt`. Existing localStorage tasks auto-migrate.
+- **Information architecture** — `Inbox` (fast capture), `Today` (intentional ordered plan), `Upcoming` (deadlines grouped Overdue/Today/Tomorrow/This week/Later), `Projects` (with progress bars).
+- **Today planning** — add/remove tasks from day, reorder them, "Up Next" derives from Today order + focus context.
+- **Derived progress** — primarily from completed subtasks; manual progress kept as advanced option.
+- **Compact task rows + expandable detail** — clicking expands project, due date, priority, estimate, notes, subtasks, dependencies, Start Focus.
+- **Task-linked focus sessions** — timestamp-based truth (`startedAt`, `runningSince`, `endedAt`, `actualDurationSec`) so sessions survive refresh/sleep/browser restart; recover correctly on reload.
+- **Focus modes** — Quick 15 / Pomodoro 25 / Deep 50 / Flow stopwatch / Custom duration.
+- **Session reflection** — Easy/Good/Hard/Continue/5m break bar after completion.
+- **Command palette** — `Ctrl/Cmd+K` (capture, plan, focus, today/inbox/projects, theme), plus `N`/`F`/`T`/`P`/`I` shortcuts and `/` for quick capture. Escape consistently dismisses overlays.
+- **Natural-language capture** — deterministic local parser for `#project !high ~45m tomorrow 8pm` into structured fields.
+- **Plan day (deterministic V1 planner)** — deadline → priority → estimate, respects dependencies, capacity-aware (default 270 min, settable in Appearance popover), proposes up to 3 tasks with reasons, Accept/Adjust.
+- **Day load + rebalance** — load chip shows planned vs capacity ("Light/Moderate/Full/Over"), Rebalance bumps lowest-priority task out with Undo.
+- **Orb as state indicator** — idle (slow breath), focusing (tighter pulse + active ring), plan (fluid aurora), done (calm sage), overloaded (warm energetic).
+- **Appearance popover** — replaced 7 tiny dots; themes + Aurora/Grain/Motion toggles + day capacity.
+- **Mobile bottom nav** — Today / Inbox / + capture / Focus / Projects, FAB capture.
+- **Cross-tab + visibility aliveness** — storage events sync tasks/sessions/projects/prefs across tabs; visibilitychange resumes ticking sessions.
+- Acceptance criteria met: capture in seconds, assign project/due/priority/estimate, intentionally order today, subtasks with derived progress, start focus from task, session survives refresh/sleep, keyboard + mobile usable, themes/identity/reduced-motion/task basics not regressed.
+
+**Next steps:** Fix any UI clashes, minimal text, color options, typos, overflows; humanize copy; night-time moon indicator.
+

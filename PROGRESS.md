@@ -78,3 +78,24 @@ Analyzed Stitch "Student Dashboard — Verve" zip and implemented its design sig
 - **Quick Notes panel** — autosaving textarea stored in browser
 - **Mobile bottom navigation** — Today / Inbox / + capture / Focus / Projects with floating action button
 
+### v4.0.0 — Roadmap V1 "Planning foundation" (Dec 8, 2026)
+Analyzed `Atlas_Product_Vision_and_Build_Roadmap_version01.docx` and implemented the V1 slice (plus feasible V2 session work) on a repository layer ready for later IndexedDB/cloud sync:
+- **Repository/storage layer** — `Store` abstraction; UI never touches localStorage directly. Keys: `atlas.tasks.v2`, `atlas.projects.v1`, `atlas.sessions.v1`, `atlas.prefs.v1`, `atlas.session.active.v1`, `atlas.note.v1`
+- **Richer task schema** — `projectId`, `priority` (P1–P4), `dueAt`, `scheduledFor`, `todayOrder`, `estimateMinutes`, `notes`, `subtasks[]`, `recurrence`, `dependencies[]`, `tags[]`, `energy`, `actualFocusMinutes`, `createdAt`, `completedAt`; existing tasks auto-migrate
+- **Information architecture** — `Inbox` (fast capture), `Today` (intentional ordered plan), `Upcoming` (deadlines grouped Overdue/Today/Tomorrow/This week/Later), `Projects` (progress bars)
+- **Today planning** — add/remove/reorder tasks; "Up Next" derives from Today order + focus context
+- **Derived progress** — from completed subtasks; manual progress kept as advanced option
+- **Compact task rows + expandable detail** — expand for project, due date, priority, estimate, notes, subtasks, dependencies, Start Focus
+- **Task-linked focus sessions** — timestamp-based truth (`startedAt`, `runningSince`, `endedAt`, `actualDurationSec`); survive refresh/sleep/restart; recover correctly on reload
+- **Focus modes** — Quick 15 / Pomodoro 25 / Deep 50 / Flow stopwatch / Custom
+- **Session reflection** — Easy/Good/Hard/Continue/5m break bar after completion
+- **Command palette** — `Ctrl/Cmd+K` + `N`/`F`/`T`/`P`/`I` shortcuts + `/` quick capture; Escape dismisses overlays consistently
+- **Natural-language capture** — deterministic local parser for `#project !high ~45m tomorrow 8pm`
+- **Plan day (deterministic V1 planner)** — deadline → priority → estimate; respects dependencies; capacity-aware (default 270 min, settable); proposes up to 3 tasks with reasons; Accept/Adjust
+- **Day load + rebalance** — load chip (Light/Moderate/Full/Over); Rebalance bumps lowest-priority task out with Undo
+- **Orb as state indicator** — idle breath, focus tighter pulse + active ring, plan fluid aurora, done calm sage, overloaded warm energetic
+- **Appearance popover** — themes + Aurora/Grain/Motion toggles + day capacity input ("Minutes you have today")
+- **Mobile bottom nav** — Today / Inbox / + capture / Focus / Projects with FAB capture
+- **Cross-tab + visibility aliveness** — storage events sync across tabs; visibilitychange resumes ticking sessions
+- Acceptance criteria: capture in seconds; assign project/due/priority/estimate; intentionally order today; subtasks with derived progress; start focus from task; session survives refresh/sleep; keyboard + mobile usable; themes/identity/reduced-motion/task basics not regressed
+
