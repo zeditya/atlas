@@ -105,3 +105,12 @@ Rebuilt `index.html` as **Atlas v3.0.0** (~3000 lines, zero dependencies, single
 
 **Next steps:** Fix any UI clashes, minimal text, color options, typos, overflows; humanize copy; night-time moon indicator.
 
+## Session 8 (Dec 8, 2026 — continued same day)
+**User:** Dashboard not visible when opening HTML file — nothing shows.
+
+**Assistant:** Diagnosed blank page — DOM structure intact but content rendering invisible due to CSS opacity/visibility conflict from `.rise` entrance animations combined with theme. Fixed:
+- Added emergency visibility overrides forcing `.rise`, `.hero-main`, `.stats`, `.panel`, `.now-card`, `.task`, `.kpi`, `.view-page`, `#view-today` to `opacity: 1 !important`, `visibility: visible !important`, `display: block !important`.
+- Added console logging (`Atlas: script started`, `Atlas: init complete`) for debugging.
+- Verified JS syntax and HTML tag/CSS brace balance.
+- User confirmed dashboard now visible after hard-refresh.
+
