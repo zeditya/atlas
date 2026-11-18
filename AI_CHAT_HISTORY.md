@@ -114,3 +114,16 @@ Rebuilt `index.html` as **Atlas v3.0.0** (~3000 lines, zero dependencies, single
 - Verified JS syntax and HTML tag/CSS brace balance.
 - User confirmed dashboard now visible after hard-refresh.
 
+## Session 9 (Dec 8, 2026 — continued same day)
+**User:** Don't make it native to only me — I want to send this HTML file to someone else so they see info about my things in their system too. Remove generalized things, fix UI text errors and overflows, fix the typo — the whole typo should be more humanlike without techy punctuation. Add UI elements showing time of day — if night, show a moon animated beautifully instead of the circle beside "Night / aditya, one more stretch?".
+
+**Assistant:** Clarified and implemented:
+- **Per-browser storage confirmed** — no hardcoded "Aditya" anywhere; name stored in localStorage per browser. Sending the HTML file to someone else means their browser shows its own name prompt and remembers their own name/tasks/theme. Nothing is tied to the original user.
+- **Humanized all copy** — removed em-dashes, slashes, techy punctuation; warmer conversational tone ("You're doing great.", "One more keeps it going.", "Ready when you are.", "A clean slate. Add one small task.", "All done. Enjoy the quiet.", "Back again. All clear.").
+- **Fixed overflows** — mobile task grid keeps 3 columns with actions aligned right; task progress bar `max-width: 100%`; KPI cards responsive.
+- **Time-of-day moon indicator** — animated moon with gentle breathing pulse and sleepy blinking face, surrounded by twinkling stars, shows from 10 PM–5 AM (night/deepnight) instead of the dot. Appears in both header greeting and the big "Now" time card.
+- **Body `data-time-of-day` attribute** set by `renderGreeting()` to toggle dot vs moon + stars via CSS.
+- **More human labels** — "Day capacity (min)" → "Minutes you have today"; title → "Atlas · Your Day in Focus".
+
+**Current state:** Atlas v4.0.0, single-file `index.html` (~3145 lines, 165KB), zero dependencies, all V1 roadmap features implemented, premium liquid-glass + aurora visual system, 7 themes, command palette, task-linked persistent focus sessions, Inbox/Today/Upcoming/Projects, derived subtask progress, day capacity planning, rebalance, moon/star night indicator, humanlike copy, shareable HTML (per-browser identity).
+

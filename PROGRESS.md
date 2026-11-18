@@ -99,3 +99,12 @@ Analyzed `Atlas_Product_Vision_and_Build_Roadmap_version01.docx` and implemented
 - **Cross-tab + visibility aliveness** — storage events sync across tabs; visibilitychange resumes ticking sessions
 - Acceptance criteria: capture in seconds; assign project/due/priority/estimate; intentionally order today; subtasks with derived progress; start focus from task; session survives refresh/sleep; keyboard + mobile usable; themes/identity/reduced-motion/task basics not regressed
 
+### v4.1.0 — Humanlike copy, night moon, visibility fix (Dec 8, 2026)
+- Fixed blank-page issue — emergency visibility overrides forcing all content panels to `opacity: 1`, `visibility: visible`, `display: block`
+- **Humanized all copy** — removed em-dashes, slashes, techy punctuation; warmer conversational tone ("You're doing great.", "One more keeps it going.", "Ready when you are.", "A clean slate. Add one small task.", "All done. Enjoy the quiet.", "Back again. All clear.")
+- Fixed overflows — mobile task grid keeps 3 columns with actions aligned right; task progress bar `max-width: 100%`; KPI cards responsive
+- **Time-of-day moon indicator** — animated moon with gentle breathing pulse and sleepy blinking face, surrounded by twinkling stars, shows 10 PM–5 AM (night/deepnight) instead of the dot; appears in header greeting and "Now" time card
+- Body `data-time-of-day` attribute set by `renderGreeting()` to toggle dot vs moon + stars via CSS
+- Humanized labels — "Day capacity (min)" → "Minutes you have today"; title → "Atlas · Your Day in Focus"
+- No hardcoded names — per-browser localStorage identity; sharing the HTML file gives each recipient their own name prompt and data
+
