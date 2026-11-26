@@ -12,9 +12,8 @@ xdg-open index.html
 
 ## Features
 
-- Tasks with priorities, due dates, and subtasks
-- Search, filters, and sorting
-- Seven colour themes with dark, light, and system modes
-- Today planning, Inbox, and Upcoming views
-- Command palette and keyboard shortcuts
+- Tasks with priorities, due dates, subtasks, and estimates
+- Task-linked focus sessions that survive a browser restart
+- Fullscreen focus mode with intentions and parked distractions
+- Sign-in screen and dark/light mode
 - Everything saved in this browser
