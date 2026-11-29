@@ -127,3 +127,16 @@ Rebuilt `index.html` as **Atlas v3.0.0** (~3000 lines, zero dependencies, single
 
 **Current state:** Atlas v4.0.0, single-file `index.html` (~3145 lines, 165KB), zero dependencies, all V1 roadmap features implemented, premium liquid-glass + aurora visual system, 7 themes, command palette, task-linked persistent focus sessions, Inbox/Today/Upcoming/Projects, derived subtask progress, day capacity planning, rebalance, moon/star night indicator, humanlike copy, shareable HTML (per-browser identity).
 
+## Session 10 (Dec 9, 2026)
+**User:** Build V2.1, keep running test cases, keep reviewing code and fixing bugs. Need a proper login screen and a dark/light mode switcher too.
+
+**Assistant:** Implemented **Atlas v4.2.0** in `progress-dashboard/index.html`:
+- **V2.1 execution completion** — Fullscreen Focus Mode (real fullscreen API + fallback overlay, Esc/Tab-trap/focus restore), session intention ("What will you finish?"), distraction parking (`session.distractions[]`, send-to-Inbox without leaving focus), auto-break cycles (Pomodoro 25+5, Deep 50+10, Quick +3; breaks recorded as `mode: break`, excluded from focus minutes; reflection Continue/Break chain)
+- **Session engine rewrite** — `accumulatedSec` + `runningSince` timestamp truth; pause truly freezes elapsed; fixed the old duplicate-record bug (sessions were pushed at start *and* completion); legacy sessions migrated; deduped by id on load
+- **Real recurrence** — centralized `completeTask()`/`reopenTask()` across checkbox, subtask, and manual-progress paths; completing a recurring task spawns the next instance exactly once (month-end clamped, subtasks reset)
+- **Login screen** — sign-in gate (name + Remember me) with the app inert behind it; Change name / Log out under Account in the Appearance popover; remembered vs session-only logins behave correctly across browser restarts; legacy named users migrate to remembered
+- **Dark/light switcher** — top-bar sun/moon toggle + Dark/Light/System segmented control; pre-paint resolution, live system following, per-browser persistence; readable light accent shades for all 7 themes
+- **Review bugs fixed via real renders** — `[hidden]` overridden by `.btn` display (Cancel button visible on login), `setView` id mismatch hiding every view (masked by the old emergency `display:block` rule, now removed so stats/task grids work again), intention input stretching via flex specificity, stale reflection bar, pending-task leak, obsolete scrollspy fighting view nav
+- **Testing** — 42-case Node logic harness against the real script (all passing), `node --check` on both scripts, ID cross-checks, and Firefox headless screenshots: login gate, dark dashboard, light dashboard, mobile 390px, and fullscreen focus with a recovered running session (intention + parked distraction visible)
+**Next steps:** Reflection lite (V6) — contribution heatmap, productive hours, weekly review; Export/Import JSON backup hardening.
+
