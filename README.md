@@ -13,7 +13,7 @@ xdg-open index.html
 ## Features
 
 - Tasks with priorities, due dates, subtasks, and estimates
-- Task-linked focus sessions that survive a browser restart
-- Fullscreen focus mode with intentions and parked distractions
-- Sign-in screen and dark/light mode
+- Your own sections you can create, rename, recolour, and collapse
+- A dashboard you can rearrange, resize, and hide cards on
+- Task-linked focus sessions, fullscreen focus, sign-in, dark/light mode
 - Everything saved in this browser
