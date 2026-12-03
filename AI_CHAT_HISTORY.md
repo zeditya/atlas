@@ -152,3 +152,14 @@ Rebuilt `index.html` as **Atlas v3.0.0** (~3000 lines, zero dependencies, single
 - **Testing** — harness extended to 52 cases (section migration, parser routing, assignment/orders, panel move/hide, customize rendering) all passing; `node --check` clean; ID audits clean; Firefox screenshots reviewed across desktop stack, sections, mobile bottom nav, light mode, login, and fullscreen focus; render review fixed the panel-title spacing caused by grip+title `space-between`
 **Next steps:** Reflection lite per manual (V6) — contribution heatmap, productive hours, weekly review; Export/Import JSON backup; IndexedDB/PWA only when moving off single-file sharing.
 
+## Session 12 (Dec 9, 2026)
+**User:** I want the ability to place the cards anywhere — arrange them anywhere I want.
+
+**Assistant:** Upgraded the single-column stack into a **free-form 2-column grid canvas** (Atlas v4.4.0):
+- Drag any card by its grip to any slot — drop targeting now resolves by pointer position across rows and columns (`panelAtPointer`), with insertion indicators and FLIP settling
+- Corner **resize handles** switch cards half ↔ full width live while dragging (persisted in `prefs.cardSpans`); Customize bar gains Half/Full toggles for touch
+- Stats row moved into the stack as a draggable/hideable card with a floating grip; hero stays fixed as the masthead
+- Defaults form bento rows (timer + next up, week + insights, full-width notes/today/sections header, half-width custom sections); Reset layout clears order, visibility, and spans; ≤860px collapses to one ordered column
+- Verified: 55/55 harness tests (span defaults/toggles added), syntax/ID audits, Firefox grid + mobile screenshots
+**Next steps:** Reflection lite (V6) per manual — heatmap, productive hours, weekly review.
+

@@ -129,3 +129,12 @@ Analyzed awwwards.com signature patterns (editorial display type, kinetic marque
 - **Copy and text-box polish** — warmer labels throughout ("Planned", "Plan my day", "From backlog", "Starts after", "Time focused"), section-aware empty states, consistent placeholders and hints, intention/park inputs refined
 - **Verified** — 52-case logic harness (including section migration, panel ordering, customize rendering), syntax checks, ID audits, and Firefox screenshots: desktop stack with sections, mobile with bottom nav, light mode, login, fullscreen focus. Roadmap note: user sections supersede the manual's Projects entity; repository layer and deterministic planning unchanged
 
+### v4.4.0 — Free-form grid canvas: place cards anywhere (Dec 9, 2026)
+Follow-up to the sections build: vertical reordering was not enough, so the dashboard is now a true placement canvas:
+- **2-column grid canvas** — every card (stats row included) sits in a grid cell and can be dropped into any slot: dragging by the grip now resolves the exact insertion point from pointer position across rows *and* columns, with top/bottom insertion indicators and FLIP-animated settling
+- **Resize handles** — drag a card's bottom-right corner to switch it between half and full width live (preview while dragging, persisted on release); **Half/Full** toggles in Customize do the same for touch users
+- **Stats row joins the stack** as a draggable, hideable card (grip floats at its corner); hero/masthead stays fixed as the identity anchor
+- **Responsive** — canvas collapses to a single column at ≤860px (order still applies), bottom nav gains Sections
+- **Defaults** — stats/notes/today/sections full width; timer/next-up/week/insights halved into bento rows; custom sections half width until resized; Reset layout clears order, visibility, and spans
+- **Verified** — 55-case logic harness (span defaults/toggles added), syntax and ID audits, Firefox screenshots of the grid (desktop bento rows with resize handles), mobile single-column, and earlier sections/login/focus-mode renders
+
