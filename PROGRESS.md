@@ -138,3 +138,13 @@ Follow-up to the sections build: vertical reordering was not enough, so the dash
 - **Defaults** — stats/notes/today/sections full width; timer/next-up/week/insights halved into bento rows; custom sections half width until resized; Reset layout clears order, visibility, and spans
 - **Verified** — 55-case logic harness (span defaults/toggles added), syntax and ID audits, Firefox screenshots of the grid (desktop bento rows with resize handles), mobile single-column, and earlier sections/login/focus-mode renders
 
+### v4.4.1 — Layout stability hotfix (Dec 9, 2026)
+User reported cards vanishing and heavy glitching after v4.4.0. Root causes fixed:
+- `applyLayout` re-inserted every panel into the DOM on **every** refresh (restarting entrance animations = constant jumping); it now skips DOM moves entirely when the order is unchanged
+- FLIP reorder animation fought hover transforms and timers raced re-renders; removed — moves are instant and clean
+- Section panels were destroyed and rebuilt on every render (losing focus/state); they now update in place, with only new/deleted sections creating/removing nodes
+- Entrance `.rise` classes are stripped after load so reinsertion can never replay them
+- Resize dragging toggled spans live (whole grid thrashing on every pointer move); preview is now computed silently and applied once on release
+- Customize controls lived **inside** the Today card — hiding that card hid the only way back; they now live in a permanent toolbar above the stack
+- Advice for affected browsers: **Reset layout** in Customize clears any order/visibility/span state saved by the buggy version
+
