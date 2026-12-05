@@ -12,8 +12,8 @@ xdg-open index.html
 
 ## Features
 
-- Tasks with priorities, due dates, subtasks, and estimates
-- Your own sections you can create, rename, recolour, and collapse
-- A dashboard you can rearrange, resize, and hide cards on
-- Task-linked focus sessions, fullscreen focus, sign-in, dark/light mode
+- Tasks, Today planning, Inbox, and Upcoming
+- Custom sections and a free-form arrangeable dashboard
+- Focus timer with modes, breaks, and session reflections
+- Reflection: a 12-week focus heatmap and weekly review
 - Everything saved in this browser
