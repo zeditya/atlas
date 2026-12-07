@@ -148,3 +148,12 @@ User reported cards vanishing and heavy glitching after v4.4.0. Root causes fixe
 - Customize controls lived **inside** the Today card — hiding that card hid the only way back; they now live in a permanent toolbar above the stack
 - Advice for affected browsers: **Reset layout** in Customize clears any order/visibility/span state saved by the buggy version
 
+### v4.5.0 — Reflection lite / V6 (Dec 10, 2026)
+Roadmap V6 "Reflection" slice, derived read-only from existing sessions\tasks\focusLog (no data model changes):
+- **Reflection panel** — new full-width card (`data-panel-id="reflect"`) plugged into the free-form layout system: drag, hide, resize, Customize arrows all work; for users with a saved layout it slots in right after Insights instead of falling to the end; command palette gains "Open Reflection" (un-hides the card if hidden)
+- **12-week focus heatmap** — 84 day tiles, 5 intensity levels, today outlined, per-day tooltips (focus + completions), accessible summary, Less/More legend; breaks excluded, legacy focusLog merged like the other stats
+- **Weekly review** — Focused and Completed with week-over-week delta pills (last 7 days vs the 7 before), Best day, Most focus section; estimate accuracy sentence when at least 2 estimated tasks have 15+ focused minutes ("You tend to run about N% over your estimates"); Coming up (next 7 days, max 3) plus overdue count
+- **Productive window** — sessions bucketed by start hour, best aligned 2-hour window called out with a 12-bucket day chart (best bucket highlighted); needs 3+ sessions and 60+ total minutes before it claims anything
+- **Empty state** — heatmap grid plus one calm line until the first session or completion
+- **Verified** — 47-case logic harness on the real functions (heat thresholds, ranges, deltas, window math, estimate summary, populated + empty renders), `node --check` on both scripts, ID audit (153 ids, no missing refs), Firefox screenshots: desktop dark, desktop light (fixed a specificity bug where the light base cell rule was overriding all intensity levels), mobile after fixing heatmap/stat overflow so the panel fits the viewport
+

@@ -169,3 +169,14 @@ Rebuilt `index.html` as **Atlas v3.0.0** (~3000 lines, zero dependencies, single
 **Assistant:** Diagnosed the v4.4.0 layout engine as the cause and shipped **v4.4.1 stability hotfix**: `applyLayout` no longer re-inserts DOM nodes when order is unchanged (the old code restarted entrance animations on every refresh), FLIP animation removed (fought hover transforms and raced re-renders), section panels now update in place instead of being rebuilt (focus/state preserved), `.rise` stripped after load, resize applies on release instead of live-thrashing the grid, and Customize moved from inside the Today card to a permanent toolbar above the stack so hiding any card can never trap the user. Re-verified: 55/55 harness tests, syntax/ID audits, Firefox renders of the grid and open Customize bar. Users with state saved by the buggy version can press **Reset layout** in Customize for a clean slate.
 **Next steps:** Reflection lite (V6) per manual.
 
+## Session 14 (Dec 10, 2026)
+**User:** build
+
+**Assistant:** Continued the roadmap with **Atlas v4.5.0 — Reflection lite (V6)**, a read-only derived panel (no data model changes) in `progress-dashboard/index.html`:
+- **Reflection panel** in the free-form layout system (drag/hide/resize/Customize; slots after Insights for saved layouts; palette command "Open Reflection")
+- **12-week focus heatmap** (84 tiles, 5 levels, tooltips, today outlined, accessible summary; breaks excluded, legacy focusLog merged)
+- **Weekly review** — focused/completed with vs-last-week deltas, best day, most-focus section, estimate-accuracy sentence (needs 2+ estimated tasks with 15m+ actual), coming up in the next 7 days plus overdue count
+- **Productive window** — best aligned 2-hour window from session start hours with a 12-bucket day chart, gated on 3+ sessions / 60+ minutes
+- **Testing** — 47-case harness over the real functions (all passing after fixing two wrong test expectations), `node --check` clean, ID audit clean, Firefox screenshots in dark, light, and mobile. Screenshot review caught and fixed two real bugs: light-mode heat cells washed out (a `.heat-cell` base rule outranked the level classes) and mobile overflow (heatmap min-width pushed the panel past the viewport; stat pills now shrink and wrap). Empty state shows the grid with one calm line until the first session or completion.
+**Next steps:** Options from the backlog — Kanban board view, AI chat panel with local history, calendar view, IndexedDB migration, or PWA. Awaiting direction.
+
