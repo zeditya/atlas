@@ -16,4 +16,4 @@ xdg-open index.html
 - Custom sections and a free-form arrangeable dashboard
 - Focus timer with modes, breaks, and session reflections
 - Reflection: a 12-week focus heatmap and weekly review
-- Everything saved in this browser
+- Everything saved in this browser. No account, no server.
