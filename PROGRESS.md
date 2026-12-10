@@ -201,6 +201,13 @@ Review-driven fixes, no new features:
 - **Small UI fixes:** toasts now sit above the mobile bottom navigation instead of behind it; timer preset row wraps instead of overflowing on phones
 - **Verified:** 18-case harness for kanban columns and local chat answers (caught a real bug: "unrelated" matched the overdue intent via the substring "late" — intent regexes now use word boundaries), syntax checks, ID audit, Firefox screenshots of the board, the chat drawer answering locally, and the palette with SVG icons and keyboard selection
 
+### v4.8.0 — Fluid motion and security sweep (Dec 10, 2026)
+- **Fluid animations:** view switches now fade and rise into place (all views, re-triggered cleanly per switch); kanban cards stagger in when the board opens (45ms steps, only on open, never on background re-renders); chat messages and the step-suggestion box fade/slide in (only the newest message animates); palette items transition their highlight. Everything sits behind the existing reduced-motion handling (app Motion toggle and OS preference)
+- **Security:** JSON backups no longer contain the AI API key (stripped on export), and importing a backup cannot silently repoint the AI endpoint/model/key (local AI settings are preserved across import). Backup imports over 10 MB and calendar imports over 4 MB are rejected. Section ids and colours from imports are sanitised on load (id charset check, hex colour validation with palette fallback) before they reach attributes or CSS variables. `escapeHtml` now also escapes quotes, fixing attribute break-out when task titles contain `"`. Every `innerHTML` sink was audited (32 sites): user data is escaped at each one, toasts use `textContent`, and there is no `eval`/`Function` usage anywhere
+- **Bug:** cross-tab sync for theme and dark/light mode threw on every event (`JSON.parse` on values the app stores raw). Both storage handlers now parse defensively with a raw fallback
+- **Audit results:** 166 static ids with no duplicates, every `$()` and `getElementById` reference resolves, every icon-only button has an `aria-label`, all script blocks and `sw.js` pass syntax checks
+- **Verified:** 18 + 35 + 47 harness cases passing, syntax + ID audits, Firefox screenshots of the board (mid-stagger), chat, palette, Upcoming, and mobile views across the v4.6.1–v4.8.0 passes
+
 ## Backlog
 - [~] Rich text notes per task (plain-text notes shipped; Notion-style blocks pending)
 - [x] AI chat panel with local history (v4.7.0: Ask Atlas, on-device answers by default, optional user endpoint, `atlas.chat.v1` in backups)

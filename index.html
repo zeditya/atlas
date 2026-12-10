@@ -282,6 +282,18 @@
     .rise { animation: rise 0.9s var(--ease-out) backwards; animation-delay: var(--d, 0s); }
     @keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
 
+    /* Fluid motion layer (v4.8): view switches, board entry, chat and suggestion entrances.
+       All of these are neutralised by the existing reduced-motion handling. */
+    .view-enter { animation: view-in 0.45s var(--ease-out) backwards; }
+    @keyframes view-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .chat-msg.new { animation: msg-in 0.32s var(--ease-out) backwards; }
+    @keyframes msg-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+    .suggest-box:not([hidden]) { animation: msg-in 0.32s var(--ease-out) backwards; }
+    .board-cols.kb-anim .kb-card { animation: kb-in 0.5s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+    @keyframes kb-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+    .palette-item { transition: background 0.15s var(--ease-out), transform 0.15s var(--ease-out); }
+    .kb-col { transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; }
+
     /* ---------- Hero ---------- */
     .hero {
       display: grid; grid-template-columns: 1.65fr 1fr; gap: 28px; align-items: stretch;
@@ -2047,7 +2059,7 @@
     function escapeHtml(str) {
       const d = document.createElement("div");
       d.textContent = str;
-      return d.innerHTML;
+      return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
     function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 
@@ -2152,7 +2164,12 @@
     ];
     function loadSections() {
       const saved = Store.read(SECTIONS_KEY, null);
-      if (Array.isArray(saved)) return saved.filter(s => s && s.id && s.name);
+      if (Array.isArray(saved)) return saved.filter(s => s && s.id && s.name).map((s, i) => ({
+        id: String(s.id).slice(0, 64),
+        name: String(s.name).slice(0, 40),
+        color: /^#[0-9a-f]{6}$/i.test(s.color || "") ? s.color : SECTION_COLORS[i % SECTION_COLORS.length].hex,
+        collapsed: !!s.collapsed
+      })).filter(s => /^[A-Za-z0-9_-]+$/.test(s.id));
       const legacy = Store.read(PROJECTS_KEY, null);
       if (Array.isArray(legacy) && legacy.length) {
         const migrated = legacy.filter(p => p && p.id && p.name).map((p, i) => ({
@@ -3184,14 +3201,14 @@
       renderGreetingSoft();
       showToast(note || `Moved to ${KANBAN_COLS.find(c => c.id === colId).label}.`);
     }
-    function kanbanCardHtml(t, colIdx) {
+    function kanbanCardHtml(t, colIdx, orderIdx = 0) {
       const sn = sectionName(t);
       const meta = [];
       if (sn) { const sec = sectionById(t.sectionId); meta.push(`<span class="sec-chip"><i style="background:${sec ? sec.color : "var(--gold)"}"></i>${escapeHtml(sn)}</span>`); }
       if (dueDateValue(t) !== null) meta.push(`<span class="due${isOverdue(t) ? " overdue" : ""}">${dueLabel(t)}</span>`);
       if (t.estimateMinutes) meta.push(`<span>${fmtDur(t.estimateMinutes)}</span>`);
       if (t.subtasks && t.subtasks.length) meta.push(`<span>${t.subtasks.filter(s => s.done).length}/${t.subtasks.length} steps</span>`);
-      return `<article class="kb-card${t.done ? " completed" : ""}" draggable="true" data-kanban-id="${t.id}">
+      return `<article class="kb-card${t.done ? " completed" : ""}" draggable="true" data-kanban-id="${t.id}" style="--i:${orderIdx}">
         <div class="kb-head"><span class="prio ${t.priority.toLowerCase()}">${t.priority}</span><h4>${escapeHtml(t.title)}</h4></div>
         ${meta.length ? `<div class="task-meta">${meta.join("")}</div>` : ""}
         <div class="kb-bar"><i style="width:${derivedProgress(t)}%"></i></div>
@@ -3202,8 +3219,9 @@
         </div>
       </article>`;
     }
-    function renderBoard() {
+    function renderBoard(animate = false) {
       if (!elBoardCols) return;
+      elBoardCols.classList.toggle("kb-anim", !!animate && !REDUCED);
       const byCol = { backlog: [], today: [], later: [], done: [] };
       tasks.forEach(t => byCol[kanbanColumnOf(t)].push(t));
       byCol.backlog.sort((a, b) => priorityWeight(a) - priorityWeight(b) || (dueDateValue(a) ?? Infinity) - (dueDateValue(b) ?? Infinity) || a.createdAt - b.createdAt);
@@ -3211,11 +3229,12 @@
       byCol.later.sort((a, b) => (dueDateValue(a) ?? Infinity) - (dueDateValue(b) ?? Infinity));
       byCol.done.sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
       elBoardCount.textContent = tasks.length ? `${tasks.filter(t => !t.done).length} open` : "";
+      let cardIdx = 0;
       elBoardCols.innerHTML = KANBAN_COLS.map((c, idx) => {
         const items = byCol[c.id];
         return `<div class="kb-col" data-kb-col="${c.id}">
           <div class="kb-col-head"><span>${c.label}</span><span class="kb-count">${items.length}</span></div>
-          <div class="kb-cards">${items.length ? items.map(t => kanbanCardHtml(t, idx)).join("") : `<p class="kb-empty">Nothing here.</p>`}</div>
+          <div class="kb-cards">${items.length ? items.map(t => kanbanCardHtml(t, idx, cardIdx++)).join("") : `<p class="kb-empty">Nothing here.</p>`}</div>
         </div>`;
       }).join("");
     }
@@ -3331,7 +3350,9 @@
     }
     function backupStamp() { const d = new Date(); return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0"); }
     function buildBackup() {
-      return { app: "atlas", version: 1, exportedAt: new Date().toISOString(), data: { tasks, sections, sessions, prefs, calendarEvents, chat: Store.read(CHAT_KEY, []), note: Store.read(NOTE_KEY, ""), focusLog, meta, userName } };
+      const exportPrefs = { ...prefs };
+      delete exportPrefs.aiKey; /* never let a shared backup leak the AI key */
+      return { app: "atlas", version: 1, exportedAt: new Date().toISOString(), data: { tasks, sections, sessions, prefs: exportPrefs, calendarEvents, chat: Store.read(CHAT_KEY, []), note: Store.read(NOTE_KEY, ""), focusLog, meta, userName } };
     }
     function csvCell(v) { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
     function tasksToCSV() {
@@ -3345,7 +3366,12 @@
       if (Array.isArray(data.sessions)) { sessions = data.sessions; saveSessions(); }
       if (Array.isArray(data.calendarEvents)) { calendarEvents = data.calendarEvents; saveCalendarEvents(); }
       if (Array.isArray(data.chat)) { Store.write(CHAT_KEY, data.chat.slice(-120)); chatMessages = loadChatMessages(); }
-      if (data.prefs && typeof data.prefs === "object") { prefs = Object.assign({}, prefs, data.prefs); savePrefs(); }
+      if (data.prefs && typeof data.prefs === "object") {
+        const keepAi = { aiEndpoint: prefs.aiEndpoint, aiModel: prefs.aiModel, aiKey: prefs.aiKey };
+        prefs = Object.assign({}, prefs, data.prefs);
+        Object.assign(prefs, keepAi); /* an imported backup must not silently repoint AI calls */
+        savePrefs();
+      }
       if (typeof data.note === "string") Store.write(NOTE_KEY, data.note);
       if (data.focusLog && typeof data.focusLog === "object" && !Array.isArray(data.focusLog)) { focusLog = data.focusLog; saveFocusLog(); }
       tasks = data.tasks; saveTasks();
@@ -3416,6 +3442,7 @@
           const f = icsFile.files && icsFile.files[0];
           icsFile.value = "";
           if (!f) return;
+          if (f.size > 4 * 1024 * 1024) { showToast("That calendar file is too large."); return; }
           try { importCalendarText(await f.text()); } catch (e) { showToast("That calendar file could not be read."); }
         });
       }
@@ -3429,6 +3456,7 @@
           const f = impFile.files && impFile.files[0];
           impFile.value = "";
           if (!f) return;
+          if (f.size > 10 * 1024 * 1024) { showToast("That backup file is too large."); return; }
           try {
             const parsed = JSON.parse(await f.text());
             const data = parsed && parsed.data && Array.isArray(parsed.data.tasks) ? parsed.data : parsed;
@@ -4886,7 +4914,7 @@
     function renderChat() {
       if (!elChatLog) return;
       elChatLog.innerHTML = chatMessages.length
-        ? chatMessages.map(m => `<div class="chat-msg ${m.role}">${escapeHtml(m.text)}</div>`).join("")
+        ? chatMessages.map((m, i) => `<div class="chat-msg ${m.role}${i === chatMessages.length - 1 ? " new" : ""}">${escapeHtml(m.text)}</div>`).join("")
         : `<div class="chat-empty">Ask me about your day. I answer from your own Atlas data, right here on this device.<br><br>Try “What's due today?” or “How is my focus this week?”</div>`;
       elChatLog.scrollTop = elChatLog.scrollHeight;
     }
@@ -5045,10 +5073,12 @@
       });
       const targetId = effective === "today" ? "view-today" : "view-" + effective;
       views.forEach(v => v.hidden = v.id !== targetId);
+      const tgtEl = document.getElementById(targetId);
+      if (tgtEl && !REDUCED) { tgtEl.classList.remove("view-enter"); void tgtEl.offsetWidth; tgtEl.classList.add("view-enter"); }
       if (effective === "today") renderToday();
       else if (effective === "inbox") renderInbox();
       else if (effective === "upcoming") renderUpcoming();
-      else if (effective === "board") renderBoard();
+      else if (effective === "board") renderBoard(true);
       if (id === "sections") {
         setTimeout(() => {
           const w = $("#sections-wrap");
@@ -5333,8 +5363,8 @@
       if (e.key === STORAGE_KEY) { tasks = loadTasks(); refreshAll(); }
       if (e.key === USER_KEY) { userName = loadUserName(); applyUser(); if (userName && hasLoginFlag()) unlockApp(false); }
       if (e.key === LOGIN_KEY) { if (e.newValue && userName) unlockApp(false); else if (!e.newValue) openLogin({ edit: false }); }
-      if (e.key === MODE_KEY) { const v = e.newValue ? JSON.parse(e.newValue) : "dark"; applyMode(["dark", "light", "system"].includes(v) ? v : "dark", false); }
-      if (e.key === THEME_KEY) { const v = e.newValue ? JSON.parse(e.newValue) : document.documentElement.dataset.theme; if (v) applyTheme(v, false); }
+      if (e.key === MODE_KEY) { let v = "dark"; try { v = e.newValue ? JSON.parse(e.newValue) : "dark"; } catch (err) { v = e.newValue || "dark"; } applyMode(["dark", "light", "system"].includes(v) ? v : "dark", false); }
+      if (e.key === THEME_KEY) { let v = document.documentElement.dataset.theme; try { v = e.newValue ? JSON.parse(e.newValue) : v; } catch (err) { v = e.newValue || v; } if (v) applyTheme(v, false); }
       if (e.key === SESSIONS_KEY) { sessions = loadSessions(); renderStats(); renderBrief(); renderAllLists(); renderInsights(); renderReflection(); }
       if (e.key === CALENDAR_KEY) { calendarEvents = loadCalendarEvents(); renderUpcoming(); }
       if (e.key === SECTIONS_KEY) { sections = loadSections(); renderSections(); if (!$("#customize-bar").hidden) renderCustomize(); }
