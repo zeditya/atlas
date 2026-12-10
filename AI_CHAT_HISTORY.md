@@ -185,3 +185,16 @@ Rebuilt `index.html` as **Atlas v3.0.0** (~3000 lines, zero dependencies, single
 
 **Assistant:** Created the public repo **github.com/zeditya/atlas** (name and visibility confirmed with the user first): scanned all files for secrets (clean), fixed the absolute local path in the README, initialized git on `main`, committed all 7 project files as `79b2d4c Atlas v4.5.0` with the GitHub noreply author email (personal email kept out of the public history), and pushed. Verified the live remote tree matches local files and the working tree is clean. Note flagged to the user: `Screenshot_20261208_224503.png` was present at the start of the session but no longer on disk by commit time, so it is the one file not in the repo.
 
+## Session 16 (Dec 10, 2026)
+**User:** yeah deploy on github pages but keep updating everything in github and pages after every change or modification and follow the instruction directory document religiously and finish everything it tells to do
+
+**Assistant:** Enabled GitHub Pages from `main` (https://zeditya.github.io/atlas/, build confirmed) and adopted the standing workflow: commit + push every change in the same session, Pages redeploys automatically. Audited the roadmap document phase by phase and shipped **v4.6.0**:
+- **V3 IndexedDB** — durable `atlas-db/kv` mirror behind the `Store` repository (head preload restores missing/newer copies into localStorage with tracked timestamps; dual-write on every save; boot reloads only when a restore happened; silent localStorage fallback everywhere, verified with a fake-IndexedDB harness)
+- **V5 Calendar** — local `.ics` import into Upcoming (Zulu/floating/all-day/folding/escapes, dedupe, prune), next-7-days list plus largest free block today 8:00–22:00
+- **V7 AI** — "Suggest steps" in task detail, preview-and-approve only; local keyword suggestions by default, optional user endpoint (title-only, 8s timeout, local fallback) per the roadmap's §19 consent rules
+- **V8 PWA + notifications** — manifest, versioned service worker (`atlas-v46-1`, network-first same-origin), generated orb icons (192/512/maskable/apple-touch); SW registers only over http(s). Notifications off by default, permission-gated, hidden-tab only, on session/break completion
+- **V4 groundwork** — Export JSON/CSV, Import backup, Print report actually implemented (README claimed them since v2 but code lacked them)
+- **Verified** — 33-case harness (ICS, CSV, local steps, fake-IDB restore/newer-wins/writer/delete/no-IDB), syntax checks on all scripts + `sw.js`, ID audit, Firefox screenshots of dashboard and the expanded Appearance popover, manifest JSON validated
+- **Roadmap audit recorded in PROGRESS.md:** V1/V2/V6-lite done; V3 React/Next intentionally superseded by the single-file distribution decision (§28 boundaries satisfied in-file); V4 cloud sync blocked on the user's Supabase/backend credentials (groundwork ready); V5 native OAuth calendar pending user credentials (.ics shipped); V9 skipped per the document's own validation rule
+**Next steps:** Nothing blocked locally except V4 cloud (needs backend credentials from the user) and V9 (needs validated need). Backlog continues with Kanban board view and AI chat panel if wanted.
+

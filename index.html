@@ -5,6 +5,97 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Atlas · Your Day in Focus</title>
   <script>try { var t = localStorage.getItem("atlas.theme.v1") || "champagne"; document.documentElement.dataset.theme = t; var mp = localStorage.getItem("atlas.mode.v1") || "dark"; if (["dark", "light", "system"].indexOf(mp) < 0) mp = "dark"; document.documentElement.dataset.modePref = mp; document.documentElement.dataset.mode = mp === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : mp; } catch (e) {}</script>
+  <meta name="theme-color" content="#0a0a0c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <script>
+    /* IndexedDB preload (roadmap V3): durable store behind the localStorage cache.
+       Reads mirrored keys before the app boots; restores into localStorage only when a
+       localStorage copy is missing or the IndexedDB copy is newer than the last tracked
+       write. Sets window.__atlasIDBRestored (keys it restored) and window.__atlasIDBReady.
+       Every failure path falls back silently to plain localStorage. */
+    (function () {
+      var KEYS = ["atlas.tasks.v2", "atlas.sections.v1", "atlas.sessions.v1", "atlas.prefs.v1", "atlas.session.active.v1", "atlas.note.v1", "atlas.focus.v1", "atlas.meta.v1", "atlas.calendar.v1"];
+      window.__atlasIDBRestored = [];
+      var settled = false;
+      window.__atlasIDBReady = new Promise(function (resolve) {
+        function finish() { if (!settled) { settled = true; resolve(); } }
+        window.__atlasIDBFinish = finish;
+        setTimeout(finish, 1500);
+        try {
+          if (!window.indexedDB) { finish(); return; }
+          var req = indexedDB.open("atlas-db", 1);
+          req.onupgradeneeded = function () {
+            var db = req.result;
+            if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv", { keyPath: "key" });
+          };
+          req.onerror = function () { finish(); };
+          req.onsuccess = function () {
+            var db = req.result;
+            try {
+              var tx = db.transaction("kv", "readonly");
+              var store = tx.objectStore("kv");
+              KEYS.forEach(function (key) {
+                var r = store.get(key);
+                r.onsuccess = function () {
+                  if (settled) return;
+                  var rec = r.result;
+                  if (!rec || rec.value == null) return;
+                  try {
+                    var meta = {};
+                    try { meta = JSON.parse(localStorage.getItem("atlas.idb.meta.v1") || "{}"); } catch (e) {}
+                    var trackedTs = Number(meta[key]) || 0;
+                    var raw = null;
+                    try { raw = localStorage.getItem(key); } catch (e) {}
+                    if (raw === null || Number(rec.updatedAt) > trackedTs) {
+                      localStorage.setItem(key, typeof rec.value === "string" ? rec.value : JSON.stringify(rec.value));
+                      meta[key] = rec.updatedAt;
+                      try { localStorage.setItem("atlas.idb.meta.v1", JSON.stringify(meta)); } catch (e) {}
+                      window.__atlasIDBRestored.push(key);
+                    }
+                  } catch (e) {}
+                };
+                r.onerror = function () {};
+              });
+              tx.oncomplete = function () { try { db.close(); } catch (e) {} finish(); };
+              tx.onerror = function () { finish(); };
+              tx.onabort = function () { finish(); };
+            } catch (e) { finish(); }
+          };
+        } catch (e) { finish(); }
+      });
+      /* Fire-and-forget mirror writer used by Store.write/remove. value === null deletes the record. */
+      window.__atlasIDBWrite = function (key, value) {
+        try {
+          if (!window.indexedDB) return;
+          var ts = Date.now();
+          try {
+            var meta = JSON.parse(localStorage.getItem("atlas.idb.meta.v1") || "{}");
+            meta[key] = ts;
+            localStorage.setItem("atlas.idb.meta.v1", JSON.stringify(meta));
+          } catch (e) {}
+          var req = indexedDB.open("atlas-db", 1);
+          req.onupgradeneeded = function () {
+            var db = req.result;
+            if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv", { keyPath: "key" });
+          };
+          req.onerror = function () {};
+          req.onsuccess = function () {
+            var db = req.result;
+            try {
+              var tx = db.transaction("kv", "readwrite");
+              var store = tx.objectStore("kv");
+              if (value === null) store.delete(key);
+              else store.put({ key: key, value: value, updatedAt: ts });
+              tx.oncomplete = function () { try { db.close(); } catch (e) {} };
+              tx.onerror = function () { try { db.close(); } catch (e) {} };
+            } catch (e) { try { db.close(); } catch (e2) {} }
+          };
+        } catch (e) {}
+      };
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,560;0,9..144,650;1,9..144,480;1,9..144,560&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -938,6 +1029,27 @@
     .capacity-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 600; color: var(--text-dim); padding-top: 10px; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.06); }
     .capacity-row input { width: 74px; height: 36px; border-radius: 10px; padding: 0 10px; background: rgba(255,255,255,0.045); border: 1px solid var(--border); color: var(--text); font-family: var(--sans); font-size: 13px; outline: none; text-align: right; }
     .capacity-row input:focus { border-color: var(--gold); }
+    .ai-row, .backup-row { padding-top: 12px; margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.06); display: grid; gap: 8px; }
+    .ai-label { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-faint); }
+    .ai-label span { letter-spacing: 0.02em; text-transform: none; font-weight: 600; }
+    .ai-row input { width: 100%; height: 38px; border-radius: 10px; padding: 0 12px; background: rgba(255,255,255,0.045); border: 1px solid var(--border); color: var(--text); font-family: var(--sans); font-size: 12.5px; outline: none; }
+    .ai-row input:focus { border-color: var(--gold); }
+    .ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ai-note { font-size: 11px; color: var(--text-faint); line-height: 1.5; margin: 0; }
+    .backup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .suggest-box { display: grid; gap: 8px; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,0.03); border: 1px dashed var(--border-strong); }
+    .suggest-box[hidden] { display: none; }
+    .suggest-title { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-2); }
+    .suggest-list { display: grid; gap: 6px; font-size: 13.5px; color: var(--text-dim); }
+    .suggest-list label { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
+    .suggest-list input { width: 17px; height: 17px; accent-color: var(--gold); flex-shrink: 0; margin-top: 2px; cursor: pointer; }
+    :root[data-mode="light"] .ai-row input { background: rgba(255,255,255,0.72); color: var(--text); }
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      .topbar, .aurora, .grain, #cursor-glow, .bottom-nav, .toast, .dash-toolbar, .customize-bar,
+      .drag-handle, .resize-handle, .btn, .icon-btn { display: none !important; }
+      .panel, .kpi, .now-card { break-inside: avoid; box-shadow: none !important; border-color: #ccc !important; }
+    }
 
     .palette { position: fixed; inset: 0; z-index: 130; display: none; justify-content: center; align-items: flex-start; padding: 11vh 20px 20px; background: rgba(5,5,7,0.62); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
     .palette.open { display: flex; }
@@ -1379,7 +1491,27 @@
           <label class="toggle-row">Grain <input type="checkbox" id="pref-grain" checked></label>
           <label class="toggle-row">Motion <input type="checkbox" id="pref-motion" checked></label>
           <label class="toggle-row">Break after focus <input type="checkbox" id="pref-autobreak" checked></label>
+          <label class="toggle-row">Notifications <input type="checkbox" id="pref-notifications"></label>
           <div class="capacity-row"><span>Minutes you have today</span><input type="number" id="pref-capacity" min="30" max="1440" step="15" aria-label="Available minutes per day"></div>
+          <div class="ai-row">
+            <div class="ai-label">AI step suggestions <span>(optional)</span></div>
+            <input type="url" id="pref-ai-endpoint" placeholder="Endpoint URL, e.g. https://api.openai.com/v1/chat/completions" aria-label="AI endpoint URL" autocomplete="off">
+            <div class="ai-grid">
+              <input type="text" id="pref-ai-model" placeholder="Model" aria-label="AI model" autocomplete="off">
+              <input type="password" id="pref-ai-key" placeholder="API key (this device only)" aria-label="AI API key" autocomplete="off">
+            </div>
+            <p class="ai-note">Off unless you fill these in. Only a task title is ever sent, and only when you tap Suggest steps. Without an endpoint, Atlas suggests steps locally.</p>
+          </div>
+          <div class="backup-row">
+            <div class="ai-label">Your data</div>
+            <div class="backup-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-export-json">Export backup</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-export-csv">Export CSV</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-print">Print report</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-import-json">Import backup</button>
+            </div>
+            <input type="file" id="import-file" accept="application/json,.json" hidden aria-label="Import backup JSON">
+          </div>
           <div class="account-row">
             <div class="account-name" id="account-name"></div>
             <div class="account-actions">
@@ -1641,6 +1773,8 @@
     <section class="panel spot rise view-page" id="view-upcoming" hidden aria-label="Upcoming" tabindex="-1">
       <div class="panel-head">
         <div class="panel-title"><span class="pdot"></span>Upcoming <span class="task-count" id="upcoming-count"></span></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-import-ics">Import calendar (.ics)</button>
+        <input type="file" id="ics-file" accept=".ics,text/calendar" hidden aria-label="Import calendar file">
       </div>
       <div id="upcoming-list" style="position:relative;z-index:1"></div>
     </section>
@@ -1750,21 +1884,29 @@
     const PROJECTS_KEY = "atlas.projects.v1"; /* legacy, migrated once into sections */
     const SECTIONS_KEY = "atlas.sections.v1";
     const SESSIONS_KEY = "atlas.sessions.v1";
+    const CALENDAR_KEY = "atlas.calendar.v1";
     const PREFS_KEY = "atlas.prefs.v1";
     const ACTIVE_SESSION_KEY = "atlas.session.active.v1";
     const MODE_KEY = "atlas.mode.v1";
     const LOGIN_KEY = "atlas.login.v1";
     const LOGIN_SESSION_ONLY_KEY = "atlas.login.sessiononly.v1";
 
-    /* Repository layer: UI talks to this, not storage directly (IndexedDB/sync can slot in behind it later) */
+    /* Repository layer: UI talks to this, not storage directly.
+       Reads hit the synchronous localStorage cache; every write also mirrors fire-and-forget
+       to IndexedDB (atlas-db/kv) via the head preload script, so durable copies survive
+       localStorage eviction. Boot-time restore of newer IDB copies happens in init. */
     const Store = {
       read(key, fallback) {
         try { const v = localStorage.getItem(key); return v !== null ? JSON.parse(v) : fallback; } catch { return fallback; }
       },
       write(key, value) {
         try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+        try { if (window.__atlasIDBWrite) window.__atlasIDBWrite(key, value); } catch {}
       },
-      remove(key) { try { localStorage.removeItem(key); } catch {} }
+      remove(key) {
+        try { localStorage.removeItem(key); } catch {}
+        try { if (window.__atlasIDBWrite) window.__atlasIDBWrite(key, null); } catch {}
+      }
     };
     const FOCUS_GOAL = 120;
     const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1782,6 +1924,7 @@
 
     let sections = loadSections();
     let sessions = loadSessions();
+    let calendarEvents = loadCalendarEvents();
     let prefs = loadPrefs();
     let session = loadActiveSession();
     let selectedMode = "pomodoro";
@@ -1929,7 +2072,7 @@
         return (data && typeof data === "object") ? data : {};
       } catch { return {}; }
     }
-    function saveFocusLog() { try { localStorage.setItem(FOCUS_KEY, JSON.stringify(focusLog)); } catch {} }
+    function saveFocusLog() { try { localStorage.setItem(FOCUS_KEY, JSON.stringify(focusLog)); } catch {} try { if (window.__atlasIDBWrite) window.__atlasIDBWrite(FOCUS_KEY, focusLog); } catch {} }
     function loadMeta() {
       try {
         const raw = localStorage.getItem(META_KEY);
@@ -1941,7 +2084,7 @@
         };
       } catch { return { lastVisitAt: 0, visitsToday: 0, visitsTodayDate: "" }; }
     }
-    function saveMeta() { try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch {} }
+    function saveMeta() { try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch {} try { if (window.__atlasIDBWrite) window.__atlasIDBWrite(META_KEY, meta); } catch {} }
     function loadLastGreeting() {
       try { return JSON.parse(localStorage.getItem(GREET_KEY) || "{}") || {}; } catch { return {}; }
     }
@@ -1980,6 +2123,14 @@
       return v.filter(s => s && s.id && !seen.has(s.id) && seen.add(s.id));
     }
     function saveSessions() { Store.write(SESSIONS_KEY, sessions.slice(-300)); }
+    function loadCalendarEvents() {
+      const v = Store.read(CALENDAR_KEY, []);
+      if (!Array.isArray(v)) return [];
+      return v.filter(e => e && e.title && Number.isFinite(e.start) && Number.isFinite(e.end))
+        .map(e => ({ id: String(e.id || ""), title: String(e.title).slice(0, 160), start: Number(e.start), end: Number(e.end) }))
+        .sort((a, b) => a.start - b.start).slice(0, 1000);
+    }
+    function saveCalendarEvents() { Store.write(CALENDAR_KEY, calendarEvents.slice(0, 1000)); }
     function loadPrefs() {
       const v = Store.read(PREFS_KEY, null) || {};
       return {
@@ -1987,6 +2138,10 @@
         grain: v.grain !== false,
         motion: v.motion !== undefined ? Boolean(v.motion) : !REDUCED,
         autoBreak: v.autoBreak !== false,
+        notifications: v.notifications === true,
+        aiEndpoint: typeof v.aiEndpoint === "string" ? v.aiEndpoint.slice(0, 300) : "",
+        aiModel: typeof v.aiModel === "string" ? v.aiModel.slice(0, 80) : "",
+        aiKey: typeof v.aiKey === "string" ? v.aiKey.slice(0, 200) : "",
         layoutOrder: Array.isArray(v.layoutOrder) ? v.layoutOrder.filter(x => typeof x === "string").slice(0, 100) : [],
         hiddenPanels: Array.isArray(v.hiddenPanels) ? v.hiddenPanels.filter(x => typeof x === "string").slice(0, 100) : [],
         cardSpans: (v.cardSpans && typeof v.cardSpans === "object") ? Object.fromEntries(Object.entries(v.cardSpans).filter(([k, val]) => typeof k === "string" && (val === 1 || val === 2)).slice(0, 100)) : {},
@@ -2789,10 +2944,12 @@
           <button type="button" class="btn btn-ghost btn-sm" data-act="add-sub">Add step</button>
         </div>
         <div class="field"><label>Notes</label><textarea class="note-input" data-field="notes" rows="2" maxlength="1000" placeholder="Anything worth remembering…">${escapeHtml(t.notes || "")}</textarea></div>
+        <div class="suggest-box" data-suggest-box="${t.id}" hidden></div>
         <div class="detail-actions">
           ${moveBtns}
           <button type="button" class="btn btn-primary btn-sm" data-act="start-focus">${SVG_PLAY} Start focus</button>
           ${todayBtn}
+          <button type="button" class="btn btn-ghost btn-sm" data-act="suggest-steps">Suggest steps</button>
         </div>
       </div>`;
     }
@@ -2872,6 +3029,35 @@
         : emptyStateHtml(searchQuery ? "Nothing matches" : "Inbox zero", searchQuery ? "Try another search." : "Capture anything with /. Sort it into a section later.");
     }
 
+    function calendarHtml() {
+      const startOfToday = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); })();
+      const horizon = startOfToday + 7 * 86400000;
+      const evs = (calendarEvents || []).filter(e => e.start >= startOfToday && e.start < horizon).sort((a, b) => a.start - b.start);
+      if (!evs.length) return "";
+      const fmtWhen = ms => {
+        const d = new Date(ms);
+        const dk = dayKey(d), tk = dayKey(new Date(startOfToday));
+        const tom = new Date(startOfToday); tom.setDate(tom.getDate() + 1);
+        const day = dk === tk ? "Today" : dk === dayKey(tom) ? "Tomorrow" : d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+        return day + " · " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      };
+      let html = `<div class="group-label">Calendar</div>` + evs.slice(0, 6).map(e => `<div class="insight-row"><span>${escapeHtml(e.title)}</span><strong>${fmtWhen(e.start)}</strong></div>`).join("");
+      /* Largest free block today between 8:00 and 22:00, from imported events */
+      const winStart = startOfToday + 8 * 3600000, winEnd = startOfToday + 22 * 3600000;
+      const todays = (calendarEvents || []).filter(e => e.start < winEnd && e.end > winStart).sort((a, b) => a.start - b.start);
+      let cursor = winStart, best = null;
+      todays.forEach(e => {
+        const s = Math.max(e.start, winStart), en = Math.min(e.end, winEnd);
+        if (s - cursor >= 3600000 && (!best || s - cursor > best.len)) best = { from: cursor, to: s, len: s - cursor };
+        if (en > cursor) cursor = en;
+      });
+      if (winEnd - cursor >= 3600000 && (!best || winEnd - cursor > best.len)) best = { from: cursor, to: winEnd, len: winEnd - cursor };
+      if (best) {
+        const fmtT = ms => new Date(ms).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+        html += `<div class="insight-row"><span>Largest free block today</span><strong>${fmtT(best.from)} to ${fmtT(best.to)}</strong></div>`;
+      }
+      return html;
+    }
     function renderUpcoming() {
       const todayD = new Date(); todayD.setHours(0, 0, 0, 0);
       const tk = dayKey(new Date());
@@ -2879,9 +3065,10 @@
       const weekEnd = new Date(todayD); weekEnd.setDate(weekEnd.getDate() + 6);
       const items = tasks.filter(t => !t.done && dueDateValue(t) !== null)
         .sort((a, b) => dueDateValue(a) - dueDateValue(b));
+      const calHtml = calendarHtml();
       elUpcomingCount.textContent = items.length ? items.length + " coming" : "";
       if (!items.length) {
-        elUpcomingList.innerHTML = emptyStateHtml("Nothing scheduled", "Add a due date to a task.");
+        elUpcomingList.innerHTML = calHtml || emptyStateHtml("Nothing scheduled", "Add a due date to a task, or import a calendar.");
         return;
       }
       const groups = [
@@ -2891,13 +3078,185 @@
         ["This week", t => { const d = new Date(dueDateValue(t)); return d > tomorrowD && d <= weekEnd; }],
         ["Later", t => new Date(dueDateValue(t)) > weekEnd]
       ];
-      let html = "";
+      let html = calHtml;
       groups.forEach(([label, test]) => {
         const g = items.filter(test);
         if (g.length) html += `<div class="group-label">${label}</div>` + g.map(t => taskRowHtml(t, {})).join("");
       });
       elUpcomingList.innerHTML = html;
     }
+
+    /* ============ Calendar import (V5), notifications (V8), backup/export (V4 groundwork), step suggestions (V7) ============ */
+    function parseICSDate(value) {
+      const v = String(value || "").trim();
+      let m = v.match(/^(\d{4})(\d{2})(\d{2})$/);
+      if (m) return new Date(+m[1], +m[2] - 1, +m[3]).getTime();
+      m = v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z)?$/);
+      if (!m) return NaN;
+      if (m[7] === "Z") return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));
+      return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)).getTime();
+    }
+    function unescapeICS(s) { return String(s).replace(/\\n/g, "\n").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\"); }
+    function parseICS(text) {
+      const unfolded = String(text || "").replace(/\r\n[ \t]/g, "").replace(/\n[ \t]/g, "");
+      const out = [];
+      unfolded.split("BEGIN:VEVENT").slice(1).forEach(block => {
+        const endIdx = block.indexOf("END:VEVENT");
+        const body = endIdx >= 0 ? block.slice(0, endIdx) : block;
+        const fields = {};
+        body.split(/\r?\n/).forEach(line => {
+          const i = line.indexOf(":");
+          if (i < 0) return;
+          fields[line.slice(0, i).split(";")[0].trim().toUpperCase()] = line.slice(i + 1).trim();
+        });
+        const start = parseICSDate(fields.DTSTART || "");
+        if (!Number.isFinite(start)) return;
+        let endMs = parseICSDate(fields.DTEND || "");
+        if (!Number.isFinite(endMs) || endMs <= start) endMs = start + 3600000;
+        out.push({ id: String(fields.UID || "").slice(0, 120), title: unescapeICS(fields.SUMMARY || "Calendar event").slice(0, 160), start, end: endMs });
+      });
+      return out;
+    }
+    function importCalendarText(text) {
+      const parsed = parseICS(text);
+      if (!parsed.length) { showToast("No events found in that file."); return 0; }
+      const seen = new Set(calendarEvents.map(e => (e.id || "") + "|" + e.start + "|" + e.title));
+      let added = 0;
+      parsed.forEach(e => {
+        const k = (e.id || "") + "|" + e.start + "|" + e.title;
+        if (!seen.has(k)) { calendarEvents.push(e); seen.add(k); added++; }
+      });
+      const cutoff = Date.now() - 86400000;
+      calendarEvents = calendarEvents.filter(e => e.end >= cutoff).sort((a, b) => a.start - b.start).slice(0, 1000);
+      saveCalendarEvents();
+      renderUpcoming();
+      showToast(added ? `Calendar imported. ${added} new ${added === 1 ? "event" : "events"}.` : "Calendar imported. No new events.");
+      return added;
+    }
+    function notifyAtlas(title, body) {
+      try {
+        if (!prefs.notifications || !("Notification" in window) || Notification.permission !== "granted") return;
+        if (!document.hidden) return;
+        new Notification(title, { body, icon: "icons/icon-192.png", tag: "atlas-alert" });
+      } catch (e) {}
+    }
+    function downloadText(filename, text, type) {
+      const blob = new Blob([text], { type: type || "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 800);
+    }
+    function backupStamp() { const d = new Date(); return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0"); }
+    function buildBackup() {
+      return { app: "atlas", version: 1, exportedAt: new Date().toISOString(), data: { tasks, sections, sessions, prefs, calendarEvents, note: Store.read(NOTE_KEY, ""), focusLog, meta, userName } };
+    }
+    function csvCell(v) { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+    function tasksToCSV() {
+      const cols = ["id", "title", "done", "progress", "priority", "section", "dueAt", "scheduledFor", "estimateMinutes", "actualFocusMinutes", "createdAt", "completedAt", "tags", "notes"];
+      const rows = tasks.map(t => [t.id, t.title, t.done ? 1 : 0, t.progress, t.priority, sectionName(t) || "", t.dueAt ? new Date(t.dueAt).toISOString() : "", t.scheduledFor || "", t.estimateMinutes || "", taskFocusMinutes(t), new Date(t.createdAt).toISOString(), t.completedAt ? new Date(t.completedAt).toISOString() : "", (t.tags || []).join(";"), t.notes || ""].map(csvCell).join(","));
+      return cols.join(",") + "\n" + rows.join("\n");
+    }
+    function applyBackup(data) {
+      if (!data || typeof data !== "object" || !Array.isArray(data.tasks)) throw new Error("bad backup");
+      if (Array.isArray(data.sections)) { sections = data.sections; saveSections(); }
+      if (Array.isArray(data.sessions)) { sessions = data.sessions; saveSessions(); }
+      if (Array.isArray(data.calendarEvents)) { calendarEvents = data.calendarEvents; saveCalendarEvents(); }
+      if (data.prefs && typeof data.prefs === "object") { prefs = Object.assign({}, prefs, data.prefs); savePrefs(); }
+      if (typeof data.note === "string") Store.write(NOTE_KEY, data.note);
+      if (data.focusLog && typeof data.focusLog === "object" && !Array.isArray(data.focusLog)) { focusLog = data.focusLog; saveFocusLog(); }
+      tasks = data.tasks; saveTasks();
+      tasks = loadTasks(); sections = loadSections(); sessions = loadSessions(); calendarEvents = loadCalendarEvents(); prefs = loadPrefs();
+    }
+    function localSteps(title) {
+      const t = String(title || "").toLowerCase();
+      const sets = [
+        [/write|essay|report|article|blog|document/, ["Outline the main points", "Draft the first version", "Review and tighten"]],
+        [/study|learn|revise|exam|read/, ["Gather the material", "Summarise the key ideas", "Do a quick self-test"]],
+        [/build|debug|fix|code|app|website|implement/, ["Sketch the approach", "Build the first working version", "Test the edge cases"]],
+        [/plan|book|organise|organize|schedule|trip/, ["List what is needed", "Check timings and constraints", "Book or confirm the pieces"]],
+        [/clean|tidy|sort/, ["Decide what stays and what goes", "Work through it in small batches", "Final sweep and reset"]],
+        [/call|email|message|reply/, ["Draft what you want to say", "Send it", "Note any follow-up"]],
+        [/buy|purchase|order/, ["Decide exactly what is needed", "Compare options quickly", "Order and note the delivery date"]]
+      ];
+      for (const [re, steps] of sets) if (re.test(t)) return steps.slice();
+      return ["Break it into the smallest first step", "Do that step", "Review what remains"];
+    }
+    async function aiSteps(title) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (prefs.aiKey) headers["Authorization"] = "Bearer " + prefs.aiKey;
+        const res = await fetch(prefs.aiEndpoint, { method: "POST", headers, signal: ctrl.signal, body: JSON.stringify({ model: prefs.aiModel || "gpt-4o-mini", messages: [{ role: "user", content: "Break this task into 3 to 6 short, concrete subtasks in order. Reply with only a JSON array of strings. Task: " + title }] }) });
+        if (!res.ok) throw new Error("http " + res.status);
+        const data = await res.json();
+        const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        const m = String(content || "").match(/\[[\s\S]*\]/);
+        if (!m) throw new Error("bad shape");
+        const arr = JSON.parse(m[0]);
+        const steps = (Array.isArray(arr) ? arr : []).map(s => String(s).trim().slice(0, 160)).filter(Boolean).slice(0, 6);
+        if (!steps.length) throw new Error("empty");
+        return steps;
+      } finally { clearTimeout(timer); }
+    }
+    async function suggestStepsFor(t) {
+      const box = document.querySelector(`[data-suggest-box="${t.id}"]`);
+      if (!box) return;
+      box.hidden = false;
+      box.innerHTML = `<div class="suggest-title">Suggested steps</div><div class="suggest-list">Thinking…</div>`;
+      let steps = null, source = "local";
+      if (prefs.aiEndpoint) {
+        try { steps = await aiSteps(t.title); source = "ai"; } catch (e) { steps = null; }
+      }
+      if (!steps) steps = localSteps(t.title);
+      const existing = new Set((t.subtasks || []).map(s => s.title.toLowerCase()));
+      const fresh = steps.filter(s => !existing.has(s.toLowerCase()));
+      const list = fresh.length ? fresh : steps;
+      const live = taskById(t.id);
+      const boxNow = live ? document.querySelector(`[data-suggest-box="${t.id}"]`) : null;
+      if (!boxNow) return;
+      boxNow.hidden = false;
+      boxNow.dataset.steps = JSON.stringify(list);
+      boxNow.innerHTML = `<div class="suggest-title">Suggested steps · ${source === "ai" ? "AI" : "on this device"}</div>
+        <div class="suggest-list">${list.map((s, i) => `<label><input type="checkbox" data-suggest-check value="${i}" checked><span>${escapeHtml(s)}</span></label>`).join("")}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-primary btn-sm" data-act="apply-suggest">Add steps</button><button type="button" class="btn btn-ghost btn-sm" data-act="dismiss-suggest">Not now</button></div>`;
+      if (source !== "ai" && prefs.aiEndpoint) showToast("AI was unreachable, so these were suggested on this device.");
+    }
+    /* File pickers and backup buttons (elements already parsed; script runs at end of body) */
+    (() => {
+      const byId = id => document.getElementById(id);
+      const icsBtn = byId("btn-import-ics"), icsFile = byId("ics-file");
+      if (icsBtn && icsFile) {
+        icsBtn.addEventListener("click", () => icsFile.click());
+        icsFile.addEventListener("change", async () => {
+          const f = icsFile.files && icsFile.files[0];
+          icsFile.value = "";
+          if (!f) return;
+          try { importCalendarText(await f.text()); } catch (e) { showToast("That calendar file could not be read."); }
+        });
+      }
+      const exJ = byId("btn-export-json"); if (exJ) exJ.addEventListener("click", () => { downloadText(`atlas-backup-${backupStamp()}.json`, JSON.stringify(buildBackup(), null, 2)); showToast("Backup exported."); });
+      const exC = byId("btn-export-csv"); if (exC) exC.addEventListener("click", () => { downloadText(`atlas-tasks-${backupStamp()}.csv`, tasksToCSV(), "text/csv"); showToast("CSV exported."); });
+      const pr = byId("btn-print"); if (pr) pr.addEventListener("click", () => window.print());
+      const impBtn = byId("btn-import-json"), impFile = byId("import-file");
+      if (impBtn && impFile) {
+        impBtn.addEventListener("click", () => impFile.click());
+        impFile.addEventListener("change", async () => {
+          const f = impFile.files && impFile.files[0];
+          impFile.value = "";
+          if (!f) return;
+          try {
+            const parsed = JSON.parse(await f.text());
+            const data = parsed && parsed.data && Array.isArray(parsed.data.tasks) ? parsed.data : parsed;
+            applyBackup(data);
+            showToast("Backup imported. Refreshing…");
+            setTimeout(() => location.reload(), 700);
+          } catch (e) { showToast("That backup did not look right. Nothing was changed."); }
+        });
+      }
+    })();
 
     /* ============ Free-form layout: user sections + arrangeable panels ============ */
     const PANEL_DEFS = [
@@ -3558,6 +3917,27 @@
       }
       if (!t) return;
 
+      const sugBtn = e.target.closest("button[data-act='suggest-steps']");
+      const applySug = e.target.closest("button[data-act='apply-suggest']");
+      const disSug = e.target.closest("button[data-act='dismiss-suggest']");
+      if (sugBtn) { suggestStepsFor(t); return; }
+      if (applySug) {
+        const box = row.querySelector("[data-suggest-box]");
+        let steps = [];
+        try { steps = JSON.parse((box && box.dataset.steps) || "[]"); } catch (err) {}
+        const chosen = box ? [...box.querySelectorAll("input[data-suggest-check]:checked")].map(c => steps[Number(c.value)]).filter(Boolean) : [];
+        chosen.forEach(s => t.subtasks.push({ id: uid(), title: String(s).slice(0, 160), done: false }));
+        saveAndRefresh();
+        renderGreetingSoft();
+        if (chosen.length) showToast(`Added ${chosen.length} ${chosen.length === 1 ? "step" : "steps"}.`);
+        return;
+      }
+      if (disSug) {
+        const box = row.querySelector("[data-suggest-box]");
+        if (box) { box.hidden = true; box.innerHTML = ""; }
+        return;
+      }
+
       if (startFocus) {
         pendingTaskId = t.id;
         scrollToFocus();
@@ -3837,6 +4217,7 @@
       const r = elRingWrap ? elRingWrap.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
       burst(r.left + r.width / 2, r.top + r.height / 2, ["#eed3a3", "#d9a960", "#a9d8b8", "#9a8cf0"], 24);
       showToast(finished.mode === "break" ? "Break over. Ready when you are." : (opts.natural ? "Focus complete. Session recorded." : "Session ended. Recorded."));
+      notifyAtlas(finished.mode === "break" ? "Break over" : "Focus complete", finished.mode === "break" ? "Ready when you are." : "Your session is recorded.");
       renderSuggestions();
       return finished;
     }
@@ -4279,6 +4660,7 @@
     /* ============ Appearance popover ============ */
     const elAppearanceBtn = $("#appearance-btn"), elAppearancePop = $("#appearance-pop");
     const elPrefAurora = $("#pref-aurora"), elPrefGrain = $("#pref-grain"), elPrefMotion = $("#pref-motion"), elPrefCapacity = $("#pref-capacity"), elPrefAutoBreak = $("#pref-autobreak");
+    const elPrefNotifications = $("#pref-notifications"), elPrefAiEndpoint = $("#pref-ai-endpoint"), elPrefAiModel = $("#pref-ai-model"), elPrefAiKey = $("#pref-ai-key");
     function toggleAppearance() {
       const open = !elAppearancePop.hidden;
       elAppearancePop.hidden = open;
@@ -4293,7 +4675,25 @@
     elPrefMotion.addEventListener("change", () => { prefs.motion = elPrefMotion.checked; document.body.classList.toggle("reduce-app", !prefs.motion); savePrefs(); });
     elPrefCapacity.addEventListener("change", () => { prefs.capacity = Math.max(30, Math.min(1440, Number(elPrefCapacity.value) || 270)); elPrefCapacity.value = prefs.capacity; savePrefs(); renderAllLists(); });
     elPrefAutoBreak.addEventListener("change", () => { prefs.autoBreak = elPrefAutoBreak.checked; savePrefs(); if (lastFinished) configureReflection(lastFinished); });
+    elPrefNotifications.addEventListener("change", async () => {
+      prefs.notifications = elPrefNotifications.checked;
+      savePrefs();
+      if (prefs.notifications && "Notification" in window && Notification.permission === "default") {
+        const p = await Notification.requestPermission().catch(() => "denied");
+        if (p !== "granted") {
+          prefs.notifications = false;
+          elPrefNotifications.checked = false;
+          savePrefs();
+          showToast("Browser notifications are off for Atlas.");
+        }
+      }
+    });
+    elPrefAiEndpoint.addEventListener("change", () => { prefs.aiEndpoint = elPrefAiEndpoint.value.trim(); savePrefs(); });
+    elPrefAiModel.addEventListener("change", () => { prefs.aiModel = elPrefAiModel.value.trim(); savePrefs(); });
+    elPrefAiKey.addEventListener("change", () => { prefs.aiKey = elPrefAiKey.value.trim(); savePrefs(); });
     elPrefAurora.checked = prefs.aurora; elPrefGrain.checked = prefs.grain; elPrefMotion.checked = prefs.motion; elPrefCapacity.value = prefs.capacity; elPrefAutoBreak.checked = prefs.autoBreak;
+    elPrefNotifications.checked = prefs.notifications;
+    elPrefAiEndpoint.value = prefs.aiEndpoint || ""; elPrefAiModel.value = prefs.aiModel || ""; elPrefAiKey.value = prefs.aiKey || "";
     document.body.classList.toggle("no-aurora", !prefs.aurora);
     document.body.classList.toggle("no-grain", !prefs.grain);
     document.body.classList.toggle("reduce-app", !prefs.motion);
@@ -4622,6 +5022,7 @@
       if (e.key === MODE_KEY) { const v = e.newValue ? JSON.parse(e.newValue) : "dark"; applyMode(["dark", "light", "system"].includes(v) ? v : "dark", false); }
       if (e.key === THEME_KEY) { const v = e.newValue ? JSON.parse(e.newValue) : document.documentElement.dataset.theme; if (v) applyTheme(v, false); }
       if (e.key === SESSIONS_KEY) { sessions = loadSessions(); renderStats(); renderBrief(); renderAllLists(); renderInsights(); renderReflection(); }
+      if (e.key === CALENDAR_KEY) { calendarEvents = loadCalendarEvents(); renderUpcoming(); }
       if (e.key === SECTIONS_KEY) { sections = loadSections(); renderSections(); if (!$("#customize-bar").hidden) renderCustomize(); }
       if (e.key === PREFS_KEY) { prefs = loadPrefs(); renderAllLists(); updateOrbState(); }
       if (e.key === ACTIVE_SESSION_KEY) {
@@ -4675,6 +5076,36 @@
     renderSecColorPicker();
     setView("today");
     enforceLogin();
+    /* IndexedDB restore (V3): if the preload restored newer durable copies into localStorage,
+       reload state from them and repaint. Runs only when something was actually restored. */
+    if (window.__atlasIDBReady) {
+      window.__atlasIDBReady.then(() => {
+        try {
+          if (!window.__atlasIDBRestored || !window.__atlasIDBRestored.length) return;
+          tasks = loadTasks(); sections = loadSections(); sessions = loadSessions(); prefs = loadPrefs();
+          calendarEvents = loadCalendarEvents(); focusLog = loadFocusLog(); meta = loadMeta();
+          session = loadActiveSession();
+          isRunning = !!(session && session.runningSince && !session.completed);
+          if (isRunning) startTicking(); else stopTimerInterval();
+          elPrefAurora.checked = prefs.aurora; elPrefGrain.checked = prefs.grain; elPrefMotion.checked = prefs.motion;
+          elPrefCapacity.value = prefs.capacity; elPrefAutoBreak.checked = prefs.autoBreak;
+          elPrefNotifications.checked = prefs.notifications;
+          elPrefAiEndpoint.value = prefs.aiEndpoint || ""; elPrefAiModel.value = prefs.aiModel || ""; elPrefAiKey.value = prefs.aiKey || "";
+          document.body.classList.toggle("no-aurora", !prefs.aurora);
+          document.body.classList.toggle("no-grain", !prefs.grain);
+          document.body.classList.toggle("reduce-app", !prefs.motion);
+          try { elNote.value = Store.read(NOTE_KEY, "") || ""; } catch (e) {}
+          refreshAll();
+          applyLayout(false);
+          syncSessionUI();
+          updateTimerUI();
+        } catch (e) {}
+      });
+    }
+    /* PWA service worker (V8): registered only over http(s) so the shared single file still works offline-by-opening */
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
     setTimeout(bloomOrb, 600);
     setTimeout(() => $$(".rise").forEach(el => el.classList.remove("rise")), 1600);
     console.log("Atlas: init complete");

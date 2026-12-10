@@ -157,3 +157,51 @@ Roadmap V6 "Reflection" slice, derived read-only from existing sessions\tasks\fo
 - **Empty state** — heatmap grid plus one calm line until the first session or completion
 - **Verified** — 47-case logic harness on the real functions (heat thresholds, ranges, deltas, window math, estimate summary, populated + empty renders), `node --check` on both scripts, ID audit (153 ids, no missing refs), Firefox screenshots: desktop dark, desktop light (fixed a specificity bug where the light base cell rule was overriding all intensity levels), mobile after fixing heatmap/stat overflow so the panel fits the viewport
 
+### v4.6.0 — Roadmap completion pass + GitHub Pages (Dec 10, 2026)
+Deployed to GitHub Pages and worked the roadmap document in `instructions/` phase by phase. Standing workflow from now on: **every change is committed and pushed to `main` in the same session, and Pages redeploys automatically** (bump the `sw.js` CACHE_VERSION whenever the shell changes).
+- **GitHub Pages** — repo `zeditya/atlas` is public; Pages serves `main` at https://zeditya.github.io/atlas/ (data still lives only in each visitor's browser)
+- **V3 IndexedDB** — durable store behind the repository layer: a head preload script mirrors reads into localStorage (restoring only missing or newer IndexedDB copies, tracked by `atlas.idb.meta.v1` timestamps), `Store.write/remove` dual-write fire-and-forget to `atlas-db/kv`, and focusLog/meta mirror too. Boot reloads state only when a restore actually happened. All failures fall back to plain localStorage; the UI Store API is unchanged
+- **V5 Calendar** — local `.ics` import in Upcoming (parsers handle Zulu, floating/TZID, all-day, line folding, escapes; deduped by UID+start+title, past events pruned). Shows the next 7 days plus the largest free block today between 8:00–22:00. Nothing leaves the device
+- **V7 AI (opt-in, per §19 rules)** — "Suggest steps" in task detail with a preview-and-approve flow (never auto-applies). With no endpoint configured it suggests locally on-device (keyword templates); with a user-supplied endpoint/model/key (stored only in this browser, clearly labelled) it asks that endpoint with only the task title, 8s timeout, and falls back to local suggestions on any failure
+- **V8 PWA + notifications** — `manifest.webmanifest`, service worker (network-first same-origin shell cache, versioned `atlas-v46-1`), generated orb icons (192/512/maskable/apple-touch). SW registers only over http(s), so the shared single file is unaffected. Notifications are off by default, permission-gated, and fire only when the tab is hidden, on session/break completion
+- **V4 groundwork** — real Export backup (JSON), Export CSV, Import backup, and Print report in the Appearance popover (the README claimed these from v2; they did not exist in code until now)
+- **Verified** — 33-case harness (ICS parsing/dedupe, CSV escaping, local steps, fake-IndexedDB preload restore/newer-wins/writer/delete/no-IDB safety), syntax checks on all 3 script blocks + `sw.js`, ID audit, Firefox screenshots (dashboard + Appearance popover with the new controls), manifest JSON validated, Pages build confirmed live
+
+#### Roadmap audit against the instruction document (Dec 10, 2026)
+- V1 Planning — done (Projects became user Sections per standing user instruction, doc superseded there)
+- V2 Execution — done
+- V3 Application foundation — repository layer done, IndexedDB done (v4.6.0). React/Next migration intentionally not done: single-file sharing is the product's distribution model (standing user decision); §28 boundaries (domain/storage/UI separation) are satisfied inside the file
+- V4 Cloud identity & sync — blocked on user credentials: needs a Supabase (or equivalent Postgres + auth) project URL and anon key from the account owner. Groundwork ready: repository abstraction, IDB, export/import restore. Local login remains a per-browser profile gate, not a backend account
+- V5 Scheduling — recurrence done, capacity windows done, calendar done via local .ics import. Native Google/Outlook OAuth sync not done (needs user OAuth credentials; .ics is the local-first slice)
+- V6 Reflection — done lite (v4.5.0): heatmap, estimate accuracy, weekly review; workload analytics via load chip/rebalance
+- V7 Intelligence — Atlas Plan (deterministic) done, natural-language capture (deterministic parser) done, AI decomposition done as opt-in endpoint with local fallback (§19: no default third-party calls)
+- V8 Everywhere — PWA done, notifications done (opt-in), mobile polish done
+- V9 Collaboration — skipped, per the document's own rule (only if validated by real user need)
+
+## Backlog
+- [~] Rich text notes per task (plain-text notes shipped; Notion-style blocks pending)
+- [ ] AI chat panel with local history (`AI_CHAT_HISTORY.md`)
+- [ ] Kanban board view
+- [~] Calendar / deadline view (due dates shipped; .ics calendar events now shown in Upcoming)
+- [x] Tags and filtering
+- [x] Data export / import (JSON + CSV)
+- [x] Keyboard shortcuts (cmd/ctrl + k, etc.)
+- [x] Dark/light theme toggle (7 themes incl. Verve) + System mode
+- [x] Pomodoro timer integration
+- [x] Fullscreen focus mode, session intention, distraction parking, auto-break cycles (V2.1)
+- [x] Recurring tasks respawn on completion
+- [x] Login screen (local profile sign-in, remember me, log out)
+- [x] Custom user sections (create / rename / recolour / collapse / delete) replacing Projects
+- [x] Rearrangeable, hideable dashboard panels with persisted layout
+- [x] Free-form grid canvas: drag cards to any slot, resize half/full (persisted)
+- [ ] Drag-and-drop dashboard widgets
+- [~] Predictive / AI insights (opt-in AI step suggestions + local heuristics shipped; no default third-party calls per roadmap §19)
+- [x] IndexedDB migration (v4.6.0: durable mirror behind Store with boot restore; repository layer unchanged for UI)
+- [ ] Cloud accounts & sync (repository layer + export/import ready; blocked on user Supabase/backend credentials)
+- [~] Calendar integration (V5: local .ics import shipped; native OAuth calendar sync pending user credentials)
+- [x] Insights heatmap & weekly review (V6 lite shipped in v4.5.0: 12-week heatmap, productive window, weekly deltas)
+- [~] AI-assisted decomposition & natural-language capture (V7: deterministic NL capture + opt-in AI/local step suggestions shipped)
+- [x] PWA & notifications (V8 shipped in v4.6.0: manifest, service worker, icons, opt-in hidden-tab notifications)
+
+## Notes
+All task data lives in the browser. Clearing site data wipes saved tasks. Export a JSON backup first if you need one. The repository abstraction (`Store`) means IndexedDB or a cloud backend can be swapped in behind the UI without rewriting components.
