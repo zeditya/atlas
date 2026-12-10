@@ -286,3 +286,13 @@ Rebuilt `index.html` as **Atlas v3.0.0** (~3000 lines, zero dependencies, single
 - **Verified:** syntax checks on all script blocks + `sw.js` (cache `atlas-v51-1`), 25 + 35 + 47 harness cases, ID audit, screenshots for each flow. Logged here and in PROGRESS.md, committed and pushed per the standing workflow
 **Next steps:** Keep going: month calendar view in Upcoming, rich-text task notes, focus-mode small-screen polish, and whatever the next seeded sweep surfaces.
 
+## Session 25 (Dec 11, 2026)
+**User:** yeah
+
+**Assistant:** Continued with the three named items and shipped **v5.2.0**:
+- **Month calendar in Upcoming:** Monday-start grid (`buildMonthCells`, unit-tested: Dec 2026 starts Mon Nov 30 with 42 cells ending Jan 10; Feb 2026 starts Mon Jan 26), prev/next month buttons, today circled, other-month days dimmed, dots for due tasks (red when overdue) and calendar events (green), day buttons with full spoken labels and `aria-current="date"` on today. Clicking a day toggles a detail list of that day's tasks and events below the grid. Screenshot-verified with seeded data: today (Fri Dec 11) circled, red dot on the overdue 9th, green event dot today, green+blue on the 12th, blue due dot on the 14th
+- **Rich notes (markdown-lite):** Bold/Italic/List toolbar in the task detail wraps the textarea selection (or inserts a starter word/item), stores plain text, and previews through `renderRichNotes` — escape first, then format `**bold**`, `*italic*`, and `- ` bullets, so notes can never inject HTML (unit-tested: script tags stay escaped text, unclosed markers stay literal). Focus and selection are preserved after formatting; preview updates live when present. Browser-verified with a seeded "**Bold** plan / - first step / - second step" note rendering as strong text with bullets
+- **Focus mode on mobile:** 390px screenshot shows the timer, controls, and distraction parking fitting cleanly with no overflow — no changes needed
+- **Verified:** 37 + 35 + 47 harness cases, syntax checks on all script blocks + `sw.js` (cache `atlas-v52-1`), ID audit clean. The QA screenshot process itself needed two retries (a quoting syntax error in a generation script, and a double-click toggle in a badge variant that collapsed the detail it meant to inspect — both test-harness issues, not app bugs; the app behaved correctly in each case)
+**Next steps:** Keep going: next candidates are a light-mode month/chat visual sweep, rename-section click-through, and whatever the next seeded pass surfaces.
+

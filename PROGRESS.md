@@ -239,11 +239,17 @@ Seeded click-through tests for the remaining untested flows, plus the roadmap §
 - **Fix:** section titles no longer truncate to "St…" in half-width panels — the done-count now wraps to its own line under the title
 - **Verified:** syntax checks, 25 + 35 + 47 harness cases, ID audit (new `btn-note-task` resolves), screenshots of the created Gym section, customize badge, round-trip badge, endpoint-fallback chat, and the converted Book flights task in Inbox. SW cache `atlas-v51-1`
 
+### v5.2.0 — Month calendar, rich notes, focus-mode check (Dec 11, 2026)
+- **Month calendar in Upcoming:** Monday-start month grid with prev/next navigation, today circled, other-month days dimmed, and dots for due tasks (blue, red when overdue) and calendar events (green). Clicking a day opens its detail (that day's tasks and events); clicking again closes it. Days are real buttons with spoken-style labels ("Friday, December 11, 1 due, 1 events") and today carries `aria-current="date"`. The grid is a pure `buildMonthCells` function covered by unit tests (Dec 2026 starts Mon Nov 30, 42 cells to Jan 10; Feb 2026 starts Mon Jan 26)
+- **Rich notes (markdown-lite):** task detail notes gain Bold / Italic / List toolbar buttons that wrap the current selection (or insert a starter word) directly in the stored text — still plain text underneath, so exports, CSV, and backups are unchanged. A preview renders below the editor: text is escaped first, then `**bold**`, `*italic*`, and `- ` bullets are formatted, so note HTML can never inject. Verified in-browser: seeded "**Bold** plan / - first step / - second step" previews as strong text with bullets, toolbar present
+- **Focus mode on mobile checked** (390px screenshot): timer, controls, and distraction parking all fit with no overflow; no changes needed
+- **Verified:** 37 + 35 + 47 harness cases (new month-grid and rich-render tests), syntax checks, ID audit, screenshots of the month view (today circled, correct dots), mobile focus mode, and the Notes panel with its new button. SW cache `atlas-v52-1`
+
 ## Backlog
-- [~] Rich text notes per task (plain-text notes shipped; Notion-style blocks pending)
+- [~] Rich text notes per task (markdown-lite shipped in v5.2.0: Bold/Italic/List toolbar + safe preview, plain text storage; full block editor not planned)
 - [x] AI chat panel with local history (v4.7.0: Ask Atlas, on-device answers by default, optional user endpoint, `atlas.chat.v1` in backups)
 - [x] Kanban board view (v4.7.0: Backlog/Today/Later/Done with drag, move buttons, recurrence-safe completion)
-- [~] Calendar / deadline view (due dates shipped; .ics calendar events now shown in Upcoming)
+- [x] Calendar / deadline view (month grid in Upcoming since v5.2.0, with due/event dots and per-day detail; deadline groups below)
 - [x] Tags and filtering
 - [x] Data export / import (JSON + CSV)
 - [x] Keyboard shortcuts (cmd/ctrl + k, etc.)

@@ -1037,6 +1037,30 @@
     @media (max-width: 1000px) { .board-cols { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 640px) { .board-cols { grid-template-columns: 1fr; } }
 
+    /* Month calendar (Upcoming) */
+    .cal-month { position: relative; z-index: 1; margin-bottom: 8px; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .cal-title { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+    .cal-dow, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-dow span { text-align: center; font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; color: var(--text-faint); padding: 4px 0; text-transform: uppercase; }
+    .cal-day { border: 1px solid transparent; background: transparent; border-radius: 12px; color: var(--text); font-family: var(--sans); font-size: 13px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 2px; min-height: 44px; transition: background 0.18s var(--ease-out), border-color 0.18s; }
+    .cal-day:hover { background: rgba(255,255,255,0.06); }
+    :root[data-mode="light"] .cal-day:hover { background: rgba(0,0,0,0.05); }
+    .cal-day.other { color: var(--text-faint); opacity: 0.55; }
+    .cal-num { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; }
+    .cal-day.today .cal-num { background: var(--gold); color: #fff; }
+    .cal-day.sel { border-color: var(--gold); background: var(--gold-soft); }
+    .cal-dots { display: flex; gap: 3px; height: 5px; }
+    .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+    .cal-dot.ev { background: var(--sage); }
+    .cal-dot.due.over { background: #ff6961; }
+    .cal-day:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+    /* Rich notes */
+    .note-tools { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .note-preview { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); font-size: 13.5px; line-height: 1.6; color: var(--text-dim); }
+    .note-preview strong { color: var(--text); }
+
     .create-row { display: flex; gap: 10px; margin-bottom: 20px; position: relative; z-index: 1; }
     .create-row input[type="text"] { height: 46px; }
 
@@ -2978,6 +3002,15 @@
       </div>`;
     }
 
+    function renderRichNotes(text) {
+      return escapeHtml(text || "").split("\n").map(line => {
+        const trimmed = line.trim();
+        const isItem = trimmed.startsWith("- ");
+        const body = isItem ? trimmed.slice(2) : line;
+        const rich = body.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        return isItem ? `• ${rich}` : rich;
+      }).join("<br>");
+    }
     function detailHtml(t, opts) {
       const pct = derivedProgress(t);
       const secOpts = '<option value="">No section</option>' + sections.map(s => `<option value="${s.id}"${s.id === t.sectionId ? " selected" : ""}>${escapeHtml(s.name)}</option>`).join("");
@@ -3020,7 +3053,15 @@
           <input type="text" data-sub-input placeholder="Add a subtask…" maxlength="160" aria-label="New subtask">
           <button type="button" class="btn btn-ghost btn-sm" data-act="add-sub">Add step</button>
         </div>
-        <div class="field"><label>Notes</label><textarea class="note-input" data-field="notes" rows="2" maxlength="1000" placeholder="Anything worth remembering…">${escapeHtml(t.notes || "")}</textarea></div>
+        <div class="field"><label>Notes</label>
+          <div class="note-tools">
+            <button type="button" class="btn btn-ghost btn-sm" data-act="note-bold">Bold</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-act="note-italic">Italic</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-act="note-list">List</button>
+          </div>
+          <textarea class="note-input" data-field="notes" rows="2" maxlength="1000" placeholder="Anything worth remembering…  **bold**, *italic*, - lists work">${escapeHtml(t.notes || "")}</textarea>
+          ${(t.notes || "").trim() ? `<div class="note-preview">${renderRichNotes(t.notes)}</div>` : ""}
+        </div>
         <div class="suggest-box" data-suggest-box="${t.id}" hidden></div>
         <div class="detail-actions">
           ${moveBtns}
@@ -3106,6 +3147,64 @@
         : emptyStateHtml(searchQuery ? "Nothing matches" : "Inbox zero", searchQuery ? "Try another search." : "Capture anything with /. Sort it into a section later.");
     }
 
+    let calMonthOffset = 0;
+    let calSelectedDay = null;
+    function buildMonthCells(year, month) {
+      const first = new Date(year, month, 1);
+      const offset = (first.getDay() + 6) % 7; /* Monday start */
+      const start = new Date(year, month, 1 - offset);
+      const cells = [];
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        cells.push({ key: dayKey(d), day: d.getDate(), inMonth: d.getMonth() === month, date: d });
+      }
+      return cells;
+    }
+    function renderMonthCalendar() {
+      const base = new Date(); base.setDate(1);
+      const view = new Date(base.getFullYear(), base.getMonth() + calMonthOffset, 1);
+      const y = view.getFullYear(), m = view.getMonth();
+      const cells = buildMonthCells(y, m);
+      const tk = dayKey(new Date());
+      const dueByDay = {}, evByDay = {};
+      tasks.filter(t => !t.done).forEach(t => { const v = dueDateValue(t); if (v !== null) { const k = dayKey(new Date(v)); dueByDay[k] = (dueByDay[k] || 0) + 1; } });
+      (calendarEvents || []).forEach(e => { const k = dayKey(new Date(e.start)); evByDay[k] = (evByDay[k] || 0) + 1; });
+      const title = view.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+      const dow = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+      const cellsHtml = cells.map(c => {
+        const due = dueByDay[c.key] || 0, ev = evByDay[c.key] || 0;
+        const overdue = due > 0 && c.key < tk;
+        const dots = (ev ? '<i class="cal-dot ev"></i>' : "") + (due ? `<i class="cal-dot due${overdue ? " over" : ""}"></i>` : "");
+        const label = c.date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + (due ? `, ${due} due` : "") + (ev ? `, ${ev} events` : "");
+        return `<button type="button" class="cal-day${c.inMonth ? "" : " other"}${c.key === tk ? " today" : ""}${c.key === calSelectedDay ? " sel" : ""}" data-cal-day="${c.key}" aria-label="${label}"${c.key === tk ? ' aria-current="date"' : ""}><span class="cal-num">${c.day}</span>${dots ? `<span class="cal-dots">${dots}</span>` : ""}</button>`;
+      }).join("");
+      let detail = "";
+      if (calSelectedDay) {
+        const dtasks = tasks.filter(t => !t.done && dueDateValue(t) !== null && dayKey(new Date(dueDateValue(t))) === calSelectedDay);
+        const devs = (calendarEvents || []).filter(e => dayKey(new Date(e.start)) === calSelectedDay);
+        const dlabel = new Date(calSelectedDay + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+        detail = `<div class="cal-detail"><div class="group-label">${dlabel}</div>`
+          + (dtasks.length ? dtasks.map(t => `<div class="insight-row"><span>${escapeHtml(t.title)}</span><strong>${dueLabel(t)}</strong></div>`).join("") : `<div class="insight-row"><span>No tasks due.</span></div>`)
+          + devs.map(e => `<div class="insight-row"><span>${escapeHtml(e.title)}</span><strong>${e.allDay ? "All day" : new Date(e.start).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</strong></div>`).join("")
+          + `</div>`;
+      }
+      return `<div class="cal-month">
+        <div class="cal-head">
+          <button type="button" class="icon-btn" data-cal-nav="-1" aria-label="Previous month">‹</button>
+          <div class="cal-title">${title}</div>
+          <button type="button" class="icon-btn" data-cal-nav="1" aria-label="Next month">›</button>
+        </div>
+        <div class="cal-dow">${dow.map(d => `<span>${d}</span>`).join("")}</div>
+        <div class="cal-grid">${cellsHtml}</div>
+        ${detail}
+      </div>`;
+    }
+    document.addEventListener("click", e => {
+      const nav = e.target.closest && e.target.closest("[data-cal-nav]");
+      if (nav) { calMonthOffset += Number(nav.dataset.calNav); renderUpcoming(); return; }
+      const day = e.target.closest && e.target.closest("[data-cal-day]");
+      if (day) { calSelectedDay = calSelectedDay === day.dataset.calDay ? null : day.dataset.calDay; renderUpcoming(); }
+    });
     function calendarHtml() {
       const startOfToday = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); })();
       const horizon = startOfToday + 7 * 86400000;
@@ -3143,7 +3242,7 @@
       const afterTomorrow = new Date(tomorrowD); afterTomorrow.setDate(afterTomorrow.getDate() + 1);
       const items = tasks.filter(t => !t.done && dueDateValue(t) !== null)
         .sort((a, b) => dueDateValue(a) - dueDateValue(b));
-      const calHtml = calendarHtml();
+      const calHtml = renderMonthCalendar() + calendarHtml();
       elUpcomingCount.textContent = items.length ? items.length + " coming" : "";
       if (!items.length) {
         elUpcomingList.innerHTML = calHtml || emptyStateHtml("Nothing scheduled", "Add a due date to a task, or import a calendar.");
@@ -4122,6 +4221,33 @@
         return;
       }
       if (!t) return;
+
+      const noteBtn = e.target.closest("button[data-act='note-bold'],button[data-act='note-italic'],button[data-act='note-list']");
+      if (noteBtn) {
+        const ta = row.querySelector("textarea[data-field='notes']");
+        if (!ta) return;
+        const act = noteBtn.dataset.act;
+        const start = ta.selectionStart ?? ta.value.length;
+        const end = ta.selectionEnd ?? ta.value.length;
+        const sel = ta.value.slice(start, end) || (act === "note-list" ? "item" : "text");
+        let next, selStart, selEnd;
+        if (act === "note-bold") { next = ta.value.slice(0, start) + "**" + sel + "**" + ta.value.slice(end); selStart = start + 2; selEnd = selStart + sel.length; }
+        else if (act === "note-italic") { next = ta.value.slice(0, start) + "*" + sel + "*" + ta.value.slice(end); selStart = start + 1; selEnd = selStart + sel.length; }
+        else { const joined = sel.split("\n").map(l => l.trim().startsWith("- ") ? l : "- " + l).join("\n"); next = ta.value.slice(0, start) + joined + ta.value.slice(end); selStart = start; selEnd = start + joined.length; }
+        ta.value = next;
+        t.notes = next;
+        saveTasks();
+        const preview = row.querySelector(".note-preview");
+        if (preview) {
+          preview.innerHTML = renderRichNotes(next);
+          ta.focus(); ta.setSelectionRange(selStart, selEnd);
+        } else {
+          saveAndRefresh();
+          const ta2 = document.querySelector(`article[data-task-id="${t.id}"] textarea[data-field='notes']`);
+          if (ta2) { ta2.focus(); ta2.setSelectionRange(selStart, selEnd); }
+        }
+        return;
+      }
 
       const sugBtn = e.target.closest("button[data-act='suggest-steps']");
       const applySug = e.target.closest("button[data-act='apply-suggest']");
