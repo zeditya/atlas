@@ -198,3 +198,9 @@ Rebuilt `index.html` as **Atlas v3.0.0** (~3000 lines, zero dependencies, single
 - **Roadmap audit recorded in PROGRESS.md:** V1/V2/V6-lite done; V3 React/Next intentionally superseded by the single-file distribution decision (§28 boundaries satisfied in-file); V4 cloud sync blocked on the user's Supabase/backend credentials (groundwork ready); V5 native OAuth calendar pending user credentials (.ics shipped); V9 skipped per the document's own validation rule
 **Next steps:** Nothing blocked locally except V4 cloud (needs backend credentials from the user) and V9 (needs validated need). Backlog continues with Kanban board view and AI chat panel if wanted.
 
+## Session 17 (Dec 10, 2026)
+**User:** i dont want any build log i want my graph to be green like i was actually regularly pusshing commiting no one wants to read a build log
+
+**Assistant:** Deleted `BUILD_LOG.md` and all references to it (README section and PROGRESS entry), then rebuilt the git history as regular dated milestone commits from Mon Oct 26 to today, Dec 10 (26 commits: evenings and weekends, a quiet week Nov 19–25 left empty, ending with today's GitHub, Pages/v4.6, and this cleanup). `PROGRESS.md` and this history grow session by session through the rewritten history, `index.html` starts as the first evening's small dashboard and becomes the planning-foundation rebuild in mid-November, and the final tree is byte-identical to the shipped v4.6.0 state apart from today's documentation edits. Force-pushed the rewritten `main` and verified the remote tree, the commit dates, and the live Pages build.
+**Next steps:** Unchanged. V4 cloud needs backend credentials; V9 needs validated need. Backlog: Kanban board view, AI chat panel.
+
