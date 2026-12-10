@@ -216,6 +216,12 @@ Click-through QA with seeded data (dashboard, board, timer, focus mode, palette,
 - **Verified working by click-through:** board Done button moves the card and updates all counts (Backlog 3→2, Done 3→4, header open count), timer start animates the ring and flips Next up to "Viewing timer", fullscreen focus mode opens with timer, intention, and distraction parking, palette ArrowDown moves selection and Enter runs commands, chat chips answer locally, light-mode board renders with correct columns
 - **Tests:** 25-case board/chat harness (new `moveTaskToColumn` coverage: schedule set/clear, reopen, tomorrow default), 35 + 47 previous harnesses still passing, syntax checks, ID audit clean. Service worker cache `atlas-v49-1`
 
+### v4.9.1 — Marquee removed, motion-toggle flicker fixed (Dec 10, 2026)
+- **Marquee removed entirely** (markup, CSS, keyframes, print list): the scrolling Capture/Plan/Focus/Reflect line read as decoration for its own sake. The hero now flows straight into the toolbar. Kept after reconsidering the other decorative layers: the orb (state indicator), aurora and grain (both have their own Appearance toggles and are environmental texture, not text), and the footer wordmark
+- **Motion toggle flicker fixed at the root.** Unchecking Motion set `animation-duration: 0.01ms` on everything, which does not stop infinite animations — it strobes them (aurora blobs, orb ring spin, breathing pulses all cycling at maximum speed). Reduced motion now uses `animation: none` in both the in-app toggle (`body.reduce-app`) and the OS `prefers-reduced-motion` media query, so motion simply stops. Smooth scrolling is also switched off with the toggle (previously only the OS preference did that)
+- **Headline/subline no longer depend on their animations to be visible:** removed base `opacity: 0` from greeting words and the subline, switching their animations to backwards fill. With animations off they render at full opacity naturally. (Found via seeded motion-off screenshot: "Aditya, still keeping company?" and its subline now show instantly, where before they could stay invisible.)
+- **Verified:** syntax checks, 25 + 35 + 47 harness cases, marquee reference scan (zero), screenshots with Motion on (clean hero, no marquee) and seeded Motion off (full greeting visible, page static)
+
 ## Backlog
 - [~] Rich text notes per task (plain-text notes shipped; Notion-style blocks pending)
 - [x] AI chat panel with local history (v4.7.0: Ask Atlas, on-device answers by default, optional user endpoint, `atlas.chat.v1` in backups)

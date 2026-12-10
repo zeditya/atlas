@@ -400,7 +400,7 @@
       font-size: clamp(40px, 6.4vw, 68px); line-height: 1.06; letter-spacing: -0.015em;
       color: var(--text); min-height: 1.06em;
     }
-    .greeting-headline .w { display: inline-block; opacity: 0; animation: word-in 0.7s var(--ease-out) forwards; animation-delay: calc(var(--i) * 70ms + 60ms); }
+    .greeting-headline .w { display: inline-block; animation: word-in 0.7s var(--ease-out) backwards; animation-delay: calc(var(--i) * 70ms + 60ms); }
     .greeting-headline .accent-name {
       font-style: italic;
       background: linear-gradient(120deg, var(--gold-2), var(--gold));
@@ -410,7 +410,7 @@
 
     .greeting-sub {
       margin-top: 16px; font-size: 16.5px; color: var(--text-dim); max-width: 520px; line-height: 1.6;
-      opacity: 0; animation: rise 0.8s var(--ease-out) 0.45s forwards;
+      animation: rise 0.8s var(--ease-out) 0.45s backwards;
     }
     .greeting-sub strong { color: var(--text); font-weight: 650; }
 
@@ -838,8 +838,9 @@
     body.no-aurora .aurora { display: none; }
     body.no-grain .grain { display: none; }
     body.reduce-app *, body.reduce-app *::before, body.reduce-app *::after {
-      animation-duration: 0.01ms !important; transition-duration: 0.01ms !important;
+      animation: none !important; transition-duration: 0.01ms !important;
     }
+    body.reduce-app .greeting-sub, body.reduce-app .greeting-headline .w, body.reduce-app .chip { opacity: 1 !important; }
     .view[hidden] { display: none; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     section[id], .panel[id] { scroll-margin-top: 104px; }
@@ -1116,7 +1117,7 @@
       body { background: #fff !important; }
       * { color: #161616 !important; -webkit-text-fill-color: #161616 !important; text-shadow: none !important; box-shadow: none !important; }
       .topbar, .aurora, .grain, #cursor-glow, .bottom-nav, .toast, .dash-toolbar, .customize-bar,
-      .drag-handle, .resize-handle, .btn, .icon-btn, .chip, .marquee, .chat-drawer, .palette, .focus-mode,
+      .drag-handle, .resize-handle, .btn, .icon-btn, .chip, .chat-drawer, .palette, .focus-mode,
       .login-screen, .orb-wrap, .preset, input, select, textarea { display: none !important; }
       .panel, .kpi, .now-card { break-inside: avoid; border-color: #ccc !important; background: #fff !important; }
     }
@@ -1200,7 +1201,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
-        animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+        animation: none !important;
         transition-duration: 0.01ms !important;
       }
       html { scroll-behavior: auto; }
@@ -1480,18 +1481,6 @@
       font-family: var(--sans); font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em;
       color: var(--text-faint); border: 1px solid var(--border); border-radius: 999px; padding: 2.5px 7px; flex-shrink: 0;
     }
-    .marquee {
-      overflow: hidden; border-top: 1px solid rgba(127,127,127,0.14); border-bottom: 1px solid rgba(127,127,127,0.14);
-      padding: 13px 0; margin-bottom: 26px; position: relative; z-index: 2;
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-    }
-    .marquee-track { display: flex; width: max-content; animation: marquee-move 30s linear infinite; }
-    .marquee-group { display: flex; align-items: center; gap: 30px; padding-right: 30px; }
-    .marquee-group span { font-family: var(--serif); font-size: 21px; font-weight: 560; white-space: nowrap; }
-    .marquee-group em { font-family: var(--serif); font-style: italic; font-size: 21px; color: var(--gold-2); white-space: nowrap; }
-    .marquee-group i { font-style: normal; color: var(--gold); font-size: 13px; }
-    @keyframes marquee-move { to { transform: translateX(-50%); } }
     .footer-word {
       font-family: var(--serif); font-weight: 650; font-size: clamp(76px, 15vw, 168px); line-height: 0.95;
       text-align: center; letter-spacing: -0.02em; user-select: none; pointer-events: none;
@@ -1629,13 +1618,6 @@
         <div class="day-meta"><span></span><span><b id="day-pct">0%</b></span></div>
       </div>
     </section>
-
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <div class="marquee-group"><span>Capture</span><i>✦</i><em>Plan</em><i>✦</i><span>Focus</span><i>✦</i><em>Reflect</em><i>✦</i></div>
-        <div class="marquee-group"><span>Capture</span><i>✦</i><em>Plan</em><i>✦</i><span>Focus</span><i>✦</i><em>Reflect</em><i>✦</i></div>
-      </div>
-    </div>
 
     <!-- KPIs -->
     <div class="dash-toolbar">
@@ -5054,7 +5036,7 @@
     elAppearancePop.addEventListener("click", e => { if (e.target === elAppearancePop) toggleAppearance(); });
     elPrefAurora.addEventListener("change", () => { prefs.aurora = elPrefAurora.checked; document.body.classList.toggle("no-aurora", !prefs.aurora); savePrefs(); });
     elPrefGrain.addEventListener("change", () => { prefs.grain = elPrefGrain.checked; document.body.classList.toggle("no-grain", !prefs.grain); savePrefs(); });
-    elPrefMotion.addEventListener("change", () => { prefs.motion = elPrefMotion.checked; document.body.classList.toggle("reduce-app", !prefs.motion); savePrefs(); });
+    elPrefMotion.addEventListener("change", () => { prefs.motion = elPrefMotion.checked; document.body.classList.toggle("reduce-app", !prefs.motion); document.documentElement.style.scrollBehavior = prefs.motion ? "" : "auto"; savePrefs(); });
     elPrefCapacity.addEventListener("change", () => { prefs.capacity = Math.max(30, Math.min(1440, Number(elPrefCapacity.value) || 270)); elPrefCapacity.value = prefs.capacity; savePrefs(); renderAllLists(); });
     elPrefAutoBreak.addEventListener("change", () => { prefs.autoBreak = elPrefAutoBreak.checked; savePrefs(); if (lastFinished) configureReflection(lastFinished); });
     elPrefNotifications.addEventListener("change", async () => {
@@ -5079,6 +5061,7 @@
     document.body.classList.toggle("no-aurora", !prefs.aurora);
     document.body.classList.toggle("no-grain", !prefs.grain);
     document.body.classList.toggle("reduce-app", !prefs.motion);
+    document.documentElement.style.scrollBehavior = prefs.motion ? "" : "auto";
 
     /* ============ View switching ============ */
     const views = $$(".view-page, #view-today");
@@ -5455,6 +5438,7 @@
           document.body.classList.toggle("no-aurora", !prefs.aurora);
           document.body.classList.toggle("no-grain", !prefs.grain);
           document.body.classList.toggle("reduce-app", !prefs.motion);
+          document.documentElement.style.scrollBehavior = prefs.motion ? "" : "auto";
           try { elNote.value = Store.read(NOTE_KEY, "") || ""; } catch (e) {}
           refreshAll();
           applyLayout(false);

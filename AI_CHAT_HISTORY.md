@@ -242,6 +242,16 @@ Rebuilt `index.html` as **Atlas v3.0.0** (~3000 lines, zero dependencies, single
 - **Screenshots:** board opening mid-stagger, chat drawer, palette, Upcoming, and mobile popover across the last three passes. Service worker cache bumped to `atlas-v48-1`
 **Next steps:** Keep going: focus-mode and palette small-screen flows, print output inspection, more seeded QA sweeps (light mode board/chat, keyboard-only pass), and any bugs they surface.
 
+## Session 22 (Dec 10, 2026)
+**User:** ✦ Reflect ✦ Capture ✦ Plan ✦ Focus ✦ Reflect ✦ remove these lines it looks too cringe and when i uncheck the motion idk what it is there for in the first place reconsider these small things throughout the whole atlas project but when i unchekc it something breaks the whole webpage flickers starts to flicker
+
+**Assistant:** Both removed and explained, shipped as **v4.9.1**:
+- **Marquee deleted** — markup, CSS rules, keyframes, and its print-hide entry are all gone (zero references remain in the file). While reconsidering the other decorative layers: the orb stays (it is the app's state indicator), aurora and grain stay (environmental texture, each with its own Appearance toggle), and the footer wordmark stays; the scrolling text line was the only pure-decoration text doing no work
+- **Motion-toggle flicker diagnosed and fixed:** the toggle set `animation-duration: 0.01ms` on every element. That does not disable infinite animations, it strobes them — the orb ring spin, aurora drift, breathing pulses, and shimmer all cycling at maximum speed, which is the flicker the user saw. Reduced motion (both the in-app toggle and the OS media query) now uses `animation: none`, and smooth scrolling is also disabled with the toggle (it previously only followed the OS setting)
+- **Hidden dependency removed:** greeting words and the subline were `opacity: 0` at rest and only appeared because their animations filled forwards, so killing animations could leave the greeting invisible. They are now visible by default with backwards-fill entrance animations as pure enhancement; the reduced-motion opacity overrides remain as a belt-and-braces
+- **Verified:** seeded motion-off load (preference saved off before first paint) shows the full greeting instantly — "Aditya, still keeping company?" plus subline — and a static page; motion-on screenshot shows the clean hero with no marquee; syntax checks and all 107 harness cases pass; marquee reference scan returns zero. SW cache `atlas-v49-2`, committed and pushed per the standing workflow
+**Next steps:** Keep going with the remaining sweep list: section create/rename click-throughs, customize hide/show round-trip, generated-backup export→import round-trip, endpoint-unreachable chat fallback.
+
 ## Session 21 (Dec 10, 2026)
 **User:** keep going keep fixing and finding bugs keep on logging everything all the progress and the instructions manual
 
