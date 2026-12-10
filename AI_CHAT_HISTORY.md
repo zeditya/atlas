@@ -180,3 +180,8 @@ Rebuilt `index.html` as **Atlas v3.0.0** (~3000 lines, zero dependencies, single
 - **Testing** — 47-case harness over the real functions (all passing after fixing two wrong test expectations), `node --check` clean, ID audit clean, Firefox screenshots in dark, light, and mobile. Screenshot review caught and fixed two real bugs: light-mode heat cells washed out (a `.heat-cell` base rule outranked the level classes) and mobile overflow (heatmap min-width pushed the panel past the viewport; stat pills now shrink and wrap). Empty state shows the grid with one calm line until the first session or completion.
 **Next steps:** Options from the backlog — Kanban board view, AI chat panel with local history, calendar view, IndexedDB migration, or PWA. Awaiting direction.
 
+## Session 15 (Dec 10, 2026)
+**User:** build a github repo in the name of this project and put it all on github too
+
+**Assistant:** Created the public repo **github.com/zeditya/atlas** (name and visibility confirmed with the user first): scanned all files for secrets (clean), fixed the absolute local path in the README, initialized git on `main`, committed all 7 project files as `79b2d4c Atlas v4.5.0` with the GitHub noreply author email (personal email kept out of the public history), and pushed. Verified the live remote tree matches local files and the working tree is clean. Note flagged to the user: `Screenshot_20261208_224503.png` was present at the start of the session but no longer on disk by commit time, so it is the one file not in the repo.
+
