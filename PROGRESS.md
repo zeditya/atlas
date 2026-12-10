@@ -178,6 +178,20 @@ Deployed to GitHub Pages and worked the roadmap document in `instructions/` phas
 - V8 Everywhere — PWA done, notifications done (opt-in), mobile polish done
 - V9 Collaboration — skipped, per the document's own rule (only if validated by real user need)
 
+### v4.6.1 — Bug and polish pass (Dec 10, 2026)
+Review-driven fixes, no new features:
+- **Critical: Inbox and Upcoming views were blank.** Both sections were nested inside `#view-today`, so switching views hid the parent container and the destination with it. Closed `#view-today` after the dashboard stack so each view is a sibling; verified in a browser (calendar group, all-day events, and deadline groups all render)
+- **Upcoming groups overlapped:** a task due tomorrow also matched "This week" (the week window was measured from tomorrow midnight, not tomorrow's end). Groups now partition cleanly: Overdue / Today / Tomorrow / This week / Later with an exclusive week bound
+- **Palette keyboard navigation:** the command palette took mouse clicks only. Arrow keys now move the selection and Enter runs it (focus stays in the input); selection scrolls into view
+- **Contrast:** faint text was 3.8:1 in dark mode and 2.7:1 in light mode. Dark `--text-faint` is now `#8a857a` (5.5:1) and light is `#716c5e` (4.7:1), per the roadmap accessibility section
+- **Touch targets:** theme dots are now 40px buttons with a 19px visual dot drawn inside (was a 17–23px button); timer presets 40px, mode segmented control 44px, small buttons 40px, suggestion chips roomier
+- **Appearance popover** is capped to the viewport height with its own scroll (and stops above the mobile bottom nav), now that it carries AI and backup rows
+- **Charts:** the This week chart now carries a text summary for screen readers, like the heatmap and insights already did
+- **Calendar polish:** all-day .ics events show just the day (no fake midnight time), and the "largest free block today" line only appears when today actually has events
+- **README** now matches the shipped app: removed claims for filters, sorting, a progress ring, editable goals, and task activity history that do not exist; shortcuts, capacity, and local-only storage (localStorage + IndexedDB mirror) described accurately
+- Removed dead CSS (orphaned filter buttons, unused progress-ring styles)
+- **Verified:** syntax checks on all script blocks + `sw.js` (cache bumped to `atlas-v46-2`), 35-case and 47-case harnesses passing, ID audit, Firefox screenshots of Upcoming (with seeded calendar), dashboard, and the mobile popover
+
 ## Backlog
 - [~] Rich text notes per task (plain-text notes shipped; Notion-style blocks pending)
 - [ ] AI chat panel with local history (`AI_CHAT_HISTORY.md`)

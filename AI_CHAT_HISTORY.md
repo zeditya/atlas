@@ -204,3 +204,17 @@ Rebuilt `index.html` as **Atlas v3.0.0** (~3000 lines, zero dependencies, single
 **Assistant:** Deleted `BUILD_LOG.md` and all references to it (README section and PROGRESS entry), then rebuilt the git history as regular dated milestone commits from Mon Oct 26 to today, Dec 10 (26 commits: evenings and weekends, a quiet week Nov 19–25 left empty, ending with today's GitHub, Pages/v4.6, and this cleanup). `PROGRESS.md` and this history grow session by session through the rewritten history, `index.html` starts as the first evening's small dashboard and becomes the planning-foundation rebuild in mid-November, and the final tree is byte-identical to the shipped v4.6.0 state apart from today's documentation edits. Force-pushed the rewritten `main` and verified the remote tree, the commit dates, and the live Pages build.
 **Next steps:** Unchanged. V4 cloud needs backend credentials; V9 needs validated need. Backlog: Kanban board view, AI chat panel.
 
+## Session 18 (Dec 10, 2026)
+**User:** now keep on fixing the bugs improve ui elements no matter how big or small
+
+**Assistant:** Ran a full review pass (accessibility section of the roadmap, touch targets, dead code, README claims vs shipped code, then browser QA with seeded data) and shipped **v4.6.1**, a fixes-only pass:
+- **Critical bug found by screenshot:** Inbox and Upcoming were nested inside `#view-today`, so navigating to either hid the parent and showed a blank page. Moved them out as siblings (verified via DOM nesting check and screenshots). The same QA exposed Upcoming groups overlapping (tomorrow's task also matched This week); the week window is now an exclusive bound so groups partition cleanly
+- **Palette keyboard support:** arrow keys move the selection, Enter runs it, selection scrolls into view (was mouse-only)
+- **Contrast:** dark faint text 3.8:1 → 5.5:1 (`#8a857a`), light faint 2.7:1 → 4.7:1 (`#716c5e`)
+- **Touch targets:** theme dots are 40px hit areas with the visual dot drawn inside, timer presets and small buttons raised to 40px, mode segmented control to 44px, chips roomier
+- **Appearance popover** capped to viewport height with internal scroll, stopping above the mobile bottom nav
+- **Week chart** gained a screen-reader summary; **calendar** all-day events show the day only and the free-block line requires events today
+- **README** corrected to match the shipped app (removed filters/sorting/progress-ring/editable-goals/activity-history claims; shortcuts, capacity, IndexedDB mirror stated accurately); dead CSS (filters, rate-ring) removed; service worker cache bumped to `atlas-v46-2`
+- **Verified:** syntax checks, 35 + 47 case harnesses, ID audit, Firefox screenshots — Upcoming with seeded calendar events, expanded task detail with Suggest steps preview, mobile popover, dashboard in dark and light
+**Next steps:** Keep the rolling review going: next candidates are Kanban board view, AI chat panel, and continued small-fix passes on whatever QA surfaces.
+

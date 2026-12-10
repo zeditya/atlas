@@ -14,15 +14,15 @@ Or open the hosted copy: **https://zeditya.github.io/atlas/** — same local-fir
 
 ## First run
 
-Atlas asks **"What should we call you?"** and stores your name in this browser only. It then greets you by name based on your device's local time and shows a live clock. You can share the file with someone else: on their device they get their own name prompt and their own data.
+Atlas opens with a friendly sign-in asking your name, which is remembered in this browser only. It then greets you by name based on your device's local time and shows a live clock. You can share the file (or the link) with someone else: on their device they sign in as themselves and get their own data.
 
 ## Features
 
-- Tasks with progress sliders, priorities, due dates, tags, notes, and subtasks
-- Task detail drawer with activity history
-- Search, filters (All / Active / Done), and sorting
-- Overall progress ring, active/completed stats, focus minutes, and streak
-- Editable daily and weekly goals, plus a 7-day activity chart
+- Tasks with priorities, due dates, tags, notes, estimates, and subtasks (progress derives from subtasks, with an optional manual slider)
+- Expandable task detail: section, priority, due date, estimate, notes, and subtasks
+- Inbox search and a command palette, plus keyboard shortcuts (`Ctrl/⌘ K` palette, `N` new task, `F` focus, `T` today, `I` inbox, `/` quick capture, `Esc` close)
+- Focus minutes against a 120-minute goal, planned load vs your editable daily capacity, tasks done, and streak
+- A 7-day activity chart and a live clock with day progress
 - Pomodoro focus/break timer
 - Reflection panel: 12-week focus heatmap, weekly review with week-over-week deltas, strongest focus window, estimate accuracy, and what is coming up. Cards can be dragged anywhere, resized, hidden, and reset from Customize
 - Seven colour themes with dark, light, and system modes
@@ -30,9 +30,8 @@ Atlas asks **"What should we call you?"** and stores your name in this browser o
 - Optional AI step suggestions per task (your own endpoint, off by default) with on-device suggestions as fallback
 - Installable PWA (offline shell) on the hosted copy, plus opt-in notifications for finished sessions
 - Export JSON / CSV, import JSON backup, print-friendly report
-- Keyboard shortcuts: `Ctrl/⌘ K` search, `N` new task, `Esc` close
-- Responsive on desktop and mobile
+- Responsive on desktop and mobile, with a bottom navigation bar on small screens
 
 ## Privacy
 
-Everything is stored in your browser's `localStorage`. Nothing is uploaded. Clearing site data removes saved tasks, so export a JSON backup first if you need one.
+Everything is stored in your browser only (`localStorage`, mirrored to IndexedDB). Nothing is uploaded. Clearing site data removes saved tasks, so export a JSON backup first if you need one.
