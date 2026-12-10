@@ -2,7 +2,7 @@
    deployment. Bump CACHE_VERSION whenever index.html or the icons change.
    Registered only over http(s) from index.html; the shared single file
    opened via file:// is unaffected. */
-const CACHE_VERSION = "atlas-v49-2";
+const CACHE_VERSION = "atlas-v50-2";
 const ASSETS = [
   "./",
   "./index.html",
