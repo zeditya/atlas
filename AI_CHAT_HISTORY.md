@@ -274,3 +274,15 @@ Rebuilt `index.html` as **Atlas v3.0.0** (~3000 lines, zero dependencies, single
 - **Verified:** zero leftover references to grain/cursor-glow/footer-word/sec-ghost/pointer-life, syntax checks on all script blocks + `sw.js` (cache `atlas-v50-2`), ID audit (164 static ids, every reference resolves), 25 + 35 + 47 harness cases, Firefox screenshots in dark, light, and mobile of the new flat design
 **Next steps:** Continue the sweep list from Session 21 (section flows, customize round-trip, backup export→import round-trip, endpoint fallback), and keep hunting small visual glitches in the new design.
 
+## Session 24 (Dec 11, 2026)
+**User:** keep building
+
+**Assistant:** Shipped **v5.1.0** after running the remaining sweep list as seeded in-browser interaction tests:
+- **Section creation:** submitting the section form renders the new panel (empty state, add-task row, counts); screenshot also exposed section titles truncating ("St…", "W…") in half-width panels because the done-count sat inline beside the title — the count now wraps to its own line
+- **Customize round-trip:** unchecking a panel in Customize hides it, re-checking restores it (badge-verified in-page: hiddenAfterUncheck=true, visibleAfterRecheck=true)
+- **Backup round-trip:** export, mutate a task title, import the backup, original title restored; the same run confirms `aiKeyInBackup=false`. The first attempt appeared to fail because `buildBackup()` returns live object references (mutating the task also mutated the "backup"); with a JSON clone — exactly what the real download/import path does — the round-trip passes cleanly
+- **Endpoint fallback:** with the endpoint pointed at a dead local address, Ask Atlas answers locally and appends the "(Your AI endpoint was unreachable…)" note, with the drawer labelled "Using your AI endpoint"
+- **Notes become capture (roadmap §17):** "Turn into task" in the Notes panel sends the note's first line through the existing quick-capture parser (priority, estimate, section, due syntax all honored), switches to Inbox to show the created task, and keeps the original note text. Verified: "Book flights !p2 ~20m" became a P2 20m Inbox task
+- **Verified:** syntax checks on all script blocks + `sw.js` (cache `atlas-v51-1`), 25 + 35 + 47 harness cases, ID audit, screenshots for each flow. Logged here and in PROGRESS.md, committed and pushed per the standing workflow
+**Next steps:** Keep going: month calendar view in Upcoming, rich-text task notes, focus-mode small-screen polish, and whatever the next seeded sweep surfaces.
+

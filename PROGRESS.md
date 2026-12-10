@@ -232,6 +232,13 @@ Full visual overhaul toward a calm, flat, system-native look, prompted by "glitc
   greeting words/subline are visible by default (backwards-fill entrances); and `syncMotionPref()` cancels live WAAPI animations when motion is turned off — diagnosed in-browser via `getAnimations()`, after finding elements could stay frozen at opacity 0 when toggled mid-animation. The intention input's serif italic was fixed by matching its base selector specificity
 - **Verified:** global colour-replacement counts, zero leftover references to grain/cursor-glow/footer-word/sec-ghost/FINE_POINTER/pointer-life, syntax checks, ID audits (164 static ids, no dupes, every reference resolves), 25 + 35 + 47 harness cases, Firefox screenshots of the new look in dark, light, and mobile, the hero with Motion seeded off and toggled off mid-session (full greeting both ways). SW cache `atlas-v50-2`
 
+### v5.1.0 — Interaction test battery + Notes become capture (Dec 11, 2026)
+Seeded click-through tests for the remaining untested flows, plus the roadmap §17 feature:
+- **Interaction battery (all verified in-browser):** creating a section renders its panel with empty state and add-task row; Customize hide/show round-trip (uncheck hides the timer panel, re-check restores it — badge-verified); backup export→import round-trip (mutate a title, restore from a JSON-cloned backup, original title back; `aiKeyInBackup=false` confirmed in the same run — note the first attempt "failed" only because `buildBackup()` returns live references, which a real download serializes immediately); unreachable AI endpoint falls back to the labelled local answer; board Done, timer start, focus mode, and palette keys from previous passes
+- **Notes become capture (§17):** the Notes panel gains "Turn into task" — the note's first line goes through the same quick-capture parser as the Inbox (`#Section !high ~45m tomorrow` all work), lands in Inbox, switches the view to show it, and the note itself is kept. Empty note gives a gentle prompt instead
+- **Fix:** section titles no longer truncate to "St…" in half-width panels — the done-count now wraps to its own line under the title
+- **Verified:** syntax checks, 25 + 35 + 47 harness cases, ID audit (new `btn-note-task` resolves), screenshots of the created Gym section, customize badge, round-trip badge, endpoint-fallback chat, and the converted Book flights task in Inbox. SW cache `atlas-v51-1`
+
 ## Backlog
 - [~] Rich text notes per task (plain-text notes shipped; Notion-style blocks pending)
 - [x] AI chat panel with local history (v4.7.0: Ask Atlas, on-device answers by default, optional user endpoint, `atlas.chat.v1` in backups)

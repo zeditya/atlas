@@ -1503,6 +1503,8 @@
     .theme-dot.active::after { box-shadow: none; }
     .brand-mark { box-shadow: 0 4px 14px rgba(0,0,0,0.28); }
     .avatar-btn { box-shadow: 0 4px 14px rgba(0,0,0,0.30); }
+    .section-panel .panel-title { flex-wrap: wrap; }
+    .section-panel .sec-count { flex-basis: 100%; }
 
     /* Emergency visibility: content stays visible even if entrance animations are interrupted */
     .rise { opacity: 1 !important; }
@@ -1765,8 +1767,9 @@
           <div class="panel-head" style="margin-bottom:12px">
             <button type="button" class="icon-btn drag-handle" draggable="true" data-drag-panel="notes" aria-label="Drag to reorder panel" title="Drag to reorder"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>
             <div class="panel-title"><span class="pdot sage"></span><span class="panel-index">05</span>Notes</div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-note-task">Turn into task</button>
           </div>
-          <textarea id="quick-note" class="note-area" rows="3" placeholder="Write a note…" aria-label="Quick notes"></textarea>
+          <textarea id="quick-note" class="note-area" rows="3" placeholder="Write a note…  Try: Call Sam tomorrow !p2 ~15m" aria-label="Quick notes"></textarea>
         </section>
 
     <!-- Today plan -->
@@ -5353,6 +5356,15 @@
     elNote.addEventListener("input", debounce(() => {
       try { Store.write(NOTE_KEY, elNote.value); } catch {}
     }, 250));
+    const elBtnNoteTask = $("#btn-note-task");
+    if (elBtnNoteTask) elBtnNoteTask.addEventListener("click", () => {
+      const text = (elNote.value || "").split("\n").map(s => s.trim()).find(Boolean) || "";
+      if (!text) { showToast("Write a note first, then turn it into a task."); elNote.focus(); return; }
+      elTaskInput.value = text.slice(0, 260);
+      elAddForm.requestSubmit();
+      showToast("Turned into a task in your Inbox. Your note is still here.");
+      setView("inbox");
+    });
 
     /* ============ Init ============ */
     (function initVisit() {
