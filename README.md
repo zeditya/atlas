@@ -27,6 +27,8 @@ Atlas opens with a friendly sign-in asking your name, which is remembered in thi
 - Reflection panel: 12-week focus heatmap, weekly review with week-over-week deltas, strongest focus window, estimate accuracy, and what is coming up. Cards can be dragged anywhere, resized, hidden, and reset from Customize
 - Seven colour themes with dark, light, and system modes
 - Calendar import (.ics) shown in Upcoming, with today's largest free block
+- Kanban board (Backlog, Today, Later, Done) with drag and drop plus move buttons for touch
+- Ask Atlas chat panel that answers from your own data on this device (due, overdue, focus, streak, estimates), with an optional AI endpoint you configure yourself
 - Optional AI step suggestions per task (your own endpoint, off by default) with on-device suggestions as fallback
 - Installable PWA (offline shell) on the hosted copy, plus opt-in notifications for finished sessions
 - Export JSON / CSV, import JSON backup, print-friendly report

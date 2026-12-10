@@ -218,3 +218,16 @@ Rebuilt `index.html` as **Atlas v3.0.0** (~3000 lines, zero dependencies, single
 - **Verified:** syntax checks, 35 + 47 case harnesses, ID audit, Firefox screenshots — Upcoming with seeded calendar events, expanded task detail with Suggest steps preview, mobile popover, dashboard in dark and light
 **Next steps:** Keep the rolling review going: next candidates are Kanban board view, AI chat panel, and continued small-fix passes on whatever QA surfaces.
 
+## Session 19 (Dec 10, 2026)
+**User:** keep going full throttle
+
+**Assistant:** Shipped **v4.7.0** in one pass:
+- **Kanban board view** — Backlog/Today/Later/Done columns derived from existing schedule fields (no new states), palette + top nav + mobile bottom nav (Board replaces Sections there), HTML5 drag between columns plus touch move buttons, completion routed through the same `completeTask` path so recurrence respawns exactly once
+- **Ask Atlas chat panel** — top-bar chat button opens a slide-in drawer. Local answers from your own data by default (due today, overdue, up next, focus week, streak, estimates, completions, sections, inbox, help), suggestion chips, Clear, history in `atlas.chat.v1` capped at 120 and included in backups. With a user-configured endpoint it sends compact context (counts and a few titles) plus recent history, with an 8s-equivalent timeout guard and a labelled local fallback. This follows the roadmap §19 rules: intelligence underneath, useful with no AI configured, nothing sent anywhere by default
+- **Capture bug fixed at every entry point:** `/`, the mobile FAB, palette Quick capture, suggestion chips, and the brief action all focused the Inbox input while Inbox was hidden and silently did nothing from other views. One shared `focusCapture()` opens Inbox first, then focuses
+- **Palette icons** replaced literal icon-font names (rendered as raw words) with inline SVGs for all 12 commands
+- **Dead onboarding UI deleted** (the pre-login name prompt): markup, five element refs, the greeting renderer's stray eyebrow write, and its form handlers. Login screen (which shares the card styles) untouched and re-verified
+- **Small fixes:** toasts sit above the mobile bottom nav instead of behind it; timer presets wrap on narrow screens; service worker cache bumped to `atlas-v47-1`
+- **Verified:** 18-case harness for kanban columns + local chat intents (caught "unrelated" matching the overdue intent through the substring "late"; intent regexes now use word boundaries), syntax checks on all script blocks + `sw.js`, ID audit (onboarding ids confirmed gone, all new chat/board ids resolve), Firefox screenshots of the board, the chat drawer answering "What is overdue?" locally, and the palette with SVG icons after a dispatched ArrowDown moved the selection
+**Next steps:** Continue full throttle: next review targets are the focus-mode and palette flows on small screens, print output, and whatever seeded-screenshot QA surfaces next.
+

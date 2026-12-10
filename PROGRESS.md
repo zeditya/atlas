@@ -192,10 +192,19 @@ Review-driven fixes, no new features:
 - Removed dead CSS (orphaned filter buttons, unused progress-ring styles)
 - **Verified:** syntax checks on all script blocks + `sw.js` (cache bumped to `atlas-v46-2`), 35-case and 47-case harnesses passing, ID audit, Firefox screenshots of Upcoming (with seeded calendar), dashboard, and the mobile popover
 
+### v4.7.0 — Kanban board, Ask Atlas, capture fixes (Dec 10, 2026)
+- **Kanban board view** — Backlog / Today / Later / Done columns derived from the existing schedule fields (no new task states), drag cards between columns or use move buttons (touch-friendly), Done goes through the same `completeTask` path as checkboxes so recurrence still respawns exactly once; in the top nav, bottom nav (replacing Sections there), and command palette
+- **Ask Atlas chat panel** — slide-in drawer from the top-bar chat button. Answers locally from your own data by default (due today, overdue, focus week, streak, estimates, sections, inbox, up next), with suggestion chips, Clear, and history stored locally (`atlas.chat.v1`, included in backups, capped at 120). With a user-configured endpoint it asks that endpoint with compact context and falls back to the local answer on any failure. Per roadmap §19 it assists underneath, never replaces navigation, and keeps working with no endpoint at all
+- **Capture focus bug fixed everywhere:** quick capture (palette, mobile FAB, `/` key, suggestion chips, brief action) focused the Inbox input while Inbox was hidden, so it silently did nothing from other views. A shared `focusCapture()` now opens Inbox first, then focuses
+- **Palette icons** are proper inline SVGs now (were literal icon-font names rendered as text)
+- **Dead onboarding UI removed** (the pre-login name prompt replaced by the sign-in screen): markup, element refs, handlers, and the stray eyebrow write in the greeting renderer
+- **Small UI fixes:** toasts now sit above the mobile bottom navigation instead of behind it; timer preset row wraps instead of overflowing on phones
+- **Verified:** 18-case harness for kanban columns and local chat answers (caught a real bug: "unrelated" matched the overdue intent via the substring "late" — intent regexes now use word boundaries), syntax checks, ID audit, Firefox screenshots of the board, the chat drawer answering locally, and the palette with SVG icons and keyboard selection
+
 ## Backlog
 - [~] Rich text notes per task (plain-text notes shipped; Notion-style blocks pending)
-- [ ] AI chat panel with local history (`AI_CHAT_HISTORY.md`)
-- [ ] Kanban board view
+- [x] AI chat panel with local history (v4.7.0: Ask Atlas, on-device answers by default, optional user endpoint, `atlas.chat.v1` in backups)
+- [x] Kanban board view (v4.7.0: Backlog/Today/Later/Done with drag, move buttons, recurrence-safe completion)
 - [~] Calendar / deadline view (due dates shipped; .ics calendar events now shown in Upcoming)
 - [x] Tags and filtering
 - [x] Data export / import (JSON + CSV)
