@@ -242,3 +242,14 @@ Rebuilt `index.html` as **Atlas v3.0.0** (~3000 lines, zero dependencies, single
 - **Screenshots:** board opening mid-stagger, chat drawer, palette, Upcoming, and mobile popover across the last three passes. Service worker cache bumped to `atlas-v48-1`
 **Next steps:** Keep going: focus-mode and palette small-screen flows, print output inspection, more seeded QA sweeps (light mode board/chat, keyboard-only pass), and any bugs they surface.
 
+## Session 21 (Dec 10, 2026)
+**User:** keep going keep fixing and finding bugs keep on logging everything all the progress and the instructions manual
+
+**Assistant:** Continued the rolling QA loop and shipped **v4.9.0**. Method: seeded click-throughs in headless Firefox (board Done button, timer start, fullscreen focus mode, palette arrows/Enter, chat, Upcoming, light mode, mobile popover) plus print emulation, since `--print-to-file` fails in this environment:
+- **Print stylesheet rebuilt.** Emulation showed the greeting headline and gold KPI values vanishing on white (near-white text, and `-webkit-text-fill-color: transparent` on the gradient name beating `color`), the decorative marquee printing, and empty input boxes printing. Print now forces dark text including text-fill, hides all interactive/decorative chrome (marquee, chips, presets, inputs, orb, drawers, palette, focus mode, login), and prints clean bordered panels
+- **Light-mode contrast on gold:** primary buttons, active nav pill, mode switch, FAB, and user chat bubbles get cream text in light mode where the golds darken. First light screenshot looked muddy, but pixel sampling proved that was the 0.25s pill transition mid-fade; steady state measures cream `#fff8ee` at ~4.1:1 over the light gold
+- **Keyboard:** global `:focus-visible` gold outline as a safety net under the per-control rules, plus a skip link ("Skip to your day") as the first tab stop
+- **Verified by interaction:** board Done click moves the card and updates every count; timer start runs the ring and flips Next up to "Viewing timer"; focus mode opens (fallback overlay in headless) with pause/end and distraction parking; palette ArrowDown + Enter works; chat answers locally; presets wrap correctly on mobile
+- **Tests:** board move logic added to the harness (25 cases now, all passing alongside the 35 + 47 from earlier passes), syntax checks on all script blocks + `sw.js` (cache `atlas-v49-1`), ID audit clean. Everything logged here and in PROGRESS.md, committed and pushed per the standing workflow
+**Next steps:** Keep going: more seeded sweeps (section create/rename flows in-browser, customize hide/show round-trip, import/export round-trip with a generated backup, chat endpoint-unreachable fallback), then whatever they surface.
+

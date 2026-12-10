@@ -208,6 +208,14 @@ Review-driven fixes, no new features:
 - **Audit results:** 166 static ids with no duplicates, every `$()` and `getElementById` reference resolves, every icon-only button has an `aria-label`, all script blocks and `sw.js` pass syntax checks
 - **Verified:** 18 + 35 + 47 harness cases passing, syntax + ID audits, Firefox screenshots of the board (mid-stagger), chat, palette, Upcoming, and mobile views across the v4.6.1–v4.8.0 passes
 
+### v4.9.0 — Interaction QA pass: focus mode, print, light mode, keyboard (Dec 10, 2026)
+Click-through QA with seeded data (dashboard, board, timer, focus mode, palette, chat, Upcoming, mobile popover), then fixes:
+- **Print output rebuilt.** Simulating the print stylesheet showed near-white headline and KPI text vanishing on white paper, the decorative marquee printing, and form controls printing as empty boxes. Print CSS now forces dark text (including `-webkit-text-fill-color`, which otherwise keeps the gold-gradient name invisible), hides chrome/interactive controls (marquee, chips, presets, inputs, orb, drawers, palette, focus mode, login), and prints panels clean on white. (Firefox headless `--print-to-file` fails in this environment with a compositor error, so print was verified by emulating the print stylesheet in-page; the rules themselves are plain CSS.)
+- **Light-mode gold text:** gradient buttons and active pills (primary buttons, nav pill, mode switch, FAB, user chat bubbles, skip link) now use cream text in light mode, where the golds darken; verified steady-state by pixel sampling (cream `#fff8ee` over the light gold gave ~4.1:1, and the earlier muddy screenshot was just the 0.25s pill transition mid-fade)
+- **Keyboard:** a global `:focus-visible` gold outline now covers links, chips, presets, palette items, and board controls that previously had none; a "Skip to your day" link appears on first tab stop
+- **Verified working by click-through:** board Done button moves the card and updates all counts (Backlog 3→2, Done 3→4, header open count), timer start animates the ring and flips Next up to "Viewing timer", fullscreen focus mode opens with timer, intention, and distraction parking, palette ArrowDown moves selection and Enter runs commands, chat chips answer locally, light-mode board renders with correct columns
+- **Tests:** 25-case board/chat harness (new `moveTaskToColumn` coverage: schedule set/clear, reopen, tomorrow default), 35 + 47 previous harnesses still passing, syntax checks, ID audit clean. Service worker cache `atlas-v49-1`
+
 ## Backlog
 - [~] Rich text notes per task (plain-text notes shipped; Notion-style blocks pending)
 - [x] AI chat panel with local history (v4.7.0: Ask Atlas, on-device answers by default, optional user endpoint, `atlas.chat.v1` in backups)

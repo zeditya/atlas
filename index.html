@@ -180,6 +180,20 @@
 
     ::selection { background: rgba(217,169,96,0.35); }
 
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .skip-link {
+      position: fixed; top: -60px; left: 16px; z-index: 200; padding: 10px 18px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold-2), var(--gold)); color: #171310;
+      font-size: 13px; font-weight: 700; text-decoration: none; transition: top 0.2s var(--ease-out);
+    }
+    .skip-link:focus-visible { top: 14px; }
+    :root[data-mode="light"] .btn-primary,
+    :root[data-mode="light"] .top-nav a.active,
+    :root[data-mode="light"] .mode-btn.active,
+    :root[data-mode="light"] .fab,
+    :root[data-mode="light"] .chat-msg.user,
+    :root[data-mode="light"] .skip-link { color: #fff8ee; }
+
     /* ---------- Living backdrop ---------- */
     .aurora { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
     .aurora i {
@@ -1099,10 +1113,12 @@
     .suggest-list input { width: 17px; height: 17px; accent-color: var(--gold); flex-shrink: 0; margin-top: 2px; cursor: pointer; }
     :root[data-mode="light"] .ai-row input { background: rgba(255,255,255,0.72); color: var(--text); }
     @media print {
-      body { background: #fff !important; color: #111 !important; }
+      body { background: #fff !important; }
+      * { color: #161616 !important; -webkit-text-fill-color: #161616 !important; text-shadow: none !important; box-shadow: none !important; }
       .topbar, .aurora, .grain, #cursor-glow, .bottom-nav, .toast, .dash-toolbar, .customize-bar,
-      .drag-handle, .resize-handle, .btn, .icon-btn { display: none !important; }
-      .panel, .kpi, .now-card { break-inside: avoid; box-shadow: none !important; border-color: #ccc !important; }
+      .drag-handle, .resize-handle, .btn, .icon-btn, .chip, .marquee, .chat-drawer, .palette, .focus-mode,
+      .login-screen, .orb-wrap, .preset, input, select, textarea { display: none !important; }
+      .panel, .kpi, .now-card { break-inside: avoid; border-color: #ccc !important; background: #fff !important; }
     }
 
     .palette { position: fixed; inset: 0; z-index: 130; display: none; justify-content: center; align-items: flex-start; padding: 11vh 20px 20px; background: rgba(5,5,7,0.62); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
@@ -1505,6 +1521,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#top">Skip to your day</a>
   <div class="aurora" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div>
   <div id="cursor-glow" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
