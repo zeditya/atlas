@@ -341,6 +341,11 @@ Estimated effort assumes an agent working in focused sessions with the owner rev
 
 **Prerequisite:** the owner must supply an anonymized real sample at `tests/fixtures/portal-attendance-sample.txt` (name, roll number and any IDs replaced with `X`). **If this file does not exist, do not guess the format: skip Phase 1b, say so in your report, and ask for it.** A sample of the timetable page (`tests/fixtures/portal-timetable-sample.txt`) is optional; without it, do not build a timetable parser.
 
+**Known portal facts (from the owner's screenshots of the myUPES student portal, Dec 2026):**
+- The **Dashboard → Attendance Summary** lists subject name + percentage (2 decimals) ONLY, with no held/attended counts, colour-coded Ok / Need Attention / Critical. The list scrolls, so more subjects may exist than are visible. Counts are expected on the **"View Student Attendance"** page, whose text format we have NOT seen yet: it needs its own sample.
+- Subject names are written the same way on the dashboard and the timetable (for example "Data communication and Networks"), so match by normalized name. Course codes (e.g. `CSEG2080`) appear only on the timetable.
+- Never store faculty names, faculty IDs, or meeting links from any pasted text. Drop them at parse time.
+
 **Scope (pure logic, no UI, no network):** `src/core/portal-paste.js`
 
 ```js
@@ -356,15 +361,42 @@ parseAttendancePaste(text, { existingSubjects }) -> {
 Rules:
 - Tolerant to tabs, runs of spaces, commas, `|`, CRLF, repeated header lines, blank lines, and a totals row (`Total`, `Overall`: ignored with a warning).
 - Recognize header keywords case-insensitively: held/delivered/conducted/total, attended/present, absent, `%`/percentage. Handle `attended/held` as one cell (`22/28`).
-- If only a percentage and held are present, set `attended = round(pct * held / 100)` and mark `estimated: true` (the UI must show it as an estimate).
+- If a percentage and `held` are present but `attended` is not, set `attended = round(pct * held / 100)` and mark `estimated: true` (the UI must show it as an estimate).
+- **If only a percentage is present (no counts), return the row with `pctOnly: true` and NO `held`/`attended`.** Never invent counts from a percentage alone (77.78% could be 7/9 or 28/36). The UI must tell the student: "This view shows percentages only. Open 'View Student Attendance' for class counts." Percentages are shown to 2 decimals on the portal; keep them as `pctShown`.
 - Validation: integers only; `0 <= attended <= held <= 400`; if a percentage is shown, it must agree with `attended/held` within 1 percentage point, otherwise add a warning and keep the row unconfirmed. Reject rows that fail rather than guessing.
 - Matching to existing subjects: by code first, then by normalized name (lowercase, strip punctuation and stop-words, token overlap ≥ 0.6). Never auto-merge on ambiguity: return `how: "none"`.
 - Safety: cap input at 50 KB, never throw (return `ok: false` with a reason), escape nothing here (the UI escapes), and **never store, log, or transmit the raw pasted text**. Only the parsed numbers may be kept, and only after the student confirms in a preview.
 - Tests: the real anonymized sample, plus synthetic cases (extra columns, percent-only, `22/28` cells, CRLF, reordered columns, garbage text, empty string, oversize, script-tag strings in subject names, two subjects with similar names, a totals row).
 
+**Optional second parser, only if `tests/fixtures/portal-session-log-sample.txt` exists** (a copy of the portal's per-class attendance list: date, status, punch time, manual-mark flag): `parseSessionLogPaste(text)` returns dated rows `{ date, status: present|absent, punchTime|null, manual: boolean }` that can pre-fill the session log (so history, last-4 strip and per-class log work from day one). Same safety rules, same confirm preview, same no-guessing rule.
+
 **Where it will be used (later phases, not now):** wizard step 6 "Paste from portal" button (Phase 2), "Sync with portal" (Phase 6). Both must show a **preview the student confirms** before anything is saved.
 
 **Acceptance:** all parser tests pass; the real sample parses with zero warnings or the warnings are explained in the report; `npm run attendance-demo` is unaffected.
+
+---
+
+### Phase 1c — Paste a timetable from the portal (core parser only) (≈ 2 days, optional)
+
+**Prerequisite:** `tests/fixtures/portal-timetable-sample.txt` exists (a real copy-paste of the portal's Academic Timetable page in **Agenda** view, anonymized: faculty names/IDs replaced with `X`). **No sample, no parser: skip and say so.**
+
+**Known format (from screenshots; the real pasted text may order fields differently, so trust the sample over this list):** each row has a date with weekday (`28 Saturday Nov 2026`), a time range (`10:00-10:55`; classes are about 55 minutes with 5-minute gaps), a subject name, `Room :5202`, a faculty line `Name (ID)`, and a long code string ending in a course code such as `..._CSEG1032_3)`. Classes occur on Saturdays too. Colours mean Class Room / Hybrid / Virtual; a virtual class has `Room :MS Teams` and a meeting link. Some rows are slot-based elective/exploratory courses (`SLOT 1-EXPLO-...`).
+
+`src/core/timetable-paste.js`:
+
+```js
+parseTimetablePaste(text) -> {
+  slots: [{ weekday /*Mon=0*/, start, end, subjectName, code|null, room|null,
+            mode: "classroom"|"hybrid"|"virtual"|"unknown", occurrences: n, confidence }],
+  oneOffs: [ ... ],          // appeared only once in the pasted range
+  warnings: [], ok: boolean
+}
+```
+
+- The pasted range is a list of DATED classes. Group by (weekday, start, end, subject). A group seen at least twice becomes a weekly slot; a group seen once is listed under `oneOffs` for the student to accept or ignore (could be a make-up class, a swapped day, or a holiday change).
+- `type` (lecture/lab/tutorial) is NOT in the portal text: default `lecture` and let the student change it.
+- Never throw; cap input at 100 KB; drop faculty names/IDs and meeting links; never store or log raw text; the UI must show a confirm preview before saving.
+- Tests: the real sample plus synthetic cases (one week only, four weeks, a holiday week, Saturday classes, virtual class, duplicate rows, garbage, empty).
 
 ---
 
@@ -434,7 +466,7 @@ This is the most important UX in the product. If setup is painful, nobody gets t
 - Risk list shows only subjects with status `unreachable|below|edge`, worst first. If none: one calm line "You're safe in every subject."
 
 **Attendance view**
-- One card per subject: name, `attended/held`, percentage (per §5.5 display rule), status badge, message from §5.5, margin from `projectSubject`, remaining classes this term, and a **what-if stepper** ("If I skip N more → X%").
+- One card per subject: name, `attended/held` (shown prominently, e.g. "46 / 58"), the last-4-classes strip, percentage (per §5.5 display rule), status badge, message from §5.5, margin from `projectSubject`, remaining classes this term, and a **what-if stepper** ("If I skip N more → X%").
 - If `scope` includes `overall`: an Overall card at the top.
 - Tapping a subject opens its **log**: sessions newest first, each editable (change status/reason/note). Edits recompute everything instantly.
 - Filter chips: All / At risk / Unmarked.

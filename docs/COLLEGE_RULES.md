@@ -24,5 +24,6 @@ slot.periods = 1 always; slot.type = lecture | lab | tutorial (display only)
 ```
 
 ## Still unknown (ask, don't invent)
+- **Correction window:** a third-party tracker shows a late-punch class (punch at 11:01) as ABSENT with a "72H WINDOW CLOSED" lock, and some classes as "Marked Manually". This suggests teachers/students can correct attendance only within 72 hours. Owner to confirm the real rule; if true, Atlas should warn "N hours left to ask your teacher" on late punches.
 - Whether a class cancelled by faculty is removed from the portal's held count (assumed yes).
 - Exact semester start/end dates, holidays, and the real timetable (owner to supply).
