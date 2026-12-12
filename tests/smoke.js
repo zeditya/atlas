@@ -86,11 +86,11 @@ function startServer(dir) {
     currentStep = "collect nav views";
     const views = await page.evaluate(() => {
       const seen = new Set(), out = [];
-      document.querySelectorAll(".top-nav [data-view], .bottom-nav [data-view]").forEach(el => {
+      document.querySelectorAll(".st-sidebar__item[data-view], .st-bottomnav__item[data-view]").forEach(el => {
         const v = el.dataset.view;
         const r = el.getBoundingClientRect();
         const visible = r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden";
-        if (!el.closest(".top-nav") && !el.closest(".bottom-nav")) return;
+        if (!el.closest(".st-sidebar") && !el.closest(".st-bottomnav")) return;
         if (v && !seen.has(v) && visible) { seen.add(v); out.push(v); }
       });
       return out;

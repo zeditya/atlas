@@ -1,6 +1,6 @@
-/* Phase 0 shell contract (static checks over index.html + manifest + fixture):
-   student/classic navs, More menu, mode segmented control, stub views.
-   Behavioural mode checks live in mode.test.js. */
+/* Student-only shell contract (static checks over index.html + manifest + fixture):
+   st-shell/sidebar/topbar/bottomnav navigation, no Classic chrome or mode toggle.
+   Behavioural mode-lock checks live in mode.test.js. */
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
@@ -8,38 +8,33 @@ const path = require("path");
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
-/* navs: classic pair kept, student pair added */
-for (const id of ["classic-top-nav", "classic-bottom-nav", "student-top-nav", "student-bottom-nav"]) {
-  assert(html.includes('id="' + id + '"'), "missing nav #" + id);
+/* student-only shell: st-shell with sidebar (desktop), topbar, bottomnav (mobile) */
+for (const cls of ["st-shell", "st-sidebar", "st-sidebar__nav", "st-topbar", "st-topbar__title", "st-bottomnav--fixed", "st-main"]) {
+  assert(html.includes(cls), "missing shell class " + cls);
 }
-assert(html.includes("top-nav--classic") && html.includes("top-nav--student"), "top nav variant classes missing");
-assert(html.includes("bottom-nav--classic") && html.includes("bottom-nav--student"), "bottom nav variant classes missing");
-
-const studentTop = html.slice(html.indexOf('id="student-top-nav"'));
-const studentTopNav = studentTop.slice(0, studentTop.indexOf("</nav>"));
-for (const v of ["today", "attendance", "timetable", "deadlines", "grades"]) {
-  assert(studentTopNav.includes('data-view="' + v + '"'), "student top nav missing " + v);
+for (const id of ["classic-top-nav", "classic-bottom-nav", "student-top-nav", "student-bottom-nav", "student-more-menu"]) {
+  assert(!html.includes('id="' + id + '"'), "legacy nav #" + id + " must be gone (student-only shell)");
 }
-assert(studentTopNav.includes("More"), "student top nav missing More button");
-
-const studentBottom = html.slice(html.indexOf('id="student-bottom-nav"'));
-const studentBottomNav = studentBottom.slice(0, studentBottom.indexOf("</nav>"));
-for (const v of ["today", "attendance", "timetable", "deadlines"]) {
-  assert(studentBottomNav.includes('data-view="' + v + '"'), "student bottom nav missing " + v);
+const NAV_VIEWS = ["today", "attendance", "timetable", "deadlines", "notes", "settings"];
+const sidebarSlice = html.slice(html.indexOf("st-sidebar__nav"));
+const sidebarNav = sidebarSlice.slice(0, sidebarSlice.indexOf("</nav>"));
+for (const v of NAV_VIEWS) {
+  assert(sidebarNav.includes('data-view="' + v + '"'), "sidebar nav missing " + v);
 }
-
-/* More menu destinations (build plan Phase 0 task 4) */
-assert(html.includes('id="student-more-menu"'), "More menu element missing");
-for (const a of ["inbox", "upcoming", "board", "focus", "sections", "notes", "appearance", "backup"]) {
-  assert(html.includes('data-st-more="' + a + '"'), "More menu missing item: " + a);
+const bottomSlice = html.slice(html.indexOf("st-bottomnav--fixed"));
+const bottomNav = bottomSlice.slice(0, bottomSlice.indexOf("</nav>"));
+for (const v of NAV_VIEWS) {
+  assert(bottomNav.includes('data-view="' + v + '"'), "bottom nav missing " + v);
 }
+assert(html.includes('data-action="nav-view"'), "shell nav items must route via nav-view actions");
 
-/* mode segmented control: own class, never .mode-btn (that class drives dark/light) */
-assert(html.includes('data-ui-mode="student"') && html.includes('data-ui-mode="classic"'), "Atlas mode segmented control missing");
-const uiBtnClasses = [...html.matchAll(/class="([^"]*ui-mode-btn[^"]*)"/g)].map(m => m[1]);
-assert(uiBtnClasses.length >= 2, "expected at least 2 ui-mode buttons, found " + uiBtnClasses.length);
-for (const cls of uiBtnClasses) {
-  assert(!cls.split(/\s+/).includes("mode-btn"), ".ui-mode-btn must not also carry .mode-btn (dark/light clash): " + cls);
+/* mode toggle retired (Phase 2C student-only lock) */
+assert(!html.includes("data-ui-mode="), "Atlas mode segmented control must be removed");
+assert(!html.includes('aria-label="Atlas mode"'), "Atlas mode label must be removed");
+
+/* Notes and Settings views exist */
+for (const v of ["notes", "settings"]) {
+  assert(html.includes('id="view-' + v + '"'), "view missing: view-" + v);
 }
 
 /* views exist and follow the amended rules: no Excused UI, no periods UI.

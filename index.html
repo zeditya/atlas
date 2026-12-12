@@ -5,15 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Atlas · Your Day in Focus</title>
   <script>try { var t = localStorage.getItem("atlas.theme.v1") || "champagne"; document.documentElement.dataset.theme = t; var mp = localStorage.getItem("atlas.mode.v1") || "dark"; if (["dark", "light", "system"].indexOf(mp) < 0) mp = "dark"; document.documentElement.dataset.modePref = mp; document.documentElement.dataset.mode = mp === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : mp; } catch (e) {}
-  /* Phase 0 UI mode before first paint: saved prefs.mode wins; otherwise profiles
-     that already have tasks default to classic, new profiles to student. */
-  try {
-    var __savedUiMode = null;
-    try { var __prefs = JSON.parse(localStorage.getItem("atlas.prefs.v1") || "null"); __savedUiMode = __prefs && __prefs.mode; } catch (e) {}
-    var __hasTasks = false;
-    try { var __tasks = JSON.parse(localStorage.getItem("atlas.tasks.v2") || "null"); __hasTasks = Array.isArray(__tasks) && __tasks.length > 0; } catch (e) { try { __hasTasks = !!localStorage.getItem("atlas.tasks.v2"); } catch (e2) {} }
-    document.documentElement.dataset.ui = (__savedUiMode === "student" || __savedUiMode === "classic") ? __savedUiMode : (__hasTasks ? "classic" : "student");
-  } catch (e) { document.documentElement.dataset.ui = "student"; }</script>
+  /* Phase 2C: student-only. Classic mode is archived (tag v5.3.0-stable);
+     data-ui is always student, even with existing localStorage data. */
+  document.documentElement.dataset.ui = "student";
+  </script>
   <meta name="theme-color" content="#000000">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -1691,6 +1686,13 @@
     .st-sheet-backdrop[hidden] { display: none !important; }
     #sync-result:empty { display: none; }
     #sync-advanced summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+    :root[data-ui="student"] .st-bottomnav { grid-template-columns: repeat(6, 1fr); }
+    :root[data-ui="student"] .aurora { display: none !important; }
+    :root[data-ui="student"] #view-today > .hero,
+    :root[data-ui="student"] #view-today > .dash-toolbar,
+    :root[data-ui="student"] #dashboard-stack { display: none !important; }
+    :root[data-ui="student"] .st-main footer { display: none; }
+    .st-topbar__actions { position: relative; }
   </style>
   <link rel="stylesheet" href="src/css/student.css">
 </head>
@@ -1698,31 +1700,32 @@
   <a class="skip-link" href="#top">Skip to your day</a>
   <div class="aurora" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div>
 
-  <div class="topbar">
-    <div class="topbar-inner">
-      <div class="brand glass-pill"><span class="brand-mark">A</span><span>Atlas<em>.</em></span></div>
-      <nav class="top-nav top-nav--classic glass-pill" id="classic-top-nav" aria-label="Sections">
-        <a href="#top" data-view="today" class="active">Today</a>
-        <a href="#view-inbox" data-view="inbox">Inbox</a>
-        <a href="#view-upcoming" data-view="upcoming">Upcoming</a>
-        <a href="#view-board" data-view="board">Board</a>
-        <a href="#view-grades" data-view="grades">Grades</a>
-        <a href="#sections-wrap" data-view="sections">Sections</a>
+  <div class="st-shell">
+    <aside class="st-sidebar" aria-label="Student navigation">
+      <div class="st-sidebar__header"><p class="st-sidebar__brand">Atlas</p></div>
+      <nav class="st-sidebar__nav" aria-label="Sections">
+        <button type="button" class="st-sidebar__item" data-action="nav-view" data-view="today" aria-current="page">Today</button>
+        <button type="button" class="st-sidebar__item" data-action="nav-view" data-view="attendance">Attendance</button>
+        <button type="button" class="st-sidebar__item" data-action="nav-view" data-view="timetable">Timetable</button>
+        <button type="button" class="st-sidebar__item" data-action="nav-view" data-view="deadlines">Deadlines</button>
+        <button type="button" class="st-sidebar__item" data-action="nav-view" data-view="notes">Notes</button>
+        <button type="button" class="st-sidebar__item" data-action="nav-view" data-view="settings">Settings</button>
       </nav>
-      <nav class="top-nav top-nav--student glass-pill" id="student-top-nav" aria-label="Student sections">
-        <a href="#top" data-view="today" class="active">Today</a>
-        <a href="#view-attendance" data-view="attendance">Attendance</a>
-        <a href="#view-timetable" data-view="timetable">Timetable</a>
-        <a href="#view-deadlines" data-view="deadlines">Deadlines</a>
-        <a href="#view-grades" data-view="grades">Grades</a>
-        <button type="button" class="st-nav-more" id="student-more-btn-top" aria-haspopup="true" aria-expanded="false">More</button>
-      </nav>
-      <div class="topbar-right glass-pill">
-        <button type="button" class="appear-btn" id="mode-btn" aria-label="Switch to light mode" title="Dark / light">
+      <div class="st-sidebar__footer">
+        <button type="button" class="st-sidebar__item" data-action="open-sync">Sync UPES</button>
+        <button type="button" class="st-sidebar__item" data-action="open-appearance">Appearance</button>
+      </div>
+    </aside>
+    <main class="st-main">
+    <div class="st-container st-container--wide">
+      <header class="st-topbar">
+        <h1 class="st-topbar__title" id="st-topbar-title">Today</h1>
+        <div class="st-topbar__actions">
+          <button type="button" class="appear-btn" id="mode-btn" aria-label="Switch to light mode" title="Dark / light">
           <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
           <svg class="icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         </button>
-        <button type="button" class="appear-btn" id="btn-chat" aria-label="Ask Atlas" title="Ask Atlas">
+        <button type="button" class="appear-btn" id="btn-chat" hidden aria-label="Ask Atlas" title="Ask Atlas">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
         </button>
         <button type="button" class="appear-btn" id="appearance-btn" aria-label="Appearance" aria-haspopup="true" aria-expanded="false" title="Appearance">
@@ -1742,11 +1745,6 @@
             <button type="button" class="mode-btn" data-mode-pref="dark">Dark</button>
             <button type="button" class="mode-btn" data-mode-pref="light">Light</button>
             <button type="button" class="mode-btn" data-mode-pref="system">System</button>
-          </div>
-          <div class="ai-label" style="margin-top:14px">Atlas mode</div>
-          <div class="mode-seg" role="group" aria-label="Atlas mode" style="margin-top:6px">
-            <button type="button" class="ui-mode-btn" data-ui-mode="student">Student</button>
-            <button type="button" class="ui-mode-btn" data-ui-mode="classic">Classic</button>
           </div>
           <label class="toggle-row">Aurora <input type="checkbox" id="pref-aurora" checked></label>
           <label class="toggle-row">Motion <input type="checkbox" id="pref-motion" checked></label>
@@ -1782,11 +1780,8 @@
           </div>
         </div>
         <button type="button" class="avatar-btn" id="avatar" title="Change your name" aria-label="Change your name">A</button>
-      </div>
-    </div>
-  </div>
-
-  <main class="container">
+        </div>
+      </header>
     <div id="view-today" class="view">
     <!-- Hero -->
     <section class="hero" id="top">
@@ -2092,44 +2087,54 @@
       <div id="student-deadlines-root" class="st-scope"></div>
     </section>
 
+    <section class="panel spot rise view-page st-view" id="view-notes" hidden aria-label="Notes" tabindex="-1" data-st-view="notes">
+      <div class="panel-head">
+        <div class="panel-title"><span class="pdot sage"></span>Notes</div>
+      </div>
+      <section class="st-card">
+        <label class="st-field"><span class="st-label">Quick notes</span><textarea class="st-textarea" id="student-note" rows="8" placeholder="Write a note… Try: Call Sam tomorrow !p2 ~15m" aria-label="Student quick notes"></textarea></label>
+        <div class="st-form-actions"><button type="button" class="st-btn st-btn--secondary" data-action="note-to-task">Turn into task</button></div>
+      </section>
+    </section>
+
+    <section class="panel spot rise view-page st-view" id="view-settings" hidden aria-label="Settings" tabindex="-1" data-st-view="settings">
+      <div class="panel-head">
+        <div class="panel-title"><span class="pdot"></span>Settings</div>
+      </div>
+      <div class="st-group">
+        <button type="button" class="st-group__row" data-action="open-appearance"><span>Appearance &amp; theme</span><span aria-hidden="true">›</span></button>
+        <button type="button" class="st-group__row" data-action="settings-export"><span>Export backup</span><span aria-hidden="true">›</span></button>
+        <button type="button" class="st-group__row" data-action="settings-import"><span>Import backup</span><span aria-hidden="true">›</span></button>
+        <button type="button" class="st-group__row" data-action="settings-print"><span>Print report</span><span aria-hidden="true">›</span></button>
+      </div>
+      <div class="st-group">
+        <div class="st-group__row"><span>Attendance threshold</span><span class="st-t-caption" id="settings-threshold">75%</span></div>
+        <div class="st-group__row"><span>Storage</span><span class="st-t-caption">On this device only</span></div>
+        <div class="st-group__row"><span>Mode</span><span class="st-t-caption">Student Edition</span></div>
+      </div>
+      <p class="st-t-caption">Atlas Student Edition. Classic mode is archived at tag v5.3.0-stable; your existing tasks and backups are preserved.</p>
+    </section>
+
     <footer>
       Atlas · <kbd>/</kbd> new task · <button type="button" class="footer-btn" id="btn-shortcuts">Shortcuts <kbd>?</kbd></button>
     </footer>
-  </main>
+    </div>
+    </main>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite">
     <span id="toast-msg"></span>
     <button type="button" class="toast-action" id="toast-action" hidden>Undo</button>
   </div>
 
-  <!-- Onboarding -->
-  <nav class="bottom-nav bottom-nav--classic" id="classic-bottom-nav" aria-label="Sections">
-    <button type="button" data-view="today" class="active">Today</button>
-    <button type="button" data-view="inbox">Inbox</button>
-    <button type="button" class="fab" data-action="capture" aria-label="Quick capture">+</button>
-    <button type="button" data-action="focus-go">Focus</button>
-    <button type="button" data-view="board">Board</button>
-    <button type="button" data-view="grades">Grades</button>
+  <nav class="st-bottomnav st-bottomnav--fixed" aria-label="Student sections">
+    <button type="button" class="st-bottomnav__item" data-action="nav-view" data-view="today" aria-current="page">Today</button>
+    <button type="button" class="st-bottomnav__item" data-action="nav-view" data-view="attendance">Attendance</button>
+    <button type="button" class="st-bottomnav__item" data-action="nav-view" data-view="timetable">Timetable</button>
+    <button type="button" class="st-bottomnav__item" data-action="nav-view" data-view="deadlines">Deadlines</button>
+    <button type="button" class="st-bottomnav__item" data-action="nav-view" data-view="notes">Notes</button>
+    <button type="button" class="st-bottomnav__item" data-action="nav-view" data-view="settings">Settings</button>
   </nav>
-
-  <nav class="bottom-nav bottom-nav--student" id="student-bottom-nav" aria-label="Student sections">
-    <button type="button" data-view="today" class="active">Today</button>
-    <button type="button" data-view="attendance">Attendance</button>
-    <button type="button" data-view="timetable">Timetable</button>
-    <button type="button" data-view="deadlines">Deadlines</button>
-    <button type="button" class="st-nav-more" id="student-more-btn-bottom" aria-haspopup="true" aria-expanded="false">More</button>
-  </nav>
-
-  <div class="st-more-menu" id="student-more-menu" hidden role="menu" aria-label="More">
-    <button type="button" role="menuitem" data-st-more="inbox">Inbox</button>
-    <button type="button" role="menuitem" data-st-more="upcoming">Upcoming</button>
-    <button type="button" role="menuitem" data-st-more="board">Board</button>
-    <button type="button" role="menuitem" data-st-more="focus">Focus</button>
-    <button type="button" role="menuitem" data-st-more="sections">Sections</button>
-    <button type="button" role="menuitem" data-st-more="notes">Notes</button>
-    <button type="button" role="menuitem" data-st-more="appearance">Appearance</button>
-    <button type="button" role="menuitem" data-st-more="backup">Backup</button>
-  </div>
 
   <div class="palette" id="palette">
     <div class="palette-card" role="dialog" aria-modal="true" aria-label="Command palette">
@@ -2585,10 +2590,7 @@
     function saveCalendarEvents() { Store.write(CALENDAR_KEY, calendarEvents.slice(0, 1000)); }
     function loadPrefs() {
       const v = Store.read(PREFS_KEY, null) || {};
-      let mode = (v.mode === "student" || v.mode === "classic") ? v.mode : "student";
-      if (v.mode !== "student" && v.mode !== "classic") {
-        try { if (Array.isArray(tasks) && tasks.length) mode = "classic"; } catch (e) {}
-      }
+      const mode = "student"; /* Phase 2C student-only: saved classic prefs ignored, data preserved */
       return {
         mode: mode,
         aurora: v.aurora !== undefined ? Boolean(v.aurora) : mode !== "student",
@@ -5655,8 +5657,8 @@
     const paletteCmds = [
       { id: "capture", label: "Quick capture", icon: "add", run: () => { closePalette(); focusCapture(); } },
       { id: "plan", label: "Plan my day", icon: "schedule", run: suggestPlan },
-      { id: "focus", label: "Start focus", icon: "play_circle", run: () => { closePalette(); scrollToFocus(); elFocusTaskSelect.value = ""; if (!isRunning) setTimeout(toggleTimer, REDUCED ? 0 : 250); } },
-      { id: "focusmode", label: "Fullscreen focus", icon: "fullscreen", run: () => { closePalette(); openFocusMode(document.activeElement); } },
+      { id: "focus", label: "Start focus (archived)", icon: "play_circle", run: () => { closePalette(); showToast("Focus timer was archived with Classic mode (tag v5.3.0-stable)."); } },
+      { id: "focusmode", label: "Fullscreen focus (archived)", icon: "fullscreen", run: () => { closePalette(); showToast("Fullscreen focus was archived with Classic mode (tag v5.3.0-stable)."); } },
       { id: "mode", label: "Toggle dark / light", icon: "contrast", run: () => { closePalette(); toggleModeExplicit(); } },
       { id: "today", label: "Open Today", icon: "today", run: () => { closePalette(); setView("today"); } },
       { id: "inbox", label: "Open Inbox", icon: "inbox", run: () => { closePalette(); setView("inbox"); } },
@@ -5941,10 +5943,13 @@
     function setView(id) {
       const effective = id === "sections" ? "today" : id;
       currentView = effective;
-      document.querySelectorAll(".top-nav a, .bottom-nav button[data-view]").forEach(b => {
-        b.classList.toggle("active", (b.dataset.view || "") === id);
+      document.querySelectorAll(".st-sidebar__item[data-view], .st-bottomnav__item[data-view]").forEach(b => {
+        const on = (b.dataset.view || "") === effective;
+        b.classList.toggle("is-active", on);
+        if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
       });
-      $$(".st-nav-more").forEach(b => b.classList.toggle("active", ["inbox", "upcoming", "board", "sections"].includes(effective)));
+      const stTitleEl = $("#st-topbar-title");
+      if (stTitleEl) stTitleEl.textContent = { today: "Today", attendance: "Attendance", timetable: "Timetable", deadlines: "Deadlines", notes: "Notes", settings: "Settings", inbox: "Inbox", upcoming: "Upcoming", board: "Board", grades: "Grades" }[effective] || "Atlas";
       const targetId = effective === "today" ? "view-today" : "view-" + effective;
       views.forEach(v => v.hidden = v.id !== targetId);
       const tgtEl = document.getElementById(targetId);
@@ -5957,6 +5962,8 @@
       else if (effective === "attendance") renderStudentAttendance();
       else if (effective === "timetable") renderStudentTimetable();
       else if (effective === "deadlines") renderStudentDeadlines();
+      else if (effective === "notes") renderStudentNotes();
+      else if (effective === "settings") renderStudentSettings();
       if (id === "sections") {
         setTimeout(() => {
           const w = $("#sections-wrap");
@@ -5983,7 +5990,7 @@
 
     /* ============ Student shell (Phase 0): UI mode switching + More menu ============ */
     function applyUiMode(mode) {
-      const m = mode === "classic" ? "classic" : "student";
+      const m = "student"; /* Phase 2C student-only lock */
       document.documentElement.dataset.ui = m;
       $$(".ui-mode-btn").forEach(b => {
         const on = b.dataset.uiMode === m;
@@ -5998,50 +6005,6 @@
         if (tp && tp.classList) tp.classList.remove("student-show");
       }
     }
-    function closeStudentMore() {
-      const menu = document.getElementById("student-more-menu");
-      if (menu) menu.hidden = true;
-      $$(".st-nav-more").forEach(b => b.setAttribute("aria-expanded", "false"));
-    }
-    function toggleStudentMore() {
-      const menu = document.getElementById("student-more-menu");
-      if (!menu) return;
-      menu.hidden = !menu.hidden;
-      $$(".st-nav-more").forEach(b => b.setAttribute("aria-expanded", String(!menu.hidden)));
-    }
-    function revealPanel(id) {
-      if ((prefs.hiddenPanels || []).includes(id)) { prefs.hiddenPanels = prefs.hiddenPanels.filter(x => x !== id); savePrefs(); applyLayout(false); }
-      return panelElById(id);
-    }
-    function studentMoreAction(action) {
-      closeStudentMore();
-      if (action === "inbox") setView("inbox");
-      else if (action === "upcoming") setView("upcoming");
-      else if (action === "board") setView("board");
-      else if (action === "sections") setView("sections");
-      else if (action === "focus") { setView("today"); scrollToFocus(); if (!isRunning) setTimeout(toggleTimer, REDUCED ? 0 : 250); }
-      else if (action === "notes") { setView("today"); const p = revealPanel("notes"); if (p) setTimeout(() => p.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" }), REDUCED ? 0 : 80); }
-      else if (action === "appearance") toggleAppearance();
-      else if (action === "backup") { if (elAppearancePop.hidden) toggleAppearance(); const b = $("#btn-export-json"); if (b) setTimeout(() => b.focus({ preventScroll: true }), REDUCED ? 0 : 60); }
-    }
-    $$(".st-nav-more").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); toggleStudentMore(); }));
-    const elStudentMoreMenu = document.getElementById("student-more-menu");
-    if (elStudentMoreMenu) elStudentMoreMenu.addEventListener("click", e => {
-      const b = e.target.closest("[data-st-more]");
-      if (b) studentMoreAction(b.dataset.stMore);
-    });
-    document.addEventListener("click", e => {
-      const menu = document.getElementById("student-more-menu");
-      if (menu && !menu.hidden && !e.target.closest("#student-more-menu, .st-nav-more")) closeStudentMore();
-    });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") closeStudentMore(); });
-    $$(".ui-mode-btn").forEach(b => b.addEventListener("click", () => {
-      prefs.mode = b.dataset.uiMode;
-      savePrefs();
-      applyUiMode(prefs.mode);
-      showToast(prefs.mode === "student" ? "Student mode on." : "Classic mode on.");
-    }));
-
     /* ============ Task dragging within Today ============ */
     let draggedId = null;
     document.addEventListener("dragstart", e => {
@@ -6571,6 +6534,23 @@
       showToast("Sample semester loaded. Sync your real portal data anytime.");
     }
 
+    function renderStudentNotes() {
+      const el = $("#student-note");
+      if (el && document.activeElement !== el) { try { el.value = Store.read(NOTE_KEY, "") || ""; } catch (e) {} }
+    }
+    function renderStudentSettings() {
+      const t = $("#settings-threshold");
+      if (t && academic) t.textContent = academic.policy.thresholdPct + "%";
+    }
+    const elStudentNote = $("#student-note");
+    if (elStudentNote) elStudentNote.addEventListener("input", debounce(() => {
+      try {
+        Store.write(NOTE_KEY, elStudentNote.value);
+        const classicNote = $("#quick-note");
+        if (classicNote && classicNote.value !== elStudentNote.value) classicNote.value = elStudentNote.value;
+      } catch (e) {}
+    }, 250));
+
     function renderStudentToday() {
       const root = $("#student-today");
       if (!root || !academic || !window.AtlasStudentModel) return;
@@ -7069,6 +7049,18 @@
         } else { showToast("Copy the snippet from the box above."); }
       }
       else if (action === "manual-add-subject") { stManualAddSubject(); }
+      else if (action === "nav-view") { setView(b.dataset.view); }
+      else if (action === "open-appearance") { toggleAppearance(); }
+      else if (action === "settings-export") { const el = $("#btn-export-json"); if (el) el.click(); }
+      else if (action === "settings-import") { const el = $("#btn-import-json"); if (el) el.click(); }
+      else if (action === "settings-print") { const el = $("#btn-print"); if (el) el.click(); }
+      else if (action === "note-to-task") {
+        const el = $("#student-note");
+        const text = el ? (el.value || "").split("\n").map(s => s.trim()).find(Boolean) || "" : "";
+        if (!text) { showToast("Write a note first, then turn it into a task."); if (el) el.focus(); return; }
+        const input = $("#task-input");
+        if (input && elAddForm) { input.value = text.slice(0, 260); elAddForm.requestSubmit(); showToast("Turned into a task in your Inbox. Your note is still here."); }
+      }
       else if (action === "load-sample") { stLoadSampleSemester(); }
       else if (action === "open-manual") {
         openSyncModal();

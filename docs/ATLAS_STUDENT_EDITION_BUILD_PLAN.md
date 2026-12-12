@@ -49,10 +49,11 @@
 | D2 | **Strangler refactor.** Leave legacy code in `index.html` alone unless needed. New logic goes into new files under `src/`. Move legacy pieces out only when touching them. | Lowest regression risk. |
 | D3 | **Attendance becomes an event log, not two typed counters.** Counts are *computed* from sessions plus an **opening balance** (what the portal already showed when the student started using Atlas). | Enables timetable, corrections, projections. Opening balance is required because students join mid-semester. |
 | D4 | **Local-first stays** until Phase 7. Accounts/sync are added later and are optional. | Ship early, learn from real use. |
-| D5 | **Two UI modes:** `student` (new default for new profiles) and `classic` (today's UI, unchanged). **Classic mode is frozen: no new features, only fixes for data-loss bugs.** | Keeps existing features without cluttering the student experience or eating development time. |
+| D5 | **Two UI modes:** `student` (new default for new profiles) and `classic` (today's UI, unchanged). **Classic mode is frozen: no new features, only fixes for data-loss bugs.** *(Superseded by D9 — student-only.)* | Keeps existing features without cluttering the student experience or eating development time. |
 | D6 | Device-local time is used for everything. Dates are `"YYYY-MM-DD"` strings. Weekday numbering is **Mon=0 … Sun=6**. | Simple, avoids timezone bugs for a single-country user base. |
 | D7 | **LMS / Moodle sync is deferred to V2.** Out of scope for V1 except an optional external link to `lms.upes.ac.in`. | V1's pain point is attendance + deadlines; LMS integration is a separate, larger surface. |
 | D8 | **Primary onboarding is UPES Portal JSON sync**, running on-device: inside a Capacitor WebView on Android, and via JSON/bookmarklet import on desktop web. Manual setup and shareable links remain the offline fallback. Atlas never stores portal credentials; it maps the student's own synced JSON into `atlas.academic.v1` (see §4.3) and strips unused PII (`FacultyNames`, student IDs). | The portal is the source of truth; syncing its JSON beats retyping. On-device mapping keeps the local-first promise (D4). |
+| D9 | **Student-only platform.** `data-ui="student"` is locked on boot (saved classic prefs ignored, stored data preserved); Classic mode is retired and archived at tag `v5.3.0-stable`. The shell is the design stylesheet's `.st-shell` layout (desktop `.st-sidebar`, `.st-topbar`, mobile `.st-bottomnav`, `.st-main`) with navigation Today · Attendance · Timetable · Deadlines · Notes · Settings. Classic-only surfaces (Inbox, Upcoming, Board, Grades tab, focus timer/orb/aurora, Ask Atlas) are out of the active UI; their code paths and stored data remain intact underneath for backup/migration safety. | One focused, Notion-like student workspace; maintaining two UIs diluted the product (supersedes D5). |
 
 ---
 
@@ -680,7 +681,7 @@ Only if students ask for it after the pilot. `.ics` alarms (Phase 5) are the v1 
 
 ## 10. Out of scope (explicitly)
 
-Portal scraping, automated logins, or collecting university credentials of any kind (copy-and-paste of the student's own attendance table on their own device IS in scope: Phase 1b); native apps; social/collaboration; payments; AI features beyond the existing opt-in step suggestions and the local Ask Atlas; web push before the pilot proves demand; a framework migration; LMS/Moodle sync (deferred to V2 per D7 — in V1 at most an optional external link to `lms.upes.ac.in`).
+Portal scraping, automated logins, or collecting university credentials of any kind (copy-and-paste of the student's own attendance table on their own device IS in scope: Phase 1b); native apps; social/collaboration; payments; AI features beyond the existing opt-in step suggestions and the local Ask Atlas; web push before the pilot proves demand; a framework migration; LMS/Moodle sync (deferred to V2 per D7 — in V1 at most an optional external link to `lms.upes.ac.in`); Classic-mode UI development (retired per D9 — archived at tag `v5.3.0-stable`, student-only shell only).
 
 ---
 
