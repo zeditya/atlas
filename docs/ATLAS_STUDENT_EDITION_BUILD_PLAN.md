@@ -335,6 +335,39 @@ Estimated effort assumes an agent working in focused sessions with the owner rev
 
 ---
 
+### Phase 1b — Paste from portal (core parser only) (≈ 2–3 days)
+
+**Why:** students should not have to retype numbers, and Atlas must never ask for university credentials or log in anywhere. The student opens their OWN portal, copies the attendance table, pastes it into Atlas, and Atlas reads the text on the device.
+
+**Prerequisite:** the owner must supply an anonymized real sample at `tests/fixtures/portal-attendance-sample.txt` (name, roll number and any IDs replaced with `X`). **If this file does not exist, do not guess the format: skip Phase 1b, say so in your report, and ask for it.** A sample of the timetable page (`tests/fixtures/portal-timetable-sample.txt`) is optional; without it, do not build a timetable parser.
+
+**Scope (pure logic, no UI, no network):** `src/core/portal-paste.js`
+
+```js
+parseAttendancePaste(text, { existingSubjects }) -> {
+  rows: [{ name, code|null, held, attended, pctShown|null,
+           estimated: false, match: { subjectId|null, how: "code"|"name"|"none" },
+           raw }],
+  warnings: [ "..." ],
+  ok: boolean
+}
+```
+
+Rules:
+- Tolerant to tabs, runs of spaces, commas, `|`, CRLF, repeated header lines, blank lines, and a totals row (`Total`, `Overall`: ignored with a warning).
+- Recognize header keywords case-insensitively: held/delivered/conducted/total, attended/present, absent, `%`/percentage. Handle `attended/held` as one cell (`22/28`).
+- If only a percentage and held are present, set `attended = round(pct * held / 100)` and mark `estimated: true` (the UI must show it as an estimate).
+- Validation: integers only; `0 <= attended <= held <= 400`; if a percentage is shown, it must agree with `attended/held` within 1 percentage point, otherwise add a warning and keep the row unconfirmed. Reject rows that fail rather than guessing.
+- Matching to existing subjects: by code first, then by normalized name (lowercase, strip punctuation and stop-words, token overlap ≥ 0.6). Never auto-merge on ambiguity: return `how: "none"`.
+- Safety: cap input at 50 KB, never throw (return `ok: false` with a reason), escape nothing here (the UI escapes), and **never store, log, or transmit the raw pasted text**. Only the parsed numbers may be kept, and only after the student confirms in a preview.
+- Tests: the real anonymized sample, plus synthetic cases (extra columns, percent-only, `22/28` cells, CRLF, reordered columns, garbage text, empty string, oversize, script-tag strings in subject names, two subjects with similar names, a totals row).
+
+**Where it will be used (later phases, not now):** wizard step 6 "Paste from portal" button (Phase 2), "Sync with portal" (Phase 6). Both must show a **preview the student confirms** before anything is saved.
+
+**Acceptance:** all parser tests pass; the real sample parses with zero warnings or the warnings are explained in the report; `npm run attendance-demo` is unaffected.
+
+---
+
 ### Phase 2 — Setup: term, subjects, timetable, opening balances (≈ 5–7 days)
 
 This is the most important UX in the product. If setup is painful, nobody gets to the value.
@@ -345,7 +378,7 @@ This is the most important UX in the product. If setup is painful, nobody gets t
 3. **Term & rules:** term label, start date, end date, holidays (add/remove list), attendance threshold (default 75), scope (per subject / overall / both), punch window (default 10).
 4. **Subjects:** quick-add rows (name, optional code, credits). Color auto-assigned. No theory/lab split: one subject, one combined percentage. A subject may have lecture and lab slots.
 5. **Timetable:** weekly editor (see below).
-6. **Your numbers from the portal:** per subject, two number inputs "Classes held so far" and "Classes you attended" with helper text "Copy these from the university portal." Validate `attended <= held`. Show the computed percentage live as the student types ("22 of 28 = 78.6%. Does this match the portal?"), because a typo here poisons every projection. Skippable (treated as 0/0) with a warning that projections will be inaccurate.
+6. **Your numbers from the portal:** offer **"Paste from portal"** (uses `portal-paste.js`, always with a confirm preview) or per subject, two number inputs "Classes held so far" and "Classes you attended" with helper text "Copy these from the university portal." Validate `attended <= held`. Show the computed percentage live as the student types ("22 of 28 = 78.6%. Does this match the portal?"), because a typo here poisons every projection. Skippable (treated as 0/0) with a warning that projections will be inaccurate.
 7. **Tracking starts:** default = today; show "Atlas will track classes from [date] onwards. Earlier classes are covered by the numbers you entered."
 8. **Done →** Today.
 
@@ -595,7 +628,7 @@ Only if students ask for it after the pilot. `.ics` alarms (Phase 5) are the v1 
 
 ## 10. Out of scope (explicitly)
 
-Portal scraping or credentials of any kind; native apps; social/collaboration; payments; AI features beyond the existing opt-in step suggestions and the local Ask Atlas; web push before the pilot proves demand; a framework migration.
+Portal scraping, automated logins, or collecting university credentials of any kind (copy-and-paste of the student's own attendance table on their own device IS in scope: Phase 1b); native apps; social/collaboration; payments; AI features beyond the existing opt-in step suggestions and the local Ask Atlas; web push before the pilot proves demand; a framework migration.
 
 ---
 
