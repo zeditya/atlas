@@ -2,7 +2,7 @@
 
 Goal: prove the on-device bridge — Atlas opens the UPES portal login in a
 WebView, the student signs in themselves (reCAPTCHA included), the app
-captures the attendance JSON the portal page itself loads, and hands it to
+captures the attendance JSON the portal page loads, and hands it to
 `window.AtlasUpesSync.importPayloads` in the local Atlas app.
 
 ## Privacy rules (hard limits)
@@ -20,8 +20,10 @@ captures the attendance JSON the portal page itself loads, and hands it to
 ## Build
 
 GitHub Actions workflow `android-spike.yml` (Node 24, Java 21, Android SDK
-37) builds `app-debug.apk` and uploads it as the `atlas-spike-debug-apk`
-artifact on the workflow run. Download it from the run's Artifacts section.
+36 — Capacitor 8.7.1; Capacitor 9 needs SDK 37, which the runner
+repository does not carry) builds `app-debug.apk` and uploads it as the
+`atlas-spike-debug-apk` artifact on the workflow run. Download it from the
+run's Artifacts section.
 
 ## Owner test steps
 
