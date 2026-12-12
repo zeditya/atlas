@@ -2,7 +2,7 @@
    deployment. Bump CACHE_VERSION whenever index.html, src/** or the icons change.
    Registered only over http(s) from index.html; the shared single file
    opened via file:// is unaffected. */
-const CACHE_VERSION = "atlas-v60-phase0-1";
+const CACHE_VERSION = "atlas-v60-phase0-2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -11,9 +11,7 @@ const ASSETS = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/maskable-512.png",
-  "./icons/apple-touch-icon.png",
-  "./assets/ambient-silk.jpg",
-  "./assets/atlas-crest.jpg"
+  "./icons/apple-touch-icon.png"
 ];
 
 self.addEventListener("install", event => {
