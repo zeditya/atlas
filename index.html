@@ -16,7 +16,7 @@
        write. Sets window.__atlasIDBRestored (keys it restored) and window.__atlasIDBReady.
        Every failure path falls back silently to plain localStorage. */
     (function () {
-      var KEYS = ["atlas.tasks.v2", "atlas.sections.v1", "atlas.sessions.v1", "atlas.prefs.v1", "atlas.session.active.v1", "atlas.note.v1", "atlas.focus.v1", "atlas.meta.v1", "atlas.calendar.v1"];
+      var KEYS = ["atlas.tasks.v2", "atlas.sections.v1", "atlas.sessions.v1", "atlas.prefs.v1", "atlas.session.active.v1", "atlas.note.v1", "atlas.focus.v1", "atlas.meta.v1", "atlas.calendar.v1", "atlas.grades.v1", "atlas.chat.v1", "atlas.user.v1", "atlas.theme.v1", "atlas.mode.v1", "atlas.greet.v1"];
       window.__atlasIDBRestored = [];
       var settled = false;
       window.__atlasIDBReady = new Promise(function (resolve) {
@@ -1058,14 +1058,14 @@
     .att-msg { margin-left: auto; font-size: 13px; color: var(--text-dim); }
     .att-msg.warn { color: #f0a3a3; }
     .grade-comps { display: grid; gap: 8px; margin-top: 14px; }
-    .grade-comp-head, .grade-comp { display: grid; grid-template-columns: 1fr 72px 14px 72px 14px 40px; gap: 8px; align-items: center; }
+    .grade-comp-head, .grade-comp { display: grid; grid-template-columns: 1fr 64px 12px 64px 12px 64px 40px; gap: 8px; align-items: center; }
     .grade-comp-head span { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint); }
     .grade-comp input { height: 40px; border-radius: 10px; padding: 0 10px; background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text); font-family: var(--sans); font-size: 13.5px; outline: none; min-width: 0; width: 100%; }
     .grade-comp input:focus { border-color: var(--gold); }
     .grade-pct { color: var(--text-faint); font-size: 12px; text-align: center; }
     .grade-add-comp { margin-top: 12px; }
     @media (max-width: 640px) {
-      .grade-comp-head, .grade-comp { grid-template-columns: 1fr 60px 12px 60px 12px 40px; }
+      .grade-comp-head, .grade-comp { grid-template-columns: 1fr 54px 10px 54px 10px 54px 36px; }
       .grades-summary { gap: 8px; }
       .grade-stat strong { font-size: 20px; }
     }
@@ -1688,6 +1688,7 @@
           <label class="toggle-row">Break after focus <input type="checkbox" id="pref-autobreak" checked></label>
           <label class="toggle-row">Notifications <input type="checkbox" id="pref-notifications"></label>
           <div class="capacity-row"><span>Minutes you have today</span><input type="number" id="pref-capacity" min="30" max="1440" step="15" aria-label="Available minutes per day"></div>
+          <div class="capacity-row"><span>Attendance target %</span><input type="number" id="pref-attendance-target" min="1" max="100" step="1" aria-label="Attendance target percent"></div>
           <div class="ai-row">
             <div class="ai-label">AI step suggestions <span>(optional)</span></div>
             <input type="url" id="pref-ai-endpoint" placeholder="Endpoint URL, e.g. https://api.openai.com/v1/chat/completions" aria-label="AI endpoint URL" autocomplete="off">
@@ -1992,6 +1993,7 @@
       </div>
       <div id="sem-strip"></div>
       <div class="grades-summary" id="grades-summary"></div>
+      <div id="grades-exam" hidden></div>
       <form id="grade-form" class="grade-add">
         <input type="text" id="grade-subject-name" placeholder="Subject name, e.g. Data Structures" maxlength="60" required autocomplete="off" aria-label="Subject name">
         <input type="number" id="grade-subject-credits" min="0.5" max="30" step="0.5" value="4" aria-label="Credits">
@@ -2139,6 +2141,7 @@
     const SESSIONS_KEY = "atlas.sessions.v1";
     const CALENDAR_KEY = "atlas.calendar.v1";
     const CHAT_KEY = "atlas.chat.v1";
+    const GRADES_KEY = "atlas.grades.v1";
     const PREFS_KEY = "atlas.prefs.v1";
     const ACTIVE_SESSION_KEY = "atlas.session.active.v1";
     const MODE_KEY = "atlas.mode.v1";
@@ -2178,6 +2181,7 @@
     let sections = loadSections();
     let sessions = loadSessions();
     let calendarEvents = loadCalendarEvents();
+    let grades = loadGrades();
     let prefs = loadPrefs();
     let session = loadActiveSession();
     let selectedMode = "pomodoro";
@@ -2412,7 +2416,8 @@
         layoutOrder: Array.isArray(v.layoutOrder) ? v.layoutOrder.filter(x => typeof x === "string").slice(0, 100) : [],
         hiddenPanels: Array.isArray(v.hiddenPanels) ? v.hiddenPanels.filter(x => typeof x === "string").slice(0, 100) : [],
         cardSpans: (v.cardSpans && typeof v.cardSpans === "object") ? Object.fromEntries(Object.entries(v.cardSpans).filter(([k, val]) => typeof k === "string" && (val === 1 || val === 2)).slice(0, 100)) : {},
-        capacity: Math.max(30, Math.min(1440, Number(v.capacity) || 270))
+        capacity: Math.max(30, Math.min(1440, Number(v.capacity) || 270)),
+        academic: { attendanceTargetPct: Math.max(1, Math.min(100, Number((v.academic || {}).attendanceTargetPct) || 75)) }
       };
     }
     function savePrefs() { Store.write(PREFS_KEY, prefs); }
@@ -3437,6 +3442,12 @@
 
     /* ============ Grades and attendance (college) ============ */
     function clampNum(v, min, max, def) { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def; }
+    function validDateKey(s) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s || "")) return false;
+      const [y, m, d] = s.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+    }
     function fmtGradePct(v) { return (Math.round(Number(v) * 10) / 10) + "%"; }
     function letterFor(pct) {
       if (pct == null || !Number.isFinite(pct)) return { letter: "—", points: null };
@@ -3450,97 +3461,179 @@
     }
     function subjectStats(s) {
       const comps = (s && s.components) || [];
-      let scoredW = 0, earned = 0, totalW = 0;
+      let scoredW = 0, earned = 0, totalW = 0, unscoredNoWeight = 0;
       comps.forEach(c => {
         const w = clampNum(c.weight, 0, 100, 0); totalW += w;
-        if (c.score != null && c.score !== "" && Number.isFinite(Number(c.score))) { scoredW += w; earned += (Number(c.score) / 100) * w; }
+        const mx = clampNum(c.max, 0, 1000, 0);
+        if (c.score != null && c.score !== "" && mx > 0 && Number.isFinite(Number(c.score))) { scoredW += w; earned += (clampNum(c.score, 0, mx, 0) / mx) * w; }
+        else if (w === 0) unscoredNoWeight++;
       });
+      const error = totalW > 100;
       const current = scoredW > 0 ? (earned / scoredW) * 100 : null;
       const remainingW = Math.max(0, 100 - scoredW);
+      const unallocatedW = Math.max(0, 100 - totalW);
       const target = clampNum(s && s.target, 0, 100, 0);
       let need = null;
       if (target > 0 && remainingW > 0) need = Math.max(0, ((target - earned) / remainingW) * 100);
       const lg = letterFor(current);
-      return { current, letter: lg.letter, points: lg.points, earned, scoredW, totalW, remainingW, projectedMin: earned, projectedMax: earned + remainingW, need, target };
+      const finalPercent = (!error && scoredW > 0 && remainingW <= 0) ? earned : null;
+      return { current, letter: lg.letter, points: lg.points, earned, scoredW, totalW, remainingW, unallocatedW, projectedMin: earned, projectedMax: earned + remainingW, need, target, finalPercent, error, unscoredNoWeight };
     }
-    function attendanceStatus(att) {
+    function attendanceStatus(att, targetPct = 75) {
       const held = Math.max(0, Math.round(Number(att && att.held) || 0));
       const attended = Math.min(held, Math.max(0, Math.round(Number(att && att.attended) || 0)));
       const pct = held ? Math.round((attended / held) * 1000) / 10 : null;
+      const t = clampNum(targetPct, 1, 100, 75) / 100;
       let canMiss = 0, need = 0;
-      if (held > 0) {
-        if (attended / held >= 0.75) canMiss = Math.floor((attended - 0.75 * held) / 0.75);
-        else need = Math.ceil((0.75 * held - attended) / 0.25);
+      if (held > 0 && t < 1) {
+        if (attended / held >= t) canMiss = Math.floor((attended / t) - held + 1e-9);
+        else need = Math.ceil(((t * held) - attended) / (1 - t) - 1e-9);
       }
-      return { held, attended, pct, canMiss: Math.max(0, canMiss), need: Math.max(0, need) };
+      return { held, attended, pct, canMiss: Math.max(0, canMiss), need: Math.max(0, need), targetPct: clampNum(targetPct, 1, 100, 75) };
     }
-    function cgpaOf(subjects) {
-      let pts = 0, credits = 0, counted = 0;
+    function cgpaOf(subjects, semesters) {
+      let dPts = 0, dCredits = 0, finalCounted = 0;
+      let pPts = 0, pCredits = 0;
       (subjects || []).forEach(s => {
         const st = subjectStats(s);
-        if (st.points == null) return;
+        if (st.error) return;
         const cr = clampNum(s.credits, 0, 30, 0);
-        pts += st.points * cr; credits += cr; counted++;
+        if (cr <= 0) return;
+        if (st.finalPercent != null) {
+          const pts = letterFor(st.finalPercent).points;
+          dPts += pts * cr; dCredits += cr; finalCounted++;
+          pPts += pts * cr; pCredits += cr;
+        } else if (st.points != null) {
+          pPts += st.points * cr; pCredits += cr;
+        }
       });
-      return { cgpa: credits ? pts / credits : null, credits, counted };
+      (semesters || []).forEach(sem => {
+        if (sem.declaredSgpa != null && sem.declaredCredits > 0 && !(subjects || []).some(x => x.semesterId === sem.id)) {
+          dPts += sem.declaredSgpa * sem.declaredCredits; dCredits += sem.declaredCredits;
+          pPts += sem.declaredSgpa * sem.declaredCredits; pCredits += sem.declaredCredits;
+        }
+      });
+      return { declared: dCredits ? dPts / dCredits : null, declaredCredits: dCredits, projected: pCredits ? pPts / pCredits : null, projectedCredits: pCredits, finalCounted };
+    }
+    function activeSemester() {
+      return (grades.semesters || []).find(s => s.status === "active") || (grades.semesters || [])[0] || null;
     }
     function loadGrades() {
       const v = Store.read(GRADES_KEY, null) || {};
-      const rawSubs = Array.isArray(v.subjects) ? v.subjects : [];
-      const subjects = rawSubs.filter(s => s && s.id && s.name).map(s => ({
+      let semesters = (Array.isArray(v.semesters) ? v.semesters : []).filter(s => s && s.id).map(s => ({
+        id: String(s.id).slice(0, 64),
+        label: String(s.label || "Semester").slice(0, 60),
+        status: s.status === "completed" ? "completed" : "active",
+        startsOn: validDateKey(s.startsOn) ? s.startsOn : null,
+        endsOn: validDateKey(s.endsOn) ? s.endsOn : null,
+        declaredSgpa: s.declaredSgpa == null || s.declaredSgpa === "" ? null : clampNum(s.declaredSgpa, 0, 10, null),
+        declaredCredits: s.declaredCredits == null || s.declaredCredits === "" ? null : clampNum(s.declaredCredits, 0, 500, null)
+      })).filter(s => /^[A-Za-z0-9_-]+$/.test(s.id)).slice(0, 40);
+      if (!semesters.some(s => s.status === "active")) {
+        semesters.unshift({ id: uid(), label: "Semester " + (semesters.length + 1), status: "active", startsOn: null, endsOn: null, declaredSgpa: null, declaredCredits: null });
+      }
+      const activeId = (semesters.find(s => s.status === "active") || semesters[0]).id;
+      const semIds = new Set(semesters.map(s => s.id));
+      const subjects = (Array.isArray(v.subjects) ? v.subjects : []).filter(s => s && s.id && s.name).map(s => ({
         id: String(s.id).slice(0, 64),
         name: String(s.name).slice(0, 60),
-        credits: clampNum(s.credits, 0.5, 30, 4),
+        credits: clampNum(s.credits, 0, 30, 4),
         target: clampNum(s.target, 0, 100, 0),
+        semesterId: semIds.has(String(s.semesterId)) ? String(s.semesterId) : activeId,
         attendance: { held: Math.max(0, Math.round(Number(s.attendance && s.attendance.held) || 0)), attended: Math.max(0, Math.round(Number(s.attendance && s.attendance.attended) || 0)) },
-        components: (Array.isArray(s.components) ? s.components : []).filter(c => c && c.id).map(c => ({
-          id: String(c.id).slice(0, 64),
-          name: String(c.name || "Component").slice(0, 60),
-          weight: clampNum(c.weight, 0, 100, 0),
-          score: c.score == null || c.score === "" ? null : clampNum(c.score, 0, 100, null)
-        })).slice(0, 30)
-      })).filter(s => /^[A-Za-z0-9_-]+$/.test(s.id)).slice(0, 50);
+        components: (Array.isArray(s.components) ? s.components : []).filter(c => c && c.id).map(c => {
+          const mx = clampNum(c.max, 0, 1000, 100);
+          return {
+            id: String(c.id).slice(0, 64),
+            name: String(c.name || "Component").slice(0, 60),
+            weight: clampNum(c.weight, 0, 100, 0),
+            max: mx,
+            score: c.score == null || c.score === "" ? null : clampNum(c.score, 0, Math.max(mx, 0.0001), null)
+          };
+        }).slice(0, 30)
+      })).filter(s => /^[A-Za-z0-9_-]+$/.test(s.id)).slice(0, 100);
       subjects.forEach(s => { s.attendance.attended = Math.min(s.attendance.attended, s.attendance.held); });
-      return { subjects };
+      return { semesters, subjects };
     }
     function saveGrades() { Store.write(GRADES_KEY, grades); }
+    function nextExamTask() {
+      const tk = dayKey(new Date());
+      const cands = tasks.filter(t => !t.done && dueDateValue(t) !== null && dayKey(new Date(dueDateValue(t))) >= tk &&
+        ((t.tags || []).some(tag => String(tag).toLowerCase() === "exam") || /\b(exam|mid[- ]?sem|end[- ]?sem|test|viva)\b/i.test(t.title)));
+      if (!cands.length) return null;
+      cands.sort((a, b) => dueDateValue(a) - dueDateValue(b));
+      return cands[0];
+    }
     function renderGrades() {
       const listEl = $("#grades-list");
       if (!listEl) return;
       const subjects = grades.subjects || [];
-      const cg = cgpaOf(subjects);
+      const semesters = grades.semesters || [];
+      const active = activeSemester();
+      const cg = cgpaOf(subjects, semesters);
       const countEl = $("#grades-count");
       if (countEl) countEl.textContent = subjects.length ? `${subjects.length} subjects` : "";
+      const stripEl = $("#sem-strip");
+      if (stripEl) stripEl.innerHTML = semesters.map(sem => {
+        const inSem = subjects.filter(x => x.semesterId === sem.id);
+        const isActive = active && sem.id === active.id;
+        const decl = sem.status === "completed"
+          ? `<span class="sem-decl">SGPA <input type="number" data-sem-declared="sgpa" data-semester-id="${sem.id}" value="${sem.declaredSgpa == null ? "" : sem.declaredSgpa}" min="0" max="10" step="0.01" placeholder="—" aria-label="Declared SGPA for ${escapeHtml(sem.label)}"> Credits <input type="number" data-sem-declared="credits" data-semester-id="${sem.id}" value="${sem.declaredCredits == null ? "" : sem.declaredCredits}" min="0" max="500" step="0.5" placeholder="—" aria-label="Declared credits for ${escapeHtml(sem.label)}">${inSem.length ? " (ignored while subjects exist)" : ""}</span>`
+          : `<span class="sem-count">${inSem.length} ${inSem.length === 1 ? "subject" : "subjects"}</span>`;
+        return `<div class="sem-row${isActive ? " active" : " completed"}">
+          <input type="text" class="sem-label-input" data-sem-field="label" data-semester-id="${sem.id}" value="${escapeHtml(sem.label)}" maxlength="60" aria-label="Semester name">
+          <span class="sem-chip">${isActive ? "Current" : "Completed"}</span>
+          ${decl}
+          ${isActive ? "" : `<button type="button" class="btn btn-ghost btn-sm" data-sem-activate="${sem.id}">Make current</button>`}
+        </div>`;
+      }).join("") + `<div><button type="button" class="btn btn-ghost btn-sm" id="btn-new-semester">Start new semester</button></div>`;
       const sumEl = $("#grades-summary");
-      if (sumEl) sumEl.innerHTML = subjects.length ? `
-        <div class="grade-stat"><span>CGPA so far</span><strong>${cg.counted ? cg.cgpa.toFixed(2) : "—"}</strong></div>
-        <div class="grade-stat"><span>Credits counted</span><strong>${cg.credits}</strong></div>
-        <div class="grade-stat"><span>Subjects</span><strong>${subjects.length}</strong></div>` : "";
+      if (sumEl) sumEl.innerHTML = subjects.length || cg.declaredCredits ? `
+        <div class="grade-stat"><span>CGPA (finalised)</span><strong>${cg.declared == null ? "—" : cg.declared.toFixed(2)}</strong></div>
+        <div class="grade-stat"><span>Projected CGPA</span><strong>${cg.projected == null ? "—" : cg.projected.toFixed(2)}</strong></div>
+        <div class="grade-stat"><span>Credits counted</span><strong>${cg.declaredCredits}</strong></div>` : "";
+      const exam = nextExamTask();
+      const examEl = $("#grades-exam");
+      if (examEl) {
+        if (exam) {
+          const ed = new Date(dueDateValue(exam));
+          const days = Math.round((new Date(dayKey(ed) + "T12:00:00") - new Date(tkNow() + "T12:00:00")) / 86400000);
+          examEl.innerHTML = `<div class="insight-row"><span>Nearest exam</span><strong>${escapeHtml(exam.title)} · ${days === 0 ? "today" : days === 1 ? "tomorrow" : "in " + days + " days"}</strong></div>`;
+          examEl.hidden = false;
+        } else examEl.hidden = true;
+      }
+      function tkNow() { return dayKey(new Date()); }
+      const activeSubjects = active ? subjects.filter(x => x.semesterId === active.id) : subjects;
+      const archivedSubjects = subjects.filter(x => !active || x.semesterId !== active.id);
       if (!subjects.length) {
         listEl.innerHTML = emptyStateHtml("No subjects yet", "Add a subject, then its tests and exams with their weights. Atlas works out your current grade, CGPA, and what you need on what is left.");
         return;
       }
-      listEl.innerHTML = subjects.map(s => {
+      const renderCard = s => {
         const st = subjectStats(s);
-        const att = attendanceStatus(s.attendance);
+        const att = attendanceStatus(s.attendance, prefs.academic ? prefs.academic.attendanceTargetPct : 75);
         const currentStr = st.current == null ? "No scores yet" : `${fmtGradePct(st.current)} · ${st.letter}`;
         let needText = "";
-        if (st.target > 0) {
+        if (st.error) needText = `Weights total ${fmtGradePct(st.totalW)} — over 100, fix the weights.`;
+        else if (st.target > 0) {
           if (st.remainingW <= 0) needText = st.earned >= st.target ? "Target secured." : "Everything is scored.";
           else if (st.need > 100) needText = `Needs ${fmtGradePct(st.need)} on the rest for ${st.target}% — above 100, not reachable.`;
           else needText = `Needs ${fmtGradePct(st.need)} average on the rest for ${st.target}%.`;
         }
         const attMsg = att.held === 0 ? "No classes logged yet."
-          : att.need > 0 ? `Attend the next ${att.need} in a row to reach 75%.`
-          : att.canMiss > 0 ? `Can miss ${att.canMiss} more and stay at or above 75%.`
-          : "Right at 75%. The next miss dips below.";
+          : att.targetPct >= 100 ? (att.attended < att.held ? "Below 100%. Attend everything left to get as close as possible." : "Perfect attendance so far.")
+          : att.need > 0 ? `Attend the next ${att.need} in a row to reach ${att.targetPct}%.`
+          : att.canMiss > 0 ? `Can miss ${att.canMiss} more and stay at or above ${att.targetPct}%.`
+          : "Right at the edge. The next miss dips below.";
+        const attClass = att.pct == null ? "" : att.need > 0 ? " warn" : (att.pct < att.targetPct + 5 ? " mid" : "");
         const compRows = (s.components || []).map(c => `
           <div class="grade-comp">
             <input type="text" data-grade-comp="${s.id}:${c.id}:name" value="${escapeHtml(c.name)}" maxlength="60" aria-label="Component name" placeholder="Component">
             <input type="number" data-grade-comp="${s.id}:${c.id}:weight" value="${c.weight}" min="0" max="100" step="1" aria-label="Weight percent">
             <span class="grade-pct">%</span>
-            <input type="number" data-grade-comp="${s.id}:${c.id}:score" value="${c.score == null ? "" : c.score}" min="0" max="100" step="0.5" placeholder="—" aria-label="Score percent">
-            <span class="grade-pct">%</span>
+            <input type="number" data-grade-comp="${s.id}:${c.id}:score" value="${c.score == null ? "" : c.score}" min="0" step="0.5" placeholder="—" aria-label="Marks scored">
+            <span class="grade-pct">/</span>
+            <input type="number" data-grade-comp="${s.id}:${c.id}:max" value="${c.max}" min="1" max="1000" step="1" aria-label="Maximum marks">
             <button type="button" class="icon-btn danger" data-grade-del-comp="${s.id}:${c.id}" aria-label="Remove component"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
           </div>`).join("");
         return `<article class="grade-card" data-grade-card="${s.id}">
@@ -3550,10 +3643,10 @@
             <button type="button" class="icon-btn danger" data-grade-del-subject="${s.id}" aria-label="Delete ${escapeHtml(s.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
           </div>
           <div class="grade-meta-row">
-            <div class="field grade-field"><label>Credits</label><input type="number" data-grade-field="credits" data-subject-id="${s.id}" value="${s.credits}" min="0.5" max="30" step="0.5" aria-label="Credits"></div>
+            <div class="field grade-field"><label>Credits</label><input type="number" data-grade-field="credits" data-subject-id="${s.id}" value="${s.credits}" min="0" max="30" step="0.5" aria-label="Credits"></div>
             <div class="field grade-field"><label>Target % (0 = none)</label><input type="number" data-grade-field="target" data-subject-id="${s.id}" value="${s.target || ""}" min="0" max="100" step="1" placeholder="80" aria-label="Target percent"></div>
           </div>
-          <p class="grade-stats-line">Current <strong>${currentStr}</strong> · Projected range <strong>${fmtGradePct(st.projectedMin)} – ${fmtGradePct(st.projectedMax)}</strong>${needText ? " · " + escapeHtml(needText) : ""}</p>
+          <p class="grade-stats-line">Current <strong>${currentStr}</strong> · Banked <strong>${fmtGradePct(st.earned)}</strong> of 100 · Projected <strong>${fmtGradePct(st.projectedMin)} – ${fmtGradePct(st.projectedMax)}</strong>${needText ? " · " + escapeHtml(needText) : ""}${st.unallocatedW > 0 && !st.error ? ` · Not yet assigned: ${fmtGradePct(st.unallocatedW)}` : ""}</p>
           <div class="grade-att">
             <div class="att-group"><span class="att-label">Held</span>
               <button type="button" class="btn btn-ghost btn-sm att-btn" data-att-field="held" data-att-dir="-1" data-subject-id="${s.id}" aria-label="One fewer class held">−</button>
@@ -3565,15 +3658,24 @@
               <span class="att-val">${att.attended}</span>
               <button type="button" class="btn btn-ghost btn-sm att-btn" data-att-field="attended" data-att-dir="1" data-subject-id="${s.id}" aria-label="One more attended">+</button>
             </div>
-            <span class="att-msg${att.need > 0 ? " warn" : ""}"><strong>${att.pct == null ? "—" : fmtGradePct(att.pct)}</strong> · ${escapeHtml(attMsg)}</span>
+            <span class="att-msg${attClass}"><strong>${att.pct == null ? "—" : fmtGradePct(att.pct)}</strong> · ${escapeHtml(attMsg)}</span>
           </div>
           <div class="grade-comps">
-            <div class="grade-comp-head"><span>Component</span><span>Weight</span><span></span><span>Score</span><span></span><span></span></div>
+            <div class="grade-comp-head"><span>Component</span><span>Weight</span><span></span><span>Score</span><span></span><span>Max</span><span></span></div>
             ${compRows}
           </div>
           <button type="button" class="btn btn-ghost btn-sm grade-add-comp" data-grade-add-comp="${s.id}">Add component</button>
         </article>`;
-      }).join("");
+      };
+      let html = activeSubjects.map(renderCard).join("");
+      if (archivedSubjects.length) {
+        html += `<div class="grade-archived"><div class="group-label">Earlier semesters</div>` + archivedSubjects.map(s => {
+          const st = subjectStats(s);
+          const fin = st.finalPercent != null ? `${fmtGradePct(st.finalPercent)} · ${letterFor(st.finalPercent).letter}` : (st.current != null ? `In progress · ${fmtGradePct(st.current)}` : "No scores");
+          return `<div class="grade-arch-row"><span>${escapeHtml(s.name)} <span class="sem-count">· ${s.credits} credits</span></span><strong>${fin}</strong></div>`;
+        }).join("") + `</div>`;
+      }
+      listEl.innerHTML = html;
     }
     $("#grade-form").addEventListener("submit", e => {
       e.preventDefault();
@@ -3581,12 +3683,14 @@
       const name = nameInp.value.trim().slice(0, 60);
       if (!name) return;
       if (grades.subjects.some(s => s.name.toLowerCase() === name.toLowerCase())) { showToast("That subject is already there."); return; }
+      const sem = activeSemester();
       grades.subjects.push({
-        id: uid(), name, credits: clampNum(credInp.value, 0.5, 30, 4), target: 0,
+        id: uid(), name, credits: clampNum(credInp.value, 0, 30, 4), target: 0,
+        semesterId: sem ? sem.id : null,
         attendance: { held: 0, attended: 0 },
         components: [
-          { id: uid(), name: "Internal assessment", weight: 30, score: null },
-          { id: uid(), name: "End semester exam", weight: 70, score: null }
+          { id: uid(), name: "Internal assessment", weight: 30, max: 30, score: null },
+          { id: uid(), name: "End semester exam", weight: 70, max: 100, score: null }
         ]
       });
       nameInp.value = "";
@@ -3594,6 +3698,16 @@
       showToast(`Added ${name}.`);
     });
     document.addEventListener("change", e => {
+      const semInp = e.target.closest && e.target.closest("[data-sem-field], [data-sem-declared]");
+      if (semInp) {
+        const sem = grades.semesters.find(x => x.id === semInp.dataset.semesterId);
+        if (!sem) return;
+        if (semInp.dataset.semField === "label") sem.label = semInp.value.trim().slice(0, 60) || sem.label;
+        else if (semInp.dataset.semDeclared === "sgpa") sem.declaredSgpa = semInp.value.trim() === "" ? null : clampNum(semInp.value, 0, 10, null);
+        else if (semInp.dataset.semDeclared === "credits") sem.declaredCredits = semInp.value.trim() === "" ? null : clampNum(semInp.value, 0, 500, null);
+        saveGrades(); renderGrades();
+        return;
+      }
       const compInp = e.target.closest && e.target.closest("[data-grade-comp]");
       if (compInp) {
         const parts = compInp.dataset.gradeComp.split(":");
@@ -3602,7 +3716,9 @@
         if (!comp) return;
         if (parts[2] === "name") comp.name = compInp.value.trim().slice(0, 60) || comp.name;
         else if (parts[2] === "weight") comp.weight = clampNum(compInp.value, 0, 100, 0);
-        else if (parts[2] === "score") comp.score = compInp.value.trim() === "" ? null : clampNum(compInp.value, 0, 100, null);
+        else if (parts[2] === "score") comp.score = compInp.value.trim() === "" ? null : clampNum(compInp.value, 0, 100000, null);
+        else if (parts[2] === "max") comp.max = clampNum(compInp.value, 1, 1000, 100);
+        if (comp.max != null && comp.score != null) comp.score = clampNum(comp.score, 0, comp.max, null);
         saveGrades(); renderGrades();
         return;
       }
@@ -3611,16 +3727,30 @@
         const subj = grades.subjects.find(x => x.id === fld.dataset.subjectId);
         if (!subj) return;
         if (fld.dataset.gradeField === "name") subj.name = fld.value.trim().slice(0, 60) || subj.name;
-        else if (fld.dataset.gradeField === "credits") subj.credits = clampNum(fld.value, 0.5, 30, 4);
+        else if (fld.dataset.gradeField === "credits") subj.credits = clampNum(fld.value, 0, 30, 4);
         else if (fld.dataset.gradeField === "target") subj.target = clampNum(fld.value, 0, 100, 0);
         saveGrades(); renderGrades();
       }
     });
     document.addEventListener("click", e => {
+      if (e.target.closest && e.target.closest("#btn-new-semester")) {
+        const cur = activeSemester();
+        if (cur) cur.status = "completed";
+        grades.semesters.push({ id: uid(), label: "Semester " + (grades.semesters.length + 1), status: "active", startsOn: null, endsOn: null, declaredSgpa: null, declaredCredits: null });
+        saveGrades(); renderGrades();
+        showToast("New semester started. The old one is archived below.");
+        return;
+      }
+      const actSem = e.target.closest && e.target.closest("[data-sem-activate]");
+      if (actSem) {
+        grades.semesters.forEach(x => { x.status = x.id === actSem.dataset.semActivate ? "active" : "completed"; });
+        saveGrades(); renderGrades();
+        return;
+      }
       const addC = e.target.closest && e.target.closest("[data-grade-add-comp]");
       if (addC) {
         const subj = grades.subjects.find(x => x.id === addC.dataset.gradeAddComp);
-        if (subj && subj.components.length < 30) { subj.components.push({ id: uid(), name: "New component", weight: 0, score: null }); saveGrades(); renderGrades(); }
+        if (subj && subj.components.length < 30) { subj.components.push({ id: uid(), name: "New component", weight: 0, max: 100, score: null }); saveGrades(); renderGrades(); }
         return;
       }
       const delC = e.target.closest && e.target.closest("[data-grade-del-comp]");
@@ -3652,6 +3782,7 @@
         saveGrades(); renderGrades();
       }
     });
+
 
     /* ============ Kanban board ============ */
     const elBoardCols = $("#board-cols"), elBoardCount = $("#board-count");
@@ -3839,7 +3970,7 @@
     function buildBackup() {
       const exportPrefs = { ...prefs };
       delete exportPrefs.aiKey; /* never let a shared backup leak the AI key */
-      return { app: "atlas", version: 1, exportedAt: new Date().toISOString(), data: { tasks, sections, sessions, prefs: exportPrefs, calendarEvents, chat: Store.read(CHAT_KEY, []), note: Store.read(NOTE_KEY, ""), focusLog, meta, userName } };
+      return { app: "atlas", version: 2, exportedAt: new Date().toISOString(), data: { tasks, sections, sessions, prefs: exportPrefs, calendarEvents, grades, chat: Store.read(CHAT_KEY, []), note: Store.read(NOTE_KEY, ""), focusLog, meta, userName } };
     }
     function csvCell(v) { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
     function tasksToCSV() {
@@ -3853,6 +3984,7 @@
       if (Array.isArray(data.sessions)) { sessions = data.sessions; saveSessions(); }
       if (Array.isArray(data.calendarEvents)) { calendarEvents = data.calendarEvents; saveCalendarEvents(); }
       if (Array.isArray(data.chat)) { Store.write(CHAT_KEY, data.chat.slice(-120)); chatMessages = loadChatMessages(); }
+      if (data.grades && Array.isArray(data.grades.subjects)) { grades = { semesters: Array.isArray(data.grades.semesters) ? data.grades.semesters : [], subjects: data.grades.subjects }; saveGrades(); grades = loadGrades(); }
       if (data.prefs && typeof data.prefs === "object") {
         const keepAi = { aiEndpoint: prefs.aiEndpoint, aiModel: prefs.aiModel, aiKey: prefs.aiKey };
         prefs = Object.assign({}, prefs, data.prefs);
@@ -4418,6 +4550,7 @@
       renderReflection();
       renderAllLists();
       renderBoard();
+      renderGrades();
       updateOrbState();
     }
     function saveAndRefresh() {
@@ -5340,6 +5473,8 @@
       { id: "today", label: "Open Today", icon: "today", run: () => { closePalette(); setView("today"); } },
       { id: "inbox", label: "Open Inbox", icon: "inbox", run: () => { closePalette(); setView("inbox"); } },
       { id: "board", label: "Open board", icon: "view_kanban", run: () => { closePalette(); setView("board"); } },
+      { id: "grades", label: "Open grades", icon: "school", run: () => { closePalette(); setView("grades"); } },
+      { id: "upcoming", label: "Open upcoming", icon: "schedule", run: () => { closePalette(); setView("upcoming"); } },
       { id: "sections", label: "Open sections", icon: "folder_open", run: () => { closePalette(); setView("sections"); } },
       { id: "reflect", label: "Open Reflection", icon: "insights", run: () => { closePalette(); setView("today"); if ((prefs.hiddenPanels || []).includes("reflect")) { prefs.hiddenPanels = prefs.hiddenPanels.filter(x => x !== "reflect"); savePrefs(); applyLayout(false); } const p = panelElById("reflect"); if (p) p.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" }); } },
       { id: "theme", label: "Change theme", icon: "color_lens", run: toggleAppearance },
@@ -5354,6 +5489,7 @@
       today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
       inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h6l1 2h4l1-2h6"/></svg>',
       view_kanban: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="5" height="13" rx="1.5"/></svg>',
+      school: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 4L2 9l10 5 10-5-10-5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5" stroke-linecap="round"/><path d="M22 9v5" stroke-linecap="round"/></svg>',
       folder_open: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>',
       insights: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20v-6M12 20V6M19 20v-9M3 20h18"/></svg>',
       color_lens: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10.5" r="1.3" fill="currentColor" stroke="none"/><path d="M12 21c-1.6-1.9.4-3.6 3-3.6h2.4" stroke-linecap="round"/></svg>',
@@ -5465,6 +5601,20 @@
         const e = estimateSummary();
         return e ? `${e.phrase} On average you plan ${fmtDur(e.est)} and actually focus ${fmtDur(e.act)}.` : "Once a couple of estimated tasks have real focus time, I can tell you how your estimates are landing.";
       }
+      if (/grade|cgpa|sgpa|attendance|attend|bunk/.test(s)) {
+        const subs = (grades && grades.subjects) || [];
+        if (/attendance|attend|bunk/.test(s)) {
+          const lines = subs.filter(x => x.attendance && x.attendance.held > 0).map(x => {
+            const a = attendanceStatus(x.attendance, prefs.academic ? prefs.academic.attendanceTargetPct : 75);
+            return `${x.name}: ${a.pct}% (${a.attended}/${a.held})${a.need > 0 ? `, attend the next ${a.need} in a row to reach ${a.targetPct}%` : a.canMiss > 0 ? `, can miss ${a.canMiss} more` : ""}`;
+          });
+          return lines.length ? "Attendance: " + lines.join("; ") + "." : "No attendance logged yet. Add classes held and attended on the Grades page.";
+        }
+        if (!subs.length) return "No subjects yet. Add your subjects and scores on the Grades page, and I can track your CGPA here.";
+        const cg = cgpaOf(subs, grades.semesters || []);
+        const named = subs.map(x => ({ s: x, st: subjectStats(x) })).filter(x => x.st.current != null).map(x => `${x.s.name} ${Math.round(x.st.current)}% (${x.st.letter})`).join(", ");
+        return `CGPA so far: ${cg.declared == null ? "—" : cg.declared.toFixed(2)} (finalised), projected ${cg.projected == null ? "—" : cg.projected.toFixed(2)} across ${cg.declaredCredits} credits.${named ? " Current pace: " + named + "." : ""}`;
+      }
       if (/done|complete|finished/.test(s)) {
         const n = minutesInRange(completionsByDay(), weekAgoKey, tk);
         return `You completed ${n} ${n === 1 ? "task" : "tasks"} in the last 7 days.`;
@@ -5545,6 +5695,7 @@
     const elAppearanceBtn = $("#appearance-btn"), elAppearancePop = $("#appearance-pop");
     const elPrefAurora = $("#pref-aurora"), elPrefMotion = $("#pref-motion"), elPrefCapacity = $("#pref-capacity"), elPrefAutoBreak = $("#pref-autobreak");
     const elPrefNotifications = $("#pref-notifications"), elPrefAiEndpoint = $("#pref-ai-endpoint"), elPrefAiModel = $("#pref-ai-model"), elPrefAiKey = $("#pref-ai-key");
+    const elPrefAttendanceTarget = $("#pref-attendance-target");
     function toggleAppearance() {
       const open = !elAppearancePop.hidden;
       elAppearancePop.hidden = open;
@@ -5567,6 +5718,7 @@
     }
     elPrefMotion.addEventListener("change", () => { prefs.motion = elPrefMotion.checked; syncMotionPref(); savePrefs(); });
     elPrefCapacity.addEventListener("change", () => { prefs.capacity = Math.max(30, Math.min(1440, Number(elPrefCapacity.value) || 270)); elPrefCapacity.value = prefs.capacity; savePrefs(); renderAllLists(); });
+    elPrefAttendanceTarget.addEventListener("change", () => { prefs.academic = prefs.academic || {}; prefs.academic.attendanceTargetPct = Math.max(1, Math.min(100, Number(elPrefAttendanceTarget.value) || 75)); elPrefAttendanceTarget.value = prefs.academic.attendanceTargetPct; savePrefs(); renderGrades(); });
     elPrefAutoBreak.addEventListener("change", () => { prefs.autoBreak = elPrefAutoBreak.checked; savePrefs(); if (lastFinished) configureReflection(lastFinished); });
     elPrefNotifications.addEventListener("change", async () => {
       prefs.notifications = elPrefNotifications.checked;
@@ -5585,6 +5737,7 @@
     elPrefAiModel.addEventListener("change", () => { prefs.aiModel = elPrefAiModel.value.trim(); savePrefs(); });
     elPrefAiKey.addEventListener("change", () => { prefs.aiKey = elPrefAiKey.value.trim(); savePrefs(); });
     elPrefAurora.checked = prefs.aurora; elPrefMotion.checked = prefs.motion; elPrefCapacity.value = prefs.capacity; elPrefAutoBreak.checked = prefs.autoBreak;
+    elPrefAttendanceTarget.value = (prefs.academic && prefs.academic.attendanceTargetPct) || 75;
     elPrefNotifications.checked = prefs.notifications;
     elPrefAiEndpoint.value = prefs.aiEndpoint || ""; elPrefAiModel.value = prefs.aiModel || ""; elPrefAiKey.value = prefs.aiKey || "";
     document.body.classList.toggle("no-aurora", !prefs.aurora);
@@ -5607,6 +5760,7 @@
       else if (effective === "inbox") renderInbox();
       else if (effective === "upcoming") renderUpcoming();
       else if (effective === "board") renderBoard(true);
+      else if (effective === "grades") renderGrades();
       if (id === "sections") {
         setTimeout(() => {
           const w = $("#sections-wrap");
@@ -5916,11 +6070,17 @@
           if (!window.__atlasIDBRestored || !window.__atlasIDBRestored.length) return;
           tasks = loadTasks(); sections = loadSections(); sessions = loadSessions(); prefs = loadPrefs();
           calendarEvents = loadCalendarEvents(); focusLog = loadFocusLog(); meta = loadMeta();
+          grades = loadGrades();
+          chatMessages = loadChatMessages(); renderChat();
+          const restoredTheme = localStorage.getItem(THEME_KEY); if (restoredTheme) applyTheme(restoredTheme, false);
+          const restoredMode = localStorage.getItem(MODE_KEY); if (restoredMode && ["dark", "light", "system"].includes(restoredMode)) applyMode(restoredMode, false);
+          const restoredUser = loadUserName(); if (restoredUser && restoredUser !== userName) { userName = restoredUser; applyUser(); }
           session = loadActiveSession();
           isRunning = !!(session && session.runningSince && !session.completed);
           if (isRunning) startTicking(); else stopTimerInterval();
           elPrefAurora.checked = prefs.aurora; elPrefMotion.checked = prefs.motion;
           elPrefCapacity.value = prefs.capacity; elPrefAutoBreak.checked = prefs.autoBreak;
+          elPrefAttendanceTarget.value = (prefs.academic && prefs.academic.attendanceTargetPct) || 75;
           elPrefNotifications.checked = prefs.notifications;
           elPrefAiEndpoint.value = prefs.aiEndpoint || ""; elPrefAiModel.value = prefs.aiModel || ""; elPrefAiKey.value = prefs.aiKey || "";
           document.body.classList.toggle("no-aurora", !prefs.aurora);
