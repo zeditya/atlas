@@ -254,6 +254,7 @@ Seeded click-throughs for the remaining untested flows, with small fixes where t
 - **Chat answer fix:** "Planned for today" in local answers now filters out completed tasks
 - Test-harness notes for the record: synthetic rename clicks in headless Firefox make fixed-position badges vanish (compositor artifact around `focus()`; badge-only and query-only variants render fine, and the rename itself verifies visually). The flows therefore verify by screenshot of the result rather than badge after focus-triggering clicks
 - **Verified:** syntax checks, 37 + 35 + 47 harness cases, ID audit, screenshots (light month, light chat, rebalance badge, renamed Studies panel). SW cache `atlas-v53-1`
+- **Note (Dec 12):** the `/tmp` harness files were wiped overnight before the v5.3.0 test run, so that pass's suites did not execute (syntax checks did). A consolidated harness (`atlas-consolidated-test.js`, 30 cases covering kanban moves, chat answers incl. the planned-filter fix, month grid, rich notes, ICS, heat levels) was recreated and passes against the shipped code; the original suites remain in git history via the session logs above.
 
 ## Backlog
 - [~] Rich text notes per task (markdown-lite shipped in v5.2.0: Bold/Italic/List toolbar + safe preview, plain text storage; full block editor not planned)
