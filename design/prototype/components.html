@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en" data-ui="student" data-mode="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Atlas Student — Component Gallery</title>
+  <link rel="stylesheet" href="../../src/css/student.css">
+  <style>
+    /* Prototype-only layout helpers (not part of student.css) */
+    .proto-page {
+      padding-top: var(--st-space-5);
+      padding-bottom: var(--st-space-8);
+      display: flex;
+      flex-direction: column;
+      gap: var(--st-space-6);
+    }
+    .proto-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--st-space-3);
+    }
+    .proto-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--st-space-2);
+    }
+    .proto-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--st-space-3);
+    }
+    .proto-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--st-space-3);
+    }
+    @media (min-width: 768px) {
+      .proto-grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .proto-icons {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: var(--st-space-2);
+    }
+    .proto-icon-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: var(--st-space-3) var(--st-space-2);
+      background: var(--st-surface);
+      border: 1px solid var(--st-border);
+      border-radius: var(--st-radius-inner);
+      font-size: 11px;
+      color: var(--st-text-dim);
+      text-align: center;
+    }
+    .proto-icon-cell svg {
+      color: var(--st-text);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Inline SVG sprite (copy of design/icons.svg so file:// viewing works without CORS) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="st-icon-today" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 9h18"/><circle cx="12" cy="14.5" r="2"/></symbol>
+    <symbol id="st-icon-today-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Zm13 7H4v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9Zm-8 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z"/></symbol>
+    <symbol id="st-icon-attendance" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><rect x="7" y="11" width="3" height="5" rx="1"/><rect x="12" y="7" width="3" height="9" rx="1"/><rect x="17" y="9" width="3" height="7" rx="1"/></symbol>
+    <symbol id="st-icon-attendance-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M4 4a1 1 0 0 1 1 1v13h15a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm3 6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-6Zm5-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V6Zm5 3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V9Z"/></symbol>
+    <symbol id="st-icon-timetable" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 4v16"/></symbol>
+    <symbol id="st-icon-timetable-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M6 3a3 3 0 0 0-3 3v3h5V3H6Zm4 0v6h11V6a3 3 0 0 0-3-3h-8Zm11 8H10v9h8a3 3 0 0 0 3-3v-6ZM8 11H3v6a3 3 0 0 0 3 3h2v-9Z"/></symbol>
+    <symbol id="st-icon-deadlines" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5L15.5 9.5"/></symbol>
+    <symbol id="st-icon-deadlines-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7 3a4 4 0 0 0-4 4v10a4 4 0 0 0 4 4h10a4 4 0 0 0 4-4V7a4 4 0 0 0-4-4H7Zm9.2 6.8a1 1 0 0 1 0 1.4l-5 5a1 1 0 0 1-1.4 0l-2.5-2.5a1 1 0 1 1 1.4-1.4l1.8 1.8 4.3-4.3a1 1 0 0 1 1.4 0Z"/></symbol>
+    <symbol id="st-icon-grades" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L3 8l9 5 9-5-9-5z"/><path d="M6 10.5V16c0 2 2.7 3.5 6 3.5s6-1.5 6-3.5v-5.5"/></symbol>
+    <symbol id="st-icon-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+    <symbol id="st-icon-more-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></symbol>
+    <symbol id="st-icon-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8"/></symbol>
+    <symbol id="st-icon-alert-triangle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.3L2.8 17.5A1.8 1.8 0 0 0 4.4 20h15.2a1.8 1.8 0 0 0 1.6-2.5L13.7 4.3a1.9 1.9 0 0 0-3.4 0z"/><path d="M12 9.5v4"/><circle cx="12" cy="16.5" r=".75" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="st-icon-alert-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16" r=".75" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="st-icon-octagon-alert" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8.3 2.5h7.4l5.8 5.8v7.4l-5.8 5.8H8.3l-5.8-5.8V8.3l5.8-5.8z"/><path d="M12 7.5v5.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.2" r="1.1" fill="#FFFFFF"/></symbol>
+    <symbol id="st-icon-minus-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12h7"/></symbol>
+    <symbol id="st-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="st-icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="st-icon-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+    <symbol id="st-icon-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16" r=".75" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="st-icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="st-icon-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol>
+    <symbol id="st-icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4 11.5-11.5z"/></symbol>
+    <symbol id="st-icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></symbol>
+    <symbol id="st-icon-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></symbol>
+    <symbol id="st-icon-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M5 16v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="st-icon-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+    <symbol id="st-icon-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="st-icon-wifi-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 12.8a10 10 0 0 1 5.2-2.6M15.4 10.6A10 10 0 0 1 19 12.8"/><path d="M2 9.2A15 15 0 0 1 7.3 5.9M12 5a15 15 0 0 1 10 4.2"/><circle cx="12" cy="19.5" r=".75" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="st-icon-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="st-icon-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="st-icon-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="st-icon-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></symbol>
+    <symbol id="st-icon-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5.5L5.2 17.4A2 2 0 0 0 7 20h10a2 2 0 0 0 1.8-2.6L14 8.5V3"/><path d="M7.5 15h9"/></symbol>
+    <symbol id="st-icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+    <symbol id="st-icon-slash-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+  </svg>
+
+  <!-- Top bar -->
+  <header class="st-topbar">
+    <h1 class="st-topbar__title">Components</h1>
+    <div class="st-topbar__actions">
+      <button type="button" class="st-btn st-btn--secondary" id="mode-toggle">Switch to Dark</button>
+    </div>
+  </header>
+
+  <main class="st-container st-container--wide proto-page">
+
+    <!-- Type scale -->
+    <section class="proto-section" aria-labelledby="sec-type">
+      <p class="st-t-micro" id="sec-type">Type scale</p>
+      <div class="st-card proto-stack">
+        <p class="st-t-display st-num">Display 82.4% (34/40 → 40/46)</p>
+        <p class="st-t-title">Title — Attendance &amp; Schedule (24/30)</p>
+        <p class="st-t-headline">Headline — Linear Algebra (18/24)</p>
+        <p class="st-t-body">Body — Default readable text at 16/24. Never below 16 px on inputs.</p>
+        <p class="st-t-callout">Callout — Secondary row or button label (15/22)</p>
+        <p class="st-t-caption">Caption — Room LH-204 · 09:00–09:50 (13/18)</p>
+        <p class="st-t-micro">Micro — Section eyebrow (12/16 uppercase)</p>
+      </div>
+    </section>
+
+    <!-- Icons -->
+    <section class="proto-section" aria-labelledby="sec-icons">
+      <p class="st-t-micro" id="sec-icons">SVG Icon Sprite (24 px grid, 1.75 px stroke)</p>
+      <div class="proto-icons">
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-today"/></svg><span>today</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-attendance"/></svg><span>attendance</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-timetable"/></svg><span>timetable</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-deadlines"/></svg><span>deadlines</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-grades"/></svg><span>grades</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-more"/></svg><span>more</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-check"/></svg><span>check</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-x"/></svg><span>x</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-clock"/></svg><span>clock</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-alert"/></svg><span>alert</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-plus"/></svg><span>plus</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-edit"/></svg><span>edit</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-trash"/></svg><span>trash</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-share"/></svg><span>share</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-download"/></svg><span>download</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-calendar"/></svg><span>calendar</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-bell"/></svg><span>bell</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-wifi-off"/></svg><span>wifi-off</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-undo"/></svg><span>undo</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-chevron-right"/></svg><span>chevron-right</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-chevron-down"/></svg><span>chevron-down</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-book"/></svg><span>book</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-flask"/></svg><span>flask</span></div>
+        <div class="proto-icon-cell"><svg class="st-icon st-icon--lg"><use href="#st-icon-user"/></svg><span>user</span></div>
+      </div>
+    </section>
+
+    <!-- Buttons -->
+    <section class="proto-section" aria-labelledby="sec-buttons">
+      <p class="st-t-micro" id="sec-buttons">Buttons (default, pressed, focus-visible, disabled)</p>
+      <div class="st-card proto-stack">
+        <div class="proto-row">
+          <button type="button" class="st-btn st-btn--primary">Mark present</button>
+          <button type="button" class="st-btn st-btn--primary is-pressed">Pressed</button>
+          <button type="button" class="st-btn st-btn--primary is-focus-visible">Focus ring</button>
+          <button type="button" class="st-btn st-btn--primary" disabled>Disabled</button>
+        </div>
+        <div class="proto-row">
+          <button type="button" class="st-btn st-btn--secondary">Review</button>
+          <button type="button" class="st-btn st-btn--ghost">Skip</button>
+          <button type="button" class="st-btn st-btn--danger">Delete class</button>
+          <button type="button" class="st-icon-btn" aria-label="More options"><svg class="st-icon"><use href="#st-icon-more"/></svg></button>
+          <button type="button" class="st-icon-btn is-focus-visible" aria-label="Focused icon button"><svg class="st-icon"><use href="#st-icon-bell"/></svg></button>
+          <button type="button" class="st-icon-btn" disabled aria-label="Disabled icon button"><svg class="st-icon"><use href="#st-icon-edit"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Status badges & 2. Percentage figure & 3. Margin & 4. Attendance bar -->
+    <section class="proto-section" aria-labelledby="sec-status">
+      <p class="st-t-micro" id="sec-status">1–4 · Status badges, percentage figures, margin &amp; attendance bars</p>
+      <div class="st-card proto-stack">
+        <div class="proto-row">
+          <span class="st-badge" data-status="safe"><svg class="st-icon st-icon--sm"><use href="#st-icon-check-circle"/></svg>Safe</span>
+          <span class="st-badge" data-status="edge"><svg class="st-icon st-icon--sm"><use href="#st-icon-alert-triangle"/></svg>Tight</span>
+          <span class="st-badge" data-status="below"><svg class="st-icon st-icon--sm"><use href="#st-icon-alert-circle"/></svg>Below limit</span>
+          <span class="st-badge" data-status="unreachable"><svg class="st-icon st-icon--sm"><use href="#st-icon-octagon-alert"/></svg>At risk</span>
+          <span class="st-badge" data-status="nodata"><svg class="st-icon st-icon--sm"><use href="#st-icon-minus-circle"/></svg>No data</span>
+          <span class="st-badge st-badge--sm" data-status="excused"><svg class="st-icon st-icon--sm"><use href="#st-icon-clock"/></svg>Excused (sm)</span>
+        </div>
+        <div class="proto-row" style="gap: var(--st-space-6);">
+          <div class="st-pct st-pct--display"><span class="st-pct__val">82.4</span><span class="st-pct__sym">%</span></div>
+          <div class="st-pct st-pct--headline"><span class="st-pct__val">75.0</span><span class="st-pct__sym">%</span></div>
+          <div class="st-pct st-pct--headline" data-status="nodata"><span class="st-pct__val">—</span></div>
+        </div>
+        <div class="proto-stack">
+          <div class="st-margin" data-status="safe">
+            <span class="st-margin__text">Can miss 3 more</span>
+            <div class="st-bar" data-status="safe" style="--st-fill: 85%; --st-threshold: 75%;"><div class="st-bar__fill"></div><div class="st-bar__tick"></div></div>
+          </div>
+          <div class="st-margin" data-status="edge">
+            <span class="st-margin__text">At the edge. One more absence puts you below 75%.</span>
+            <div class="st-bar" data-status="edge" style="--st-fill: 75%; --st-threshold: 75%;"><div class="st-bar__fill"></div><div class="st-bar__tick"></div></div>
+          </div>
+          <div class="st-margin" data-status="below">
+            <span class="st-margin__text">Attend next 4 in a row</span>
+            <div class="st-bar" data-status="below" style="--st-fill: 64%; --st-threshold: 75%;"><div class="st-bar__fill"></div><div class="st-bar__tick"></div></div>
+          </div>
+          <div class="st-margin" data-status="nodata">
+            <span class="st-margin__text">No classes held yet</span>
+            <div class="st-bar" data-status="nodata" style="--st-fill: 0%; --st-threshold: 75%;"><div class="st-bar__fill"></div><div class="st-bar__tick"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Subject chip / 10-colour palette -->
+    <section class="proto-section" aria-labelledby="sec-subjects">
+      <p class="st-t-micro" id="sec-subjects">5 · Subject chips (10-colour palette)</p>
+      <div class="st-card proto-row" style="gap: var(--st-space-3) var(--st-space-5);">
+        <span class="st-subject-chip" style="--st-subject: var(--st-sub-blue);"><span class="st-subject-dot"></span><span class="st-subject-chip__name">Linear Algebra</span></span>
+        <span class="st-subject-chip" style="--st-subject: var(--st-sub-indigo);"><span class="st-subject-dot"></span><span class="st-subject-chip__name">Data Structures</span></span>
+        <span class="st-subject-chip" style="--st-subject: var(--st-sub-purple);"><span class="st-subject-dot"></span><span class="st-subject-chip__name">Operating Systems</span></span>
+        <span class="st-subject-chip" style="--st-subject: var(--st-sub-pink);"><span class="st-subject-dot"></span><span class="st-subject-chip__name">Discrete Math</span></span>
+        <span class="st-subject-chip" style="--st-subject: var(--st-sub-teal);"><span class="st-subject-dot"></span><span class="st-subject-chip__name">Chemistry</span></span>
+        <span class="st-subject-chip" style="--st-subject: var(--st-sub-cyan);"><span class="st-subject-dot"></span><span class="st-subject-chip__name">Networks</span></span>
+        <span class="st-subject-chip" style="--st-subject: var(--st-sub-brown);"><span class="st-subject-dot"></span><span class="st-subject-chip__name">Economics</span></span>
+        <span class="st-subject-chip" style="--st-subject: var(--st-sub-slate);"><span class="st-subject-dot"></span><span class="st-subject-chip__name">Ethics</span></span>
+        <span class="st-subject-chip" style="--st-subject: var(--st-sub-olive);"><span class="st-subject-dot"></span><span class="st-subject-chip__name">Biology</span></span>
+        <span class="st-subject-chip" style="--st-subject: var(--st-sub-orange-brown);"><span class="st-subject-dot"></span><span class="st-subject-chip__name">Design Studio</span></span>
+      </div>
+    </section>
+
+    <!-- 6. Session rows & 19. Timeline -->
+    <section class="proto-section" aria-labelledby="sec-sessions">
+      <p class="st-t-micro" id="sec-sessions">6 &amp; 19 · Session rows &amp; Timeline</p>
+      <div class="st-timeline">
+        <article class="st-session" data-session="present" data-class-type="lecture">
+          <div class="st-session__top">
+            <div class="st-session__main">
+              <div class="st-session__time"><span>08:30</span><span class="st-session__time-end">09:20</span></div>
+              <div class="st-session__info">
+                <div class="st-session__title-row">
+                  <div class="st-subject-chip" style="--st-subject: var(--st-sub-blue);"><span class="st-subject-dot"></span><span class="st-session__subject">Linear Algebra</span></div>
+                </div>
+                <span class="st-session__meta">LH-204</span>
+              </div>
+            </div>
+            <div class="st-session__marked">
+              <span class="st-badge st-badge--sm" data-status="safe"><svg class="st-icon st-icon--sm"><use href="#st-icon-check-circle"/></svg>Present</span>
+              <button type="button" class="st-session__edit-btn">Edit</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="st-session" data-session="absent" data-class-type="lecture">
+          <div class="st-session__top">
+            <div class="st-session__main">
+              <div class="st-session__time"><span>09:30</span><span class="st-session__time-end">10:20</span></div>
+              <div class="st-session__info">
+                <div class="st-session__title-row">
+                  <div class="st-subject-chip" style="--st-subject: var(--st-sub-indigo);"><span class="st-subject-dot"></span><span class="st-session__subject">Data Structures</span></div>
+                </div>
+                <span class="st-session__meta">CS-101</span>
+              </div>
+            </div>
+            <div class="st-session__marked">
+              <span class="st-badge st-badge--sm" data-status="below"><svg class="st-icon st-icon--sm"><use href="#st-icon-alert-circle"/></svg>Absent</span>
+              <button type="button" class="st-session__edit-btn">Edit</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="st-session" data-session="late" data-class-type="lecture">
+          <div class="st-session__top">
+            <div class="st-session__main">
+              <div class="st-session__time"><span>10:00</span><span class="st-session__time-end">10:50</span></div>
+              <div class="st-session__info">
+                <div class="st-session__title-row">
+                  <div class="st-subject-chip" style="--st-subject: var(--st-sub-pink);"><span class="st-subject-dot"></span><span class="st-session__subject">Discrete Math</span></div>
+                </div>
+                <span class="st-session__meta">LH-105 · Late punch. Ask your teacher to mark you present.</span>
+              </div>
+            </div>
+            <div class="st-session__marked">
+              <span class="st-badge st-badge--sm" data-status="edge"><svg class="st-icon st-icon--sm"><use href="#st-icon-clock"/></svg>Late punch</span>
+              <button type="button" class="st-session__edit-btn">Edit</button>
+            </div>
+          </div>
+          <div class="st-session__actions">
+            <button type="button" class="st-session__btn st-session__btn--present"><svg class="st-icon st-icon--sm"><use href="#st-icon-check"/></svg>Teacher marked me present</button>
+          </div>
+        </article>
+
+        <article class="st-session" data-session="unmarked" data-class-type="lab">
+          <div class="st-session__top">
+            <div class="st-session__main">
+              <div class="st-session__time"><span>10:30</span><span class="st-session__time-end">11:20</span></div>
+              <div class="st-session__info">
+                <div class="st-session__title-row">
+                  <div class="st-subject-chip" style="--st-subject: var(--st-sub-teal);"><span class="st-subject-dot"></span><span class="st-session__subject">Chemistry</span></div>
+                  <span class="st-class-tag"><svg class="st-icon st-icon--sm"><use href="#st-icon-flask"/></svg>Lab</span>
+                </div>
+                <span class="st-session__meta">Lab-3 · Unmarked</span>
+              </div>
+            </div>
+            <button type="button" class="st-icon-btn" aria-label="More options"><svg class="st-icon"><use href="#st-icon-more"/></svg></button>
+          </div>
+          <div class="st-session__actions">
+            <button type="button" class="st-session__btn st-session__btn--present"><svg class="st-icon st-icon--sm"><use href="#st-icon-check"/></svg>Present</button>
+            <button type="button" class="st-session__btn st-session__btn--absent"><svg class="st-icon st-icon--sm"><use href="#st-icon-x"/></svg>Absent</button>
+          </div>
+        </article>
+
+        <div class="st-timeline__now">Now · 11:25</div>
+
+        <article class="st-session" data-session="ongoing">
+          <div class="st-session__top">
+            <div class="st-session__main">
+              <div class="st-session__time"><span>11:30</span><span class="st-session__time-end">12:20</span></div>
+              <div class="st-session__info">
+                <div class="st-subject-chip" style="--st-subject: var(--st-sub-purple);"><span class="st-subject-dot"></span><span class="st-session__subject">Operating Systems</span></div>
+                <span class="st-session__meta">LH-102 · Punch window 7 min left</span>
+              </div>
+            </div>
+            <button type="button" class="st-icon-btn" aria-label="More options"><svg class="st-icon"><use href="#st-icon-more"/></svg></button>
+          </div>
+          <div class="st-session__actions">
+            <button type="button" class="st-session__btn st-session__btn--present"><svg class="st-icon st-icon--sm"><use href="#st-icon-check"/></svg>Present</button>
+            <button type="button" class="st-session__btn st-session__btn--absent"><svg class="st-icon st-icon--sm"><use href="#st-icon-x"/></svg>Absent</button>
+          </div>
+        </article>
+
+        <div class="proto-grid-2">
+          <article class="st-session" data-session="cancelled">
+            <div class="st-session__top">
+              <div class="st-session__main">
+                <div class="st-session__time"><span>14:00</span><span class="st-session__time-end">14:50</span></div>
+                <div class="st-session__info">
+                  <div class="st-subject-chip" style="--st-subject: var(--st-sub-brown);"><span class="st-subject-dot"></span><span class="st-session__subject">Economics</span></div>
+                  <span class="st-session__meta">Cancelled</span>
+                </div>
+              </div>
+              <span class="st-badge st-badge--sm" data-status="nodata"><svg class="st-icon st-icon--sm"><use href="#st-icon-slash-circle"/></svg>Cancelled</span>
+            </div>
+          </article>
+
+          <article class="st-session" data-session="excused">
+            <div class="st-session__top">
+              <div class="st-session__main">
+                <div class="st-session__time"><span>15:00</span><span class="st-session__time-end">15:50</span></div>
+                <div class="st-session__info">
+                  <div class="st-subject-chip" style="--st-subject: var(--st-sub-cyan);"><span class="st-subject-dot"></span><span class="st-session__subject">Networks</span></div>
+                  <span class="st-session__meta">Medical leave</span>
+                </div>
+              </div>
+              <span class="st-badge st-badge--sm" data-status="excused"><svg class="st-icon st-icon--sm"><use href="#st-icon-clock"/></svg>Excused</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Punch countdown card -->
+    <section class="proto-section" aria-labelledby="sec-punch">
+      <p class="st-t-micro" id="sec-punch">7 · Punch countdown card (before, open, closing, critical, closed)</p>
+      <div class="proto-grid-2">
+        <div class="st-punch" data-punch="before">
+          <div class="st-punch__header"><span class="st-t-micro">Next class</span><span class="st-t-caption st-num">11:30–12:20</span></div>
+          <h2 class="st-punch__subject">Operating Systems</h2>
+          <span class="st-punch__meta">LH-102</span>
+          <div class="st-punch__status"><svg class="st-icon st-icon--sm"><use href="#st-icon-clock"/></svg><span>Starts in 12 min</span></div>
+        </div>
+        <div class="st-punch" data-punch="open">
+          <div class="st-punch__header"><span class="st-t-micro">In progress</span><span class="st-t-caption st-num">11:30–12:20</span></div>
+          <h2 class="st-punch__subject">Operating Systems</h2>
+          <span class="st-punch__meta">LH-102</span>
+          <div class="st-punch__status"><svg class="st-icon st-icon--sm"><use href="#st-icon-clock"/></svg><span>Punch in by 11:40 · 7 min left</span></div>
+        </div>
+        <div class="st-punch" data-punch="closing">
+          <div class="st-punch__header"><span class="st-t-micro">Closing soon</span><span class="st-t-caption st-num">11:30–12:20</span></div>
+          <h2 class="st-punch__subject">Operating Systems</h2>
+          <span class="st-punch__meta">LH-102</span>
+          <div class="st-punch__status"><svg class="st-icon st-icon--sm"><use href="#st-icon-alert-triangle"/></svg><span>Punch in by 11:40 · 1 min 40 s left</span></div>
+        </div>
+        <div class="st-punch st-punch--critical" data-punch="closing">
+          <div class="st-punch__header"><span class="st-t-micro">Last 30 seconds</span><span class="st-t-caption st-num">11:30–12:20</span></div>
+          <h2 class="st-punch__subject">Operating Systems</h2>
+          <span class="st-punch__meta">LH-102</span>
+          <div class="st-punch__status"><svg class="st-icon st-icon--sm"><use href="#st-icon-alert-circle"/></svg><span>Punch in by 11:40 · 18 s left</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Subject attendance card & 9. Risk list item -->
+    <section class="proto-section" aria-labelledby="sec-subject-cards">
+      <p class="st-t-micro" id="sec-subject-cards">8 &amp; 9 · Subject attendance cards &amp; Risk list</p>
+      <div class="proto-grid-2">
+        <article class="st-subject-card" data-status="safe">
+          <div class="st-subject-card__top">
+            <div class="st-subject-card__title-wrap">
+              <div class="st-subject-chip" style="--st-subject: var(--st-sub-blue);"><span class="st-subject-dot"></span><span class="st-t-headline">Linear Algebra</span></div>
+              <span class="st-subject-card__counts">24 of 28 classes attended</span>
+            </div>
+            <div class="st-subject-card__figures">
+              <div class="st-pct st-pct--headline"><span class="st-pct__val">85.7</span><span class="st-pct__sym">%</span></div>
+              <span class="st-badge st-badge--sm" data-status="safe"><svg class="st-icon st-icon--sm"><use href="#st-icon-check-circle"/></svg>Safe</span>
+            </div>
+          </div>
+          <div class="st-bar" data-status="safe" style="--st-fill: 85.7%; --st-threshold: 75%;"><div class="st-bar__fill"></div><div class="st-bar__tick"></div></div>
+          <div class="st-subject-card__footer">
+            <span>Can miss 4 more</span>
+            <span>14 classes left</span>
+          </div>
+        </article>
+
+        <article class="st-subject-card" data-status="below">
+          <div class="st-subject-card__top">
+            <div class="st-subject-card__title-wrap">
+              <div class="st-subject-chip" style="--st-subject: var(--st-sub-indigo);"><span class="st-subject-dot"></span><span class="st-t-headline">Data Structures</span></div>
+              <span class="st-subject-card__counts">18 of 27 classes attended</span>
+            </div>
+            <div class="st-subject-card__figures">
+              <div class="st-pct st-pct--headline"><span class="st-pct__val">66.7</span><span class="st-pct__sym">%</span></div>
+              <span class="st-badge st-badge--sm" data-status="below"><svg class="st-icon st-icon--sm"><use href="#st-icon-alert-circle"/></svg>Below limit</span>
+            </div>
+          </div>
+          <div class="st-bar" data-status="below" style="--st-fill: 66.7%; --st-threshold: 75%;"><div class="st-bar__fill"></div><div class="st-bar__tick"></div></div>
+          <div class="st-subject-card__footer">
+            <span style="color: var(--st-below); font-weight: 600;">Attend next 9 in a row</span>
+            <span>12 classes left</span>
+          </div>
+          <div class="st-whatif">
+            <div>
+              <div class="st-t-caption" style="color: var(--st-text);">If I attend next 5</div>
+              <div class="st-t-caption st-num">23/32 = 71.9% (Still below)</div>
+            </div>
+            <div class="st-whatif__controls">
+              <button type="button" class="st-whatif__btn" aria-label="Decrease simulated classes"><svg class="st-icon st-icon--sm"><use href="#st-icon-minus"/></svg></button>
+              <span class="st-t-callout st-num" style="min-width: 24px; text-align: center;">5</span>
+              <button type="button" class="st-whatif__btn" aria-label="Increase simulated classes"><svg class="st-icon st-icon--sm"><use href="#st-icon-plus"/></svg></button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="proto-stack">
+        <div class="st-risk-item" data-status="unreachable">
+          <div class="st-risk-item__left">
+            <svg class="st-icon st-risk-item__icon"><use href="#st-icon-octagon-alert"/></svg>
+            <div class="st-risk-item__text">
+              <span class="st-risk-item__name">Discrete Math</span>
+              <span class="st-risk-item__action">Max possible 71.4% this term</span>
+            </div>
+          </div>
+          <span class="st-risk-item__pct">58.3%</span>
+        </div>
+        <div class="st-risk-item" data-status="edge">
+          <div class="st-risk-item__left">
+            <svg class="st-icon st-risk-item__icon"><use href="#st-icon-alert-triangle"/></svg>
+            <div class="st-risk-item__text">
+              <span class="st-risk-item__name">Operating Systems</span>
+              <span class="st-risk-item__action">At the edge. One absence drops below 75%</span>
+            </div>
+          </div>
+          <span class="st-risk-item__pct">75.0%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Deadline rows & 11. Exam countdown tiles -->
+    <section class="proto-section" aria-labelledby="sec-deadlines">
+      <p class="st-t-micro" id="sec-deadlines">10 &amp; 11 · Exam countdown tiles &amp; Deadline rows</p>
+      <div class="st-exam-strip">
+        <div class="st-exam-tile">
+          <span class="st-exam-tile__days">4 days</span>
+          <span class="st-exam-tile__subject"><span class="st-subject-dot" style="--st-subject: var(--st-sub-indigo);"></span>Data Structures</span>
+          <span class="st-exam-tile__date">Tue, 16 Dec</span>
+        </div>
+        <div class="st-exam-tile">
+          <span class="st-exam-tile__days">12 days</span>
+          <span class="st-exam-tile__subject"><span class="st-subject-dot" style="--st-subject: var(--st-sub-blue);"></span>Linear Algebra</span>
+          <span class="st-exam-tile__date">Wed, 24 Dec</span>
+        </div>
+        <div class="st-exam-tile">
+          <span class="st-exam-tile__days">19 days</span>
+          <span class="st-exam-tile__subject"><span class="st-subject-dot" style="--st-subject: var(--st-sub-purple);"></span>Operating Systems</span>
+          <span class="st-exam-tile__date">Wed, 31 Dec</span>
+        </div>
+      </div>
+
+      <div class="proto-stack">
+        <div class="st-deadline" data-urgency="overdue" data-kind="assignment">
+          <button type="button" class="st-deadline__check" role="checkbox" aria-checked="false" aria-label="Mark Graph Traversal Lab done"><span class="st-deadline__box"></span></button>
+          <div class="st-deadline__body">
+            <div class="st-deadline__title-row">
+              <span class="st-subject-dot" style="--st-subject: var(--st-sub-indigo);"></span>
+              <span class="st-deadline__title">Graph Traversal Lab 4</span>
+            </div>
+            <div class="st-deadline__meta">
+              <span class="st-chip">Lab</span>
+              <span class="st-chip">10%</span>
+              <span class="st-deadline__due">Due 5 h ago</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="st-deadline" data-urgency="soon" data-kind="quiz">
+          <button type="button" class="st-deadline__check" role="checkbox" aria-checked="false" aria-label="Mark Eigenvalues Quiz done"><span class="st-deadline__box"></span></button>
+          <div class="st-deadline__body">
+            <div class="st-deadline__title-row">
+              <span class="st-subject-dot" style="--st-subject: var(--st-sub-blue);"></span>
+              <span class="st-deadline__title">Eigenvalues Quiz</span>
+            </div>
+            <div class="st-deadline__meta">
+              <span class="st-chip">Quiz</span>
+              <span class="st-chip">5%</span>
+              <span class="st-deadline__due">In 1 day</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="st-deadline is-done" data-urgency="normal" data-kind="assignment">
+          <button type="button" class="st-deadline__check" role="checkbox" aria-checked="true" aria-label="Mark Essay Draft done"><span class="st-deadline__box"><svg class="st-icon st-icon--sm"><use href="#st-icon-check"/></svg></span></button>
+          <div class="st-deadline__body">
+            <div class="st-deadline__title-row">
+              <span class="st-subject-dot" style="--st-subject: var(--st-sub-brown);"></span>
+              <span class="st-deadline__title">Macroeconomics Essay Draft</span>
+            </div>
+            <div class="st-deadline__meta">
+              <span class="st-chip">Assignment</span>
+              <span class="st-deadline__due">Done</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 & 20. Form controls, Segmented control, Day tabs -->
+    <section class="proto-section" aria-labelledby="sec-forms">
+      <p class="st-t-micro" id="sec-forms">12 &amp; 20 · Form controls, segmented control &amp; day tabs</p>
+      <div class="st-card proto-stack">
+        <div class="st-segmented" role="tablist" aria-label="Filter subjects">
+          <button type="button" class="st-segmented__item" role="tab" aria-selected="true">All</button>
+          <button type="button" class="st-segmented__item" role="tab" aria-selected="false">At risk</button>
+          <button type="button" class="st-segmented__item" role="tab" aria-selected="false">Unmarked</button>
+        </div>
+
+        <div class="st-field">
+          <span class="st-label">Class type (slot)</span>
+          <div class="st-segmented" role="tablist" aria-label="Class type">
+            <button type="button" class="st-segmented__item" role="tab" aria-selected="true">Lecture</button>
+            <button type="button" class="st-segmented__item" role="tab" aria-selected="false">Lab</button>
+            <button type="button" class="st-segmented__item" role="tab" aria-selected="false">Tutorial</button>
+          </div>
+        </div>
+
+        <div class="st-day-tabs" role="tablist" aria-label="Day of week">
+          <button type="button" class="st-day-tabs__item" role="tab" aria-selected="true">Mon</button>
+          <button type="button" class="st-day-tabs__item" role="tab" aria-selected="false">Tue</button>
+          <button type="button" class="st-day-tabs__item" role="tab" aria-selected="false">Wed</button>
+          <button type="button" class="st-day-tabs__item" role="tab" aria-selected="false">Thu</button>
+          <button type="button" class="st-day-tabs__item" role="tab" aria-selected="false">Fri</button>
+          <button type="button" class="st-day-tabs__item" role="tab" aria-selected="false">Sat</button>
+        </div>
+
+        <div class="proto-grid-2">
+          <div class="st-field">
+            <label class="st-label" for="f-room">Room</label>
+            <input class="st-input" id="f-room" type="text" value="LH-204">
+          </div>
+          <div class="st-field st-field--error">
+            <label class="st-label" for="f-end">End time</label>
+            <input class="st-input" id="f-end" type="time" value="08:30">
+            <span class="st-field__error"><svg class="st-icon st-icon--sm"><use href="#st-icon-alert-circle"/></svg>End time must be after start time.</span>
+          </div>
+          <div class="st-field">
+            <label class="st-label" for="f-thresh">Minimum threshold (%)</label>
+            <input class="st-input" id="f-thresh" type="number" value="75" min="1" max="100">
+          </div>
+          <div class="st-field">
+            <label class="st-label" for="f-sub">Subject (disabled)</label>
+            <select class="st-select" id="f-sub" disabled><option>Linear Algebra</option></select>
+          </div>
+        </div>
+
+        <div class="st-toggle-row">
+          <span class="st-t-callout">Reduce motion</span>
+          <button type="button" class="st-toggle" role="switch" aria-checked="true" aria-label="Reduce motion"><span class="st-toggle__thumb"></span></button>
+        </div>
+
+        <div class="st-field">
+          <span class="st-label">Subject colour</span>
+          <div class="st-swatches" role="radiogroup" aria-label="Subject colour">
+            <button type="button" class="st-swatch" role="radio" aria-checked="true" aria-label="Blue" style="--st-subject: var(--st-sub-blue);"><span class="st-swatch__dot"></span></button>
+            <button type="button" class="st-swatch" role="radio" aria-checked="false" aria-label="Indigo" style="--st-subject: var(--st-sub-indigo);"><span class="st-swatch__dot"></span></button>
+            <button type="button" class="st-swatch" role="radio" aria-checked="false" aria-label="Purple" style="--st-subject: var(--st-sub-purple);"><span class="st-swatch__dot"></span></button>
+            <button type="button" class="st-swatch" role="radio" aria-checked="false" aria-label="Pink" style="--st-subject: var(--st-sub-pink);"><span class="st-swatch__dot"></span></button>
+            <button type="button" class="st-swatch" role="radio" aria-checked="false" aria-label="Teal" style="--st-subject: var(--st-sub-teal);"><span class="st-swatch__dot"></span></button>
+            <button type="button" class="st-swatch" role="radio" aria-checked="false" aria-label="Cyan" style="--st-subject: var(--st-sub-cyan);"><span class="st-swatch__dot"></span></button>
+            <button type="button" class="st-swatch" role="radio" aria-checked="false" aria-label="Brown" style="--st-subject: var(--st-sub-brown);"><span class="st-swatch__dot"></span></button>
+            <button type="button" class="st-swatch" role="radio" aria-checked="false" aria-label="Slate" style="--st-subject: var(--st-sub-slate);"><span class="st-swatch__dot"></span></button>
+            <button type="button" class="st-swatch" role="radio" aria-checked="false" aria-label="Olive" style="--st-subject: var(--st-sub-olive);"><span class="st-swatch__dot"></span></button>
+            <button type="button" class="st-swatch" role="radio" aria-checked="false" aria-label="Orange brown" style="--st-subject: var(--st-sub-orange-brown);"><span class="st-swatch__dot"></span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. Sheet, 14. Toast, 15. Banner, 16. Empty state -->
+    <section class="proto-section" aria-labelledby="sec-feedback">
+      <p class="st-t-micro" id="sec-feedback">13–16 · Banners, Toast, Empty state &amp; Bottom sheet</p>
+
+      <div class="st-banner">
+        <div class="st-banner__left">
+          <svg class="st-icon st-banner__icon"><use href="#st-icon-alert"/></svg>
+          <span class="st-banner__text">6 classes unmarked — numbers may change</span>
+        </div>
+        <div class="st-banner__actions">
+          <button type="button" class="st-btn st-btn--ghost">Fix</button>
+        </div>
+      </div>
+
+      <div class="st-banner">
+        <div class="st-banner__left">
+          <svg class="st-icon st-banner__icon"><use href="#st-icon-clock"/></svg>
+          <span class="st-banner__text">2 late punches — ask your teacher</span>
+        </div>
+        <div class="st-banner__actions">
+          <button type="button" class="st-btn st-btn--ghost">Review</button>
+        </div>
+      </div>
+
+      <div class="st-banner">
+        <div class="st-banner__left">
+          <svg class="st-icon st-banner__icon"><use href="#st-icon-wifi-off"/></svg>
+          <span class="st-banner__text">Offline. Changes are saved on this device.</span>
+        </div>
+      </div>
+
+      <div class="st-toast" role="status">
+        <span>Marked Linear Algebra present</span>
+        <button type="button" class="st-toast__undo">Undo</button>
+      </div>
+
+      <div class="st-empty">
+        <svg class="st-empty__icon"><use href="#st-icon-calendar"/></svg>
+        <p class="st-empty__text">No classes scheduled today. Next class is Linear Algebra on Monday at 08:30.</p>
+        <button type="button" class="st-btn st-btn--secondary">View timetable</button>
+      </div>
+
+      <div class="st-sheet-backdrop" style="border-radius: var(--st-radius-card);">
+        <div class="st-sheet">
+          <div class="st-sheet__handle"></div>
+          <div class="st-sheet__header">
+            <h2 class="st-t-headline">Mark Linear Algebra</h2>
+            <button type="button" class="st-icon-btn" aria-label="Close"><svg class="st-icon"><use href="#st-icon-x"/></svg></button>
+          </div>
+          <p class="st-t-callout" style="color: var(--st-text-dim);">Choose how this class should be recorded.</p>
+          <div class="st-sheet__footer">
+            <button type="button" class="st-btn st-btn--primary st-btn--full">Save change</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 17. Wizard shell & 18. Share preview card -->
+    <section class="proto-section" aria-labelledby="sec-wizard-share">
+      <p class="st-t-micro" id="sec-wizard-share">17 &amp; 18 · Wizard step shell &amp; Share preview card</p>
+      <div class="proto-grid-2">
+        <div class="st-wizard">
+          <div class="st-wizard__progress">
+            <span class="st-t-micro">Step 3 of 7</span>
+            <div class="st-wizard__track"><div class="st-wizard__fill" style="--st-step-pct: 42.8%;"></div></div>
+          </div>
+          <div class="proto-stack">
+            <h2 class="st-t-title">Term &amp; rules</h2>
+            <p class="st-t-body" style="color: var(--st-text-dim);">Set your minimum attendance target and term end date.</p>
+          </div>
+          <div class="st-wizard__nav">
+            <button type="button" class="st-btn st-btn--ghost">Back</button>
+            <button type="button" class="st-btn st-btn--primary">Next</button>
+          </div>
+        </div>
+
+        <div class="st-share-card">
+          <div class="proto-stack" style="gap: 4px;">
+            <span class="st-t-micro">Shared timetable</span>
+            <h2 class="st-t-headline">Semester 4 · CS</h2>
+            <span class="st-t-caption" style="color: var(--st-text-dim);">Jan 6 – May 15 · 6 subjects · 25 classes/week</span>
+          </div>
+          <div class="st-share-card__subjects">
+            <span class="st-subject-chip" style="--st-subject: var(--st-sub-blue);"><span class="st-subject-dot"></span><span class="st-t-caption">Linear Algebra</span></span>
+            <span class="st-subject-chip" style="--st-subject: var(--st-sub-indigo);"><span class="st-subject-dot"></span><span class="st-t-caption">Data Structures</span></span>
+            <span class="st-subject-chip" style="--st-subject: var(--st-sub-purple);"><span class="st-subject-dot"></span><span class="st-t-caption">Operating Systems</span></span>
+          </div>
+          <div class="st-share-card__actions">
+            <button type="button" class="st-btn st-btn--primary">Use this setup</button>
+            <button type="button" class="st-btn st-btn--secondary">Merge into mine</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mobile Bottom Nav preview -->
+    <section class="proto-section" aria-labelledby="sec-nav">
+      <p class="st-t-micro" id="sec-nav">Navigation · Mobile Bottom Nav (5 items)</p>
+      <nav class="st-bottomnav" aria-label="Primary navigation preview" style="border: 1px solid var(--st-border); border-radius: var(--st-radius-card); overflow: hidden;">
+        <a href="#sec-nav" class="st-bottomnav__item" aria-current="page">
+          <svg class="st-icon st-icon--lg"><use href="#st-icon-today-filled"/></svg>
+          <span>Today</span>
+        </a>
+        <a href="#sec-nav" class="st-bottomnav__item">
+          <svg class="st-icon st-icon--lg"><use href="#st-icon-attendance"/></svg>
+          <span>Attendance</span>
+        </a>
+        <a href="#sec-nav" class="st-bottomnav__item">
+          <svg class="st-icon st-icon--lg"><use href="#st-icon-timetable"/></svg>
+          <span>Timetable</span>
+        </a>
+        <a href="#sec-nav" class="st-bottomnav__item">
+          <svg class="st-icon st-icon--lg"><use href="#st-icon-deadlines"/></svg>
+          <span>Deadlines</span>
+        </a>
+        <a href="#sec-nav" class="st-bottomnav__item">
+          <svg class="st-icon st-icon--lg"><use href="#st-icon-more"/></svg>
+          <span>More</span>
+        </a>
+      </nav>
+    </section>
+
+  </main>
+
+  <script>
+    // Tiny demo-only toggle for prototype inspection (supports ?mode=dark or button click)
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('mode-toggle');
+      const params = new URLSearchParams(location.search);
+      function setMode(mode) {
+        root.setAttribute('data-mode', mode);
+        btn.textContent = mode === 'dark' ? 'Switch to Light' : 'Switch to Dark';
+      }
+      if (params.get('mode') === 'dark') setMode('dark');
+      btn.addEventListener('click', function () {
+        setMode(root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark');
+      });
+    })();
+  </script>
+</body>
+</html>
