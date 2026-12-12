@@ -110,7 +110,7 @@ Status backgrounds are the status colour at ~12% opacity over the surface (`colo
 | `unreachable` | cannot recover this term | red, filled style | octagon-alert | "At risk" |
 | `nodata` | not enough information | grey | minus-circle | "No data" |
 
-Session states use the same colour logic: `present` green, `absent` red, `cancelled` grey strikethrough, `excused` blue-grey, `unmarked` neutral with a dashed outline (it must look "unfinished").
+Session states use the same colour logic: `present` green, `absent` red, `cancelled` grey strikethrough, `late` amber outline with a clock icon and the words "Late punch" (it means "waiting for the teacher", not failure), `unmarked` neutral with a dashed outline (it must look "unfinished"). `excused` (blue-grey) exists but is hidden unless the logic agent enables it.
 
 Accent blue is used **only** for: primary buttons, selected tab/segment, links, focus rings. Never for status.
 
@@ -156,7 +156,7 @@ For every component, provide light + dark, default / pressed / focus-visible / d
 3. **Margin indicator** — a compact line like "Can miss 3 more" / "Attend next 4 in a row". Text first, small bar optional. Must read as information, not encouragement to skip.
 4. **Attendance bar** — thin 6 px track with a tick mark at the threshold (default 75%). Fill colour follows status. The threshold tick is always visible.
 5. **Subject chip / dot** — colour dot (12 px) + subject name. Subject colours come from a fixed 10-colour palette that works in both modes and never collides with the status colours (avoid pure red/green/amber; use blue, indigo, purple, pink, teal, cyan, brown, slate, olive, orange-brown).
-6. **Session row (class row)** — time column, subject chip, room, and the two primary actions **Present / Absent** as large segmented buttons (≥ 44 px, equal width), plus an overflow "⋯" for Cancelled / Excused / Late / Note / Reset. States: upcoming, ongoing (with punch countdown), past-unmarked (dashed), present, absent, cancelled, excused. A marked row collapses its actions into a status chip with an "Edit" affordance.
+6. **Session row (class row)** — time column, subject chip, room, and the two primary actions **Present / Absent** as large segmented buttons (≥ 44 px, equal width), plus an overflow "⋯" for Cancelled / Late punch / Note / Reset. A late class offers a one-tap "Teacher marked me present". Lab classes show a small "Lab" tag (display only). States: upcoming, ongoing (with punch countdown), past-unmarked (dashed), present, absent, late, cancelled. A marked row collapses its actions into a status chip with an "Edit" affordance.
 7. **Punch countdown card** — the hero of Today: "NEXT CLASS", subject, room, time, and a status line: "Starts in 12 min" → "Punch in by 09:10 · 7 min left" → "Punch window closed". Prominent but calm: surface card, not a coloured banner, except last-30-second red text.
 8. **Subject attendance card** — name, `attended/held`, percentage, status badge, attendance bar with threshold tick, margin line, remaining classes, expandable what-if stepper (– / + control with live result).
 9. **Risk list item** — compact row: status icon, subject, percentage, one-line action ("Attend next 3 in a row").
@@ -165,7 +165,7 @@ For every component, provide light + dark, default / pressed / focus-visible / d
 12. **Form controls** — text input, number input (with steppers on desktop only), time input, select, segmented control, toggle, day-of-week tabs, colour swatch picker. 48 px tall fields, 16 px text, visible labels (not placeholder-only), inline validation message below the field in red with an icon.
 13. **Bottom sheet** — used for add/edit slot, mark options, catch-up, share, confirm. Drag handle, title, content, sticky primary action at the bottom. On desktop becomes a centred modal (max 560 px).
 14. **Toast** — message + optional Undo; sits above the bottom nav; max one visible at a time.
-15. **Banner (inline)** — for "6 classes unmarked — fix", "Last backup 9 days ago", "Offline". Neutral surface with an icon and one action; dismissible only where noted. Never full-width coloured blocks.
+15. **Banner (inline)** — for "6 classes unmarked — fix", "2 late punches — ask your teacher", "Last backup 9 days ago", "Offline". Neutral surface with an icon and one action; dismissible only where noted. Never full-width coloured blocks.
 16. **Empty state** — small icon, one sentence, one button. No illustrations.
 17. **Wizard step shell** — progress indicator ("Step 3 of 7" with a thin bar), one task per screen, Back and Next/Skip, sticky bottom action.
 18. **Share/Import preview card** — read-only summary (term, subject list with dots, slots per day) with two actions: "Use this setup" / "Merge into mine".
@@ -185,13 +185,15 @@ Order: greeting + date → **Punch countdown card** → Today's timeline (sessio
 - States: class in progress (punch window open), between classes, all classes done, no classes today (holiday/weekend: calm message + next class date), before first class, first run with nothing set up (leads into setup), offline banner.
 
 ### 5.2 Attendance
+College rule that shapes this screen: each subject has ONE combined percentage (lecture and lab classes together, same weight), per subject, never split into theory vs lab and never an overall card by default.
+
 Overall card on top (only if the policy includes an overall rule) → filter segmented control (All / At risk / Unmarked) → list of subject attendance cards sorted worst-first.
 - Special states: every subject safe (calm confirmation line), a subject with `unreachable` (clear, non-alarming explanation text block), no data yet, unmarked-classes banner.
 - **Subject log (drill-down):** header with the card summary, then sessions grouped by week, newest first; each row editable inline via the same Session row component.
 
 ### 5.3 Timetable
 - Day tabs Mon–Sat (Sun optional), list of slots for the selected day sorted by time, "Add class" button.
-- **Add/Edit slot sheet:** subject select, start, end, room, periods (1 or 2) segmented, validation states (end before start, overlap warning).
+- **Add/Edit slot sheet:** subject select, start, end, room, class type segmented (Lecture / Lab / Tutorial), validation states (end before start, overlap warning).
 - Week overview for wide screens: 6 columns grid with colour-coded blocks.
 - **Term & rules section:** term dates, holiday list (add/remove), threshold, punch window, "unmarked counts as" setting.
 - States: empty timetable, many slots, overlap warning, holiday day.
@@ -229,6 +231,7 @@ Write all copy; the logic agent will paste it in. Keep a copy deck in `design/CO
 - Use "class" (not "session") in the UI. Use "portal" for the university system.
 - Use the user's configured threshold in text; never hard-code "75%".
 - Buttons are verbs: "Mark present", "Add class", "Use this setup".
+- Late punch wording: "Late punch. Ask your teacher to mark you present." Never say the student is absent for a late punch; say it is pending until the teacher confirms.
 - Example set to include: punch states, all five attendance statuses with action lines, empty states, wizard titles/helpers, error and recovery messages, backup nudge, iOS install card, share/import preview, sync-with-portal wording ("Atlas says 22/28, portal says 21/28. Update to match the portal?").
 
 ---
@@ -255,7 +258,8 @@ Write all copy; the logic agent will paste it in. Keep a copy deck in `design/CO
 - Class names use a `st-` prefix and BEM-style naming: `st-session`, `st-session__actions`, `st-session--absent`, `st-badge--below`. No IDs for styling. No inline styles except CSS custom properties for dynamic values (for example `style="--st-fill: 78.6%"` on a bar, `--st-subject: #5E5CE6` on a subject dot).
 - Dynamic state is carried by **data attributes**, not by generated class combinations:
   - `data-status="safe|edge|below|unreachable|nodata"` on badges, cards, bars
-  - `data-session="present|absent|cancelled|excused|unmarked|upcoming|ongoing"` on session rows
+  - `data-session="present|absent|late|cancelled|excused|unmarked|upcoming|ongoing"` on session rows
+  - `data-class-type="lecture|lab|tutorial"` on session rows and timetable slots
   - `data-kind="assignment|test|quiz|lab|exam|viva|project|other"` on deadline rows
   - `data-group="overdue|today|soon|week|later|done"` on deadline groups
   - `data-punch="before|open|closing|closed"` on the punch card (`closing` = last 2 minutes)

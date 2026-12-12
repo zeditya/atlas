@@ -1,0 +1,153 @@
+{
+  "app": "atlas",
+  "version": 2,
+  "exportedAt": "2026-12-11T10:30:00.000Z",
+  "data": {
+    "tasks": [
+      {
+        "id": "task-fixture-1",
+        "title": "Revise DAA graphs",
+        "done": false,
+        "progress": 25,
+        "sectionId": "sec-fixture-1",
+        "priority": "P1",
+        "dueAt": 1797148800000,
+        "scheduledFor": "2026-12-12",
+        "todayOrder": 1,
+        "estimateMinutes": 45,
+        "notes": "BFS and Dijkstra first.",
+        "subtasks": [
+          { "id": "sub-fixture-1", "title": "BFS notes", "done": true },
+          { "id": "sub-fixture-2", "title": "Dijkstra practice", "done": false }
+        ],
+        "recurrence": "none",
+        "dependencies": [],
+        "tags": ["study"],
+        "energy": "med",
+        "actualFocusMinutes": 10,
+        "createdAt": 1796983200000,
+        "completedAt": null
+      },
+      {
+        "id": "task-fixture-2",
+        "title": "Book train tickets",
+        "done": false,
+        "progress": 0,
+        "sectionId": null,
+        "priority": "P3",
+        "dueAt": null,
+        "scheduledFor": null,
+        "todayOrder": null,
+        "estimateMinutes": null,
+        "notes": "",
+        "subtasks": [],
+        "recurrence": "none",
+        "dependencies": [],
+        "tags": [],
+        "energy": "med",
+        "actualFocusMinutes": 0,
+        "createdAt": 1796983200000,
+        "completedAt": null
+      },
+      {
+        "id": "task-fixture-3",
+        "title": "Morning pages",
+        "done": true,
+        "progress": 100,
+        "sectionId": null,
+        "priority": "P4",
+        "dueAt": null,
+        "scheduledFor": "2026-12-11",
+        "todayOrder": null,
+        "estimateMinutes": 15,
+        "notes": "",
+        "subtasks": [],
+        "recurrence": "daily",
+        "dependencies": [],
+        "tags": [],
+        "energy": "low",
+        "actualFocusMinutes": 15,
+        "createdAt": 1796896800000,
+        "completedAt": 1796986800000
+      }
+    ],
+    "sections": [
+      { "id": "sec-fixture-1", "name": "Study", "color": "#0a84ff", "collapsed": false }
+    ],
+    "sessions": [
+      {
+        "id": "sess-fixture-1",
+        "mode": "pomodoro",
+        "v": 2,
+        "startedAt": 1796983200000,
+        "endedAt": 1796984700000,
+        "plannedDurationSec": 1500,
+        "accumulatedSec": 1500,
+        "actualDurationSec": 1500,
+        "taskId": "task-fixture-1",
+        "sectionId": "sec-fixture-1",
+        "intention": "BFS notes",
+        "distractions": [],
+        "completed": true
+      }
+    ],
+    "prefs": {
+      "aurora": true,
+      "motion": true,
+      "autoBreak": true,
+      "notifications": false,
+      "aiEndpoint": "",
+      "aiModel": "",
+      "layoutOrder": [],
+      "hiddenPanels": [],
+      "cardSpans": {},
+      "capacity": 270,
+      "academic": { "attendanceTargetPct": 75 }
+    },
+    "calendarEvents": [],
+    "grades": {
+      "semesters": [
+        {
+          "id": "sem-fixture-1",
+          "label": "Semester 3",
+          "status": "active",
+          "startsOn": "2026-08-03",
+          "endsOn": "2026-12-19",
+          "declaredSgpa": null,
+          "declaredCredits": null
+        }
+      ],
+      "subjects": [
+        {
+          "id": "gsub-fixture-1",
+          "name": "Design and Analysis of Algorithms",
+          "credits": 4,
+          "target": 0,
+          "semesterId": "sem-fixture-1",
+          "attendance": { "held": 28, "attended": 22 },
+          "components": [
+            { "id": "gcomp-fixture-1", "name": "Internal", "weight": 30, "max": 30, "score": null },
+            { "id": "gcomp-fixture-2", "name": "End-semester", "weight": 70, "max": 100, "score": null }
+          ]
+        },
+        {
+          "id": "gsub-fixture-2",
+          "name": "Operating Systems",
+          "credits": 4,
+          "target": 0,
+          "semesterId": "sem-fixture-1",
+          "attendance": { "held": 24, "attended": 20 },
+          "components": [
+            { "id": "gcomp-fixture-3", "name": "Internal", "weight": 30, "max": 30, "score": 24 },
+            { "id": "gcomp-fixture-4", "name": "End-semester", "weight": 70, "max": 100, "score": null }
+          ]
+        }
+      ]
+    },
+    "chat": [],
+    "note": "",
+    "focusLog": {},
+    "meta": { "lastVisitAt": 1796983200000, "visitsToday": 1, "visitsTodayDate": "2026-12-11" },
+    "userName": "Fixture Student"
+  }
+}

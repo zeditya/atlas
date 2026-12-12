@@ -31,6 +31,8 @@
 - lose track of weekly assignments, tests and the timetable,
 - have a slow, glitchy official portal.
 
+**Confirmed college rules (source of truth: `docs/COLLEGE_RULES.md`; read it before Phase 1):** 75% per subject; theory + lab of one subject share one combined percentage; every class counts the same regardless of duration; late punch is not auto-absent (teacher can fix it afterwards); extra/make-up classes count; medical absence is inside the 75% (severe cases may be reviewed to 70%, but plan against 75%).
+
 **What the product is:** a phone-first web app (PWA) with four pillars: **Timetable → Attendance → Deadlines → Grades.**
 
 **Non-goals (do not build):** scraping or logging into the university portal, storing portal credentials, collaboration/chat features, social feeds, a native app, AI features beyond what exists.
@@ -132,6 +134,9 @@ New key: **`atlas.academic.v1`** (add to IDB `KEYS`, backup, migrations).
     "scope": "subject",            // "subject" | "overall" | "both"
     "punchWindowMin": 10,
     "unmarkedCountsAs": "excluded",// "excluded" | "present"  (see §5.4)
+    "latePunchCountsAs": "absent", // "absent" | "present": a late punch is NOT auto-absent at this college; counted as absent until the teacher confirms (see §5.4b)
+    "allowExcused": false,         // medical absences count inside the 75% here; hide "Excused" in the UI unless enabled
+    "severeCaseThresholdPct": 70,  // INFORMATIONAL ONLY: shown in help text, never used in calculations (see §5.5)
     "safetyBuffer": 2,             // classes of margin considered "comfortable"
     "notes": ""                    // free text, e.g. medical condonation rule
   },
@@ -144,7 +149,7 @@ New key: **`atlas.academic.v1`** (add to IDB `KEYS`, backup, migrations).
   "subjects": [
     {
       "id": "s1", "code": "CSEG3053", "name": "Design and Analysis of Algorithms",
-      "kind": "theory",            // "theory" | "lab" | "tutorial"
+      // No subject-level kind: theory and lab of one subject are ONE subject with ONE combined 75% (docs/COLLEGE_RULES.md)
       "credits": 4, "color": "#0a84ff", "faculty": "",
       "thresholdPct": null,        // per-subject override, null = use policy
       "openingHeld": 28, "openingAttended": 22,  // portal numbers at trackingStartsOn
@@ -156,7 +161,8 @@ New key: **`atlas.academic.v1`** (add to IDB `KEYS`, backup, migrations).
       "id": "sl1", "subjectId": "s1",
       "weekday": 0,                // Mon=0
       "start": "09:00", "end": "09:50",
-      "room": "", "periods": 1,    // lab double-slot can be periods: 2
+      "room": "", "type": "lecture", // "lecture"|"lab"|"tutorial": DISPLAY ONLY, never affects counting
+      "periods": 1,                // always 1 at this college (a 2-hour lab = 1 class); hidden in the UI
       "validFrom": "2026-08-03", "validTo": null
     }
   ],
@@ -166,8 +172,8 @@ New key: **`atlas.academic.v1`** (add to IDB `KEYS`, backup, migrations).
       "subjectId": "s1", "slotId": "sl1",
       "date": "2026-12-14", "start": "09:00", "end": "09:50",
       "periods": 1,
-      "status": "unmarked",        // "present"|"absent"|"cancelled"|"excused"|"unmarked"
-      "reason": null,              // optional: "late"|"missed-punch"|"sick"|"event"|"bunk"|"other"
+      "status": "unmarked",        // "present"|"absent"|"late"|"cancelled"|"excused"|"unmarked"
+      "reason": null,              // optional: "sick"|"event"|"bunk"|"other"
       "note": "", "markedAt": null, "isExtra": false,
       "updatedAt": 1765555555000
     }
@@ -197,7 +203,7 @@ Existing tasks load unchanged (`kind: "other"`, others null). Do not rename or r
 
 - **Deterministic session ids** (`date_slotId`) prevent duplicate sessions when two devices materialize the same day (matters for Phase 7 sync).
 - **Slots are versioned** with `validFrom/validTo`. Editing a timetable mid-term = close the old slot (`validTo = yesterday`) and create a new one. **Past sessions are never recomputed**, because they are materialized into `sessions` and then immutable except by explicit user edit.
-- **`periods`** exists because some colleges count a 2-hour lab as 2 attended periods.
+- **`periods`** stays in the schema for other colleges but is always 1 here: at this college every class (lecture or lab, any duration) has the same weight. Do not expose it in the UI by default.
 - **Opening balance** replaces the legacy `grades.subjects[].attendance {held, attended}` counters. Migration: for each legacy subject with `held > 0`, create an academic subject with `openingHeld/openingAttended` copied from it and set `gradesSubjectId`. Keep the legacy counters untouched (read-only mirror) so Classic mode still works; in Student mode, attendance reads only from the new model.
 
 ---
@@ -223,12 +229,15 @@ Tests: month ends, leap year, Dec→Jan, weekday of known dates, DST-safe `addDa
 
 ```js
 subjectCounts(subject, sessions) -> {
-  held, attended, absent, excused, cancelled, unmarked, pct   // pct = null when held === 0
+  held, attended, absent, late, excused, cancelled, unmarked, pct   // pct = null when held === 0
 }
 // held     = openingHeld + Σ periods of sessions with status present|absent
 //            (+ Σ periods of `unmarked` ONLY if policy.unmarkedCountsAs === "present", counted as attended too)
 // attended = openingAttended + Σ periods of present
 // cancelled and excused sessions count in neither
+// late counts per policy.latePunchCountsAs: "absent" (default) = held+1, attended+0; "present" = held+1, attended+1
+// extra/make-up classes (isExtra) count exactly like normal classes
+// theory and lab sessions of the same subject are summed into ONE count
 ```
 
 ```js
@@ -255,7 +264,7 @@ Default `unmarkedCountsAs = "excluded"`: unmarked past classes are **not** in th
 
 | Status | Rule | Message pattern |
 |--------|------|-----------------|
-| `unreachable` | `canSkipRemaining < 0` (when term end known) | "Even attending every remaining class, you'll end at X%. Talk to your faculty/department about condonation." |
+| `unreachable` | `canSkipRemaining < 0` (when term end known) | "Even attending every remaining class, you'll end at X%. Talk to your faculty/department about condonation. Severe medical cases may be reviewed down to 70% by the university; Atlas still plans against 75%." |
 | `below` | `pct < T` but reachable | "Attend the next N classes in a row to get back to T%." |
 | `edge` | `0 <= margin <= safetyBuffer` | "Right at the edge. N more absences max." |
 | `safe` | margin > buffer | "You can miss N more and stay above T%." |
@@ -277,7 +286,8 @@ Default `unmarkedCountsAs = "excluded"`: unmarked past classes are **not** in th
 5. Fractional cases where `T*held` is an integer (float epsilon).
 6. `canSkipRemaining` negative → `unreachable`; exactly 0 → `edge`.
 7. Opening balance plus sessions combine correctly; `periods: 2` counts double.
-8. `cancelled` and `excused` change nothing; `unmarked` follows the policy setting.
+8. `cancelled` and `excused` change nothing; `unmarked` follows the policy setting; `late` follows `latePunchCountsAs`.
+8b. A subject with 10 lecture + 4 lab sessions yields one combined count; a lab session counts as 1 class. Converting a `late` session to `present` raises attended by 1 and leaves held unchanged. Extra/make-up classes count.
 9. 74.96% displays as 74.9 and status `below`.
 10. `materialize`: idempotent (run twice → same), skips holidays, does not create sessions before `trackingStartsOn` or after today, catches up multi-day gaps, never overwrites a marked session.
 11. Slot versioning: closing a slot and adding a new one does not change past sessions.
@@ -333,7 +343,7 @@ This is the most important UX in the product. If setup is painful, nobody gets t
 1. **Welcome / name** (reuse the existing login screen; do not add a second name prompt).
 2. **Have a share link?** Paste field. If a valid link/code is pasted, jump to the import preview (Phase 5 builds this; in Phase 2 show a disabled "coming soon" paste box or hide the step).
 3. **Term & rules:** term label, start date, end date, holidays (add/remove list), attendance threshold (default 75), scope (per subject / overall / both), punch window (default 10).
-4. **Subjects:** quick-add rows (name, optional code, kind theory/lab/tutorial, credits). Color auto-assigned from a palette.
+4. **Subjects:** quick-add rows (name, optional code, credits). Color auto-assigned. No theory/lab split: one subject, one combined percentage. A subject may have lecture and lab slots.
 5. **Timetable:** weekly editor (see below).
 6. **Your numbers from the portal:** per subject, two number inputs "Classes held so far" and "Classes you attended" with helper text "Copy these from the university portal." Validate `attended <= held`. Show the computed percentage live as the student types ("22 of 28 = 78.6%. Does this match the portal?"), because a typo here poisons every projection. Skippable (treated as 0/0) with a warning that projections will be inaccurate.
 7. **Tracking starts:** default = today; show "Atlas will track classes from [date] onwards. Earlier classes are covered by the numbers you entered."
@@ -341,7 +351,7 @@ This is the most important UX in the product. If setup is painful, nobody gets t
 
 **Timetable editor (`timetable-ui.js`)**
 - Mobile-first: day tabs Mon–Sat (Sun optional), list of slots for the chosen day sorted by start time.
-- Add/edit slot sheet: subject (select), start, end, room (optional), periods (1/2), validate end > start and no overlap with another slot the same day (warn, don't block).
+- Add/edit slot sheet: subject (select), class type (Lecture / Lab / Tutorial, display only), start, end, room (optional), validate end > start and no overlap with another slot the same day (warn, don't block).
 - Actions: copy day to other days, delete slot (confirm with Undo toast), "Make a change from today" which closes the old slot and creates a new one (versioning per §4.2) so history stays intact.
 - Week overview grid on wide screens.
 - Term/holiday editor and policy editor in the same place (Timetable view has a "Term & rules" section).
@@ -383,7 +393,7 @@ This is the most important UX in the product. If setup is painful, nobody gets t
 
 **Behavior**
 - **Punch window:** between `start` and `start + punchWindowMin` show a live countdown; after it closes show "Punch window closed". Before start show "Starts in N min". Use `setInterval` at 1s only while the Today view is visible and a class is within ±15 min; otherwise 30s.
-- **Marking:** one tap sets status with a toast + Undo (5s). Secondary menu on a session: Cancelled, Excused (medical), "Late — marked absent by punch rule" (sets `status: "absent"`, `reason: "late"`), add note, reset to unmarked.
+- **Marking:** one tap sets status with a toast + Undo (5s). Secondary menu on a session: Cancelled, **Late punch** (sets `status: "late"`; shows "Ask your teacher to mark you present"), add note, reset to unmarked. "Excused" appears only if `policy.allowExcused` is on. When a late class is later fixed by the teacher, the student taps **"Teacher marked me present"** (→ `present`). A chip "N late punches pending" shows on Today and Attendance until resolved.
 - **Day-end prompt:** after the last class of the day, a banner "Attended all N classes today?" → **Yes (mark all present)** / **Review**. Never auto-mark.
 - **Catch-up:** if past unmarked sessions exist, show a **Catch-up sheet** listing them grouped by day with bulk "all present" per day.
 - **Extra class:** "Add extra class" (makeup/swapped timetable) → one-off session with `isExtra: true`.
@@ -437,8 +447,8 @@ This is the most important UX in the product. If setup is painful, nobody gets t
   "term": {"label":"","startsOn":"","endsOn":""},
   "holidays": [{"date":"","label":""}],
   "policy": {"thresholdPct":75,"scope":"subject","punchWindowMin":10},
-  "subjects": [{"ref":"a","code":"","name":"","kind":"theory","credits":4,"color":"#..."}],
-  "slots": [{"subjectRef":"a","weekday":0,"start":"09:00","end":"09:50","room":"","periods":1}] }
+  "subjects": [{"ref":"a","code":"","name":"","credits":4,"color":"#..."}],
+  "slots": [{"subjectRef":"a","weekday":0,"start":"09:00","end":"09:50","room":"","type":"lecture"}] }
 ```
   **Never include personal data** (no name, no attendance numbers, no tasks).
 - Encode: JSON → (gzip via `CompressionStream` if available, else raw) → base64url → link `https://zeditya.github.io/atlas/#share=<c|r>.<payload>` where `c`=compressed, `r`=raw. Provide **Copy link** and **Share** (`navigator.share` when available, e.g. WhatsApp) buttons.
@@ -591,7 +601,7 @@ Portal scraping or credentials of any kind; native apps; social/collaboration; p
 
 ## 11. Things only the owner can do (agent: ask for these, do not invent)
 
-1. **PREREQUISITE FOR PHASE 1 (not parallel work; every engine output depends on it). Confirm the college's attendance rules, in writing from the department if possible:** is the 75% per subject or overall? Are theory and lab counted separately? Is there medical/condonation relief, and how is it recorded? How are late punches and make-up classes treated? Put the answers in `policy.notes` defaults and adjust §5 if they differ.
+1. **RESOLVED by owner on 2026-12-12 (see `docs/COLLEGE_RULES.md`; still worth confirming in writing from the department).** Original question: is the 75% per subject or overall? Are theory and lab counted separately? Is there medical/condonation relief, and how is it recorded? How are late punches and make-up classes treated? Put the answers in `policy.notes` defaults and adjust §5 if they differ.
 2. **Provide real data for testing:** his own timetable, his portal attendance numbers per subject, the semester start/end and holiday dates.
 3. **Create the Supabase project** (Phase 7) and supply URL and anon key.
 4. **Run the pilot** with classmates (Phase 5 protocol) and report findings.
