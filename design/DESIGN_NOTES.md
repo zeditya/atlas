@@ -66,8 +66,9 @@ All pairs were measured against their rendered surface using WCAG relative lumin
 | `--st-accent-text` on `--st-surface` | `#0062CC` | `#FFFFFF` | **5.80 : 1** | AA |
 | `--st-safe` on `--st-surface` | `#1B7F37` | `#FFFFFF` | **5.08 : 1** | AA |
 | `--st-safe` on `--st-safe-bg` (`rgba(..., 0.08)`) | `#1B7F37` | `#EDF5EF` | **4.54 : 1** | AA |
-| `--st-edge` on `--st-surface` | `#9A5B00` | `#FFFFFF` | **5.43 : 1** | AA |
-| `--st-edge` on `--st-edge-bg` (`rgba(..., 0.12)`) | `#9A5B00` | `#F3EBE0` | **4.59 : 1** | AA |
+| `--st-edge` on `--st-surface` (`edge` / `late` outline) | `#9A5B00` | `#FFFFFF` | **5.43 : 1** | AA |
+| `--st-edge` on `--st-bg` (`late` outline outer) | `#9A5B00` | `#F5F5F7` | **4.98 : 1** | AA |
+| `--st-edge` on `--st-edge-bg` (`edge` / `late` badge) | `#9A5B00` | `#F3EBE0` | **4.59 : 1** | AA |
 | `--st-below` on `--st-surface` | `#C4281C` | `#FFFFFF` | **5.73 : 1** | AA |
 | `--st-below` on `--st-below-bg` (`rgba(..., 0.12)`) | `#C4281C` | `#F8E5E4` | **4.72 : 1** | AA |
 | `--st-nodata` on `--st-surface` | `#6B6B73` | `#FFFFFF` | **5.28 : 1** | AA |
@@ -86,8 +87,9 @@ All pairs were measured against their rendered surface using WCAG relative lumin
 | `--st-accent-text` on `--st-surface` | `#4DA3FF` | `#1C1C1E` | **6.48 : 1** | AA |
 | `--st-safe` on `--st-surface` | `#34C759` | `#1C1C1E` | **7.66 : 1** | AA / AAA |
 | `--st-safe` on `--st-safe-bg` (`rgba(..., 0.14)`) | `#34C759` | `#1F3426` | **6.00 : 1** | AA |
-| `--st-edge` on `--st-surface` | `#FFB020` | `#1C1C1E` | **9.30 : 1** | AA / AAA |
-| `--st-edge` on `--st-edge-bg` (`rgba(..., 0.14)`) | `#FFB020` | `#3C311E` | **6.96 : 1** | AA |
+| `--st-edge` on `--st-surface` (`edge` / `late` outline) | `#FFB020` | `#1C1C1E` | **9.30 : 1** | AA / AAA |
+| `--st-edge` on `--st-bg` (`late` outline outer) | `#FFB020` | `#000000` | **11.48 : 1** | AA / AAA |
+| `--st-edge` on `--st-edge-bg` (`edge` / `late` badge) | `#FFB020` | `#3C311E` | **6.96 : 1** | AA |
 | `--st-below` on `--st-surface` | `#FF6B61` | `#1C1C1E` | **6.10 : 1** | AA |
 | `--st-below` on `--st-below-bg` (`rgba(..., 0.14)`) | `#FF6B61` | `#3C2727` | **4.98 : 1** | AA |
 | `--st-nodata` on `--st-surface` | `#98989F` | `#1C1C1E` | **5.94 : 1** | AA |
