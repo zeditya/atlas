@@ -245,6 +245,16 @@ Seeded click-through tests for the remaining untested flows, plus the roadmap §
 - **Focus mode on mobile checked** (390px screenshot): timer, controls, and distraction parking all fit with no overflow; no changes needed
 - **Verified:** 37 + 35 + 47 harness cases (new month-grid and rich-render tests), syntax checks, ID audit, screenshots of the month view (today circled, correct dots), mobile focus mode, and the Notes panel with its new button. SW cache `atlas-v52-1`
 
+### v5.3.0 — Flow test battery: rename, rebalance, plan, light visuals (Dec 12, 2026)
+Seeded click-throughs for the remaining untested flows, with small fixes where the tests exposed them:
+- **Section rename verified end-to-end** (rename Study → Studies: panel title, task chips, and counts all update). The same screenshot exposed two stale details: the section's add-task placeholder still said the old name (now updated in place with the title), and titles truncated in half-width panels (count now wraps below the title, from v5.1.0)
+- **Rebalance verified:** with an overloaded day (fresh 90-minute task, capacity forced to 10 in-memory), the rebalance bar appears, the load chip reads "2h 0m · Over", clicking Rebalance bumps the task out of today (`scheduledFor=null`) with an undo toast — and the orb correctly switched to its overloaded orange state. (The first attempt with seeded data could not trigger it: seeded tasks carry huge recorded focus, so remaining estimates are ~0 — a test-design issue, not an app bug)
+- **Plan my day verified:** proposal box opens with planned candidates (badge-proven `proposalHidden=false` after click; the screenshot itself raced the smooth scroll)
+- **Light-mode visuals checked:** month calendar (dots and today circle correct on cream), chat drawer (cream surface, blue user bubbles with white text, correct local answer: due-today list now excludes completed tasks after a fix — it previously listed the finished Morning pages task as planned)
+- **Chat answer fix:** "Planned for today" in local answers now filters out completed tasks
+- Test-harness notes for the record: synthetic rename clicks in headless Firefox make fixed-position badges vanish (compositor artifact around `focus()`; badge-only and query-only variants render fine, and the rename itself verifies visually). The flows therefore verify by screenshot of the result rather than badge after focus-triggering clicks
+- **Verified:** syntax checks, 37 + 35 + 47 harness cases, ID audit, screenshots (light month, light chat, rebalance badge, renamed Studies panel). SW cache `atlas-v53-1`
+
 ## Backlog
 - [~] Rich text notes per task (markdown-lite shipped in v5.2.0: Bold/Italic/List toolbar + safe preview, plain text storage; full block editor not planned)
 - [x] AI chat panel with local history (v4.7.0: Ask Atlas, on-device answers by default, optional user endpoint, `atlas.chat.v1` in backups)

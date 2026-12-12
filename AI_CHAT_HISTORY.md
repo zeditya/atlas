@@ -286,6 +286,17 @@ Rebuilt `index.html` as **Atlas v3.0.0** (~3000 lines, zero dependencies, single
 - **Verified:** syntax checks on all script blocks + `sw.js` (cache `atlas-v51-1`), 25 + 35 + 47 harness cases, ID audit, screenshots for each flow. Logged here and in PROGRESS.md, committed and pushed per the standing workflow
 **Next steps:** Keep going: month calendar view in Upcoming, rich-text task notes, focus-mode small-screen polish, and whatever the next seeded sweep surfaces.
 
+## Session 26 (Dec 12, 2026)
+**User:** keep going
+
+**Assistant:** Ran the remaining seeded flow tests and shipped **v5.3.0**:
+- **Section rename verified visually:** driving `startRenameSection` + Enter renames Study to Studies with panel title, task chips, and counts all updating. Two small bugs fixed along the way: the add-task placeholder kept the old name after a rename (now updated in place), and titles truncated in half-width panels (count wraps below, from v5.1.0). Note for future QA: synthetic rename clicks in headless Firefox make fixed-position test badges vanish (isolated via badge-only and query-only controls, which render fine; the rename itself is correct in screenshots), so focus-triggering flows verify by screenshot of the result instead
+- **Rebalance verified:** first attempt could not trigger it because seeded tasks carry more recorded focus than their estimates (remaining ≈ 0). With a fresh 90-minute today task and capacity forced to 10, the bar appears, the chip reads "2h 0m · Over", Rebalance bumps the task out (`scheduledFor=null`) with an undo toast, and the orb switches to its overloaded state — all badge/screenshot-verified
+- **Plan my day verified:** the proposal box opens on click (badge-proven); its screenshot races the smooth scroll, same timing artifact seen before
+- **Light-mode month + chat verified:** month grid dots and today circle read correctly on cream; chat drawer is cream with blue user bubbles and a correct local answer. That answer exposed one bug: "Planned for today" listed already-completed tasks — `localAnswer` now filters to open tasks
+- **Verified:** syntax checks on all script blocks + `sw.js` (cache `atlas-v53-1`), 37 + 35 + 47 harness cases passing, ID audit clean, screenshots for light month, light chat, renamed section, and the rebalance badge. Logged here and in PROGRESS.md, committed and pushed per the standing workflow
+**Next steps:** Keep going: remaining backlog is V4 cloud sync (blocked on the user's backend credentials), V9 collaboration (skipped per the roadmap's own rule), and continued seeded sweeps — timer natural completion, section delete/undo, and import with a real generated file download.
+
 ## Session 25 (Dec 11, 2026)
 **User:** yeah
 

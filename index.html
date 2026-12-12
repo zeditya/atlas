@@ -3815,6 +3815,8 @@
           panel.setAttribute("aria-label", sec.name + " section");
           const titleEl = panel.querySelector("[data-sec-title]");
           if (titleEl) titleEl.textContent = sec.name;
+          const secInput = panel.querySelector("[data-sec-input]");
+          if (secInput) { secInput.placeholder = `Add a task to ${sec.name}…`; secInput.setAttribute("aria-label", `New task in ${sec.name}`); }
           const small = panel.querySelector(".sec-count");
           if (small) small.textContent = `${pr.done}/${pr.total} done${pr.total ? " · " + pr.pct + "%" : ""}`;
           const toggleBtn = panel.querySelector('[data-act="sec-toggle"]');
@@ -5050,7 +5052,7 @@
       }
       if (/due today|today/.test(s)) {
         const dueToday = tasks.filter(t => !t.done && dueDateValue(t) !== null && dayKey(new Date(dueDateValue(t))) === tk);
-        const planned = todayTasks();
+        const planned = todayTasks().filter(t => !t.done);
         if (!dueToday.length && !planned.length) return "Nothing is due today and nothing is planned. A blank canvas, if you want one.";
         return `Due today: ${dueToday.length ? names(dueToday) : "nothing"}. Planned for today: ${planned.length ? names(planned) : "nothing yet"}.`;
       }
