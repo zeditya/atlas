@@ -46,6 +46,18 @@ function atLeast(att, held, Tpct) { return att * 100 >= Tpct * held; }
   assert.strictEqual(atLeast(30, 41, 75), false, "5th absence drops below");
 }
 
+/* Competitor cross-check (docs/COMPETITOR_ANALYSIS.md §2): six observed
+   margins from a third-party tracker, recomputed independently here. */
+{
+  const cases = [[46, 58, 3], [61, 77, 4], [28, 31, 6], [31, 40, 1], [41, 54, 0], [35, 45, 1]];
+  for (const [att, held, miss] of cases) {
+    assert.strictEqual(proj(held, att).p.marginNowRaw, miss, att + "/" + held + " can miss " + miss);
+    assert.strictEqual(atLeast(att, held + miss, 75), true, att + "/" + held + " survives " + miss + " absences");
+    assert.strictEqual(atLeast(att, held + miss + 1, 75), false, att + "/" + held + " fails at " + (miss + 1) + " absences");
+  }
+  assert.strictEqual(proj(54, 41).p.status, "edge", "41/54 sits at the baseline (margin 0)");
+}
+
 /* #3: held=0 -> nodata, no NaN anywhere */
 {
   const { c, p } = proj(0, 0);

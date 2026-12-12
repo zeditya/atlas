@@ -61,6 +61,13 @@ function selfCheck() {
   row("1874/2500 = 74.96% @75%", "displays 74.9, below", "displays " + near.counts.displayPct + ", " + near.proj.status,
     near.counts.displayPct === 74.9 && near.proj.status === "below");
 
+  /* Competitor cross-check (docs/COMPETITOR_ANALYSIS.md §2): six margins
+     observed on a third-party tracker; computed independently by Atlas. */
+  for (const [att, held, miss] of [[46, 58, 3], [61, 77, 4], [28, 31, 6], [31, 40, 1], [41, 54, 0], [35, 45, 1]]) {
+    const cp = project(att, held, 75, undefined).proj;
+    row(att + "/" + held + " @75% (competitor)", "can miss " + miss, "can miss " + cp.marginNowRaw, cp.marginNowRaw === miss);
+  }
+
   console.log("Self-check:");
   const w = Math.max(...rows.map(r => r.label.length));
   let allOk = true;
