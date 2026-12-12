@@ -1031,6 +1031,62 @@
     .chat-form input { flex: 1; min-width: 0; height: 42px; border-radius: 12px; padding: 0 14px; background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text); font-family: var(--sans); font-size: 13.5px; outline: none; }
     .chat-form input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
 
+    /* Grades and attendance */
+    .grades-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; position: relative; z-index: 1; }
+    .grade-stat { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; }
+    .grade-stat span { font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-faint); display: block; }
+    .grade-stat strong { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; display: block; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .grade-add { display: flex; gap: 10px; margin-bottom: 18px; position: relative; z-index: 1; flex-wrap: wrap; }
+    .grade-add input[type="text"] { flex: 1; min-width: 180px; }
+    .grade-add input[type="number"] { width: 92px; }
+    .grade-add input { height: 46px; border-radius: 12px; padding: 0 14px; background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text); font-family: var(--sans); font-size: 14px; outline: none; }
+    .grade-add input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+    .grade-card { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; position: relative; z-index: 1; }
+    .grade-card-head { display: flex; align-items: center; gap: 10px; }
+    .grade-name { flex: 1; min-width: 0; background: transparent; border: none; color: var(--text); font-family: var(--sans); font-size: 18px; font-weight: 800; letter-spacing: -0.01em; outline: none; padding: 4px 2px; border-bottom: 2px solid transparent; }
+    .grade-name:focus { border-bottom-color: var(--gold); }
+    .grade-letter { font-size: 22px; font-weight: 800; color: var(--gold-2); min-width: 46px; text-align: center; }
+    .grade-meta-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+    .grade-field input { width: 96px; }
+    .grade-stats-line { font-size: 13px; color: var(--text-dim); margin-top: 12px; line-height: 1.6; }
+    .grade-stats-line strong { color: var(--text); }
+    .grade-att { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 14px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--surface-subtle); border: 1px solid var(--border); }
+    .att-group { display: flex; align-items: center; gap: 8px; }
+    .att-label { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint); }
+    .att-btn { width: 40px; padding: 0; font-size: 16px; }
+    .att-val { font-weight: 800; min-width: 36px; text-align: center; font-variant-numeric: tabular-nums; }
+    .att-msg { margin-left: auto; font-size: 13px; color: var(--text-dim); }
+    .att-msg.warn { color: #f0a3a3; }
+    .grade-comps { display: grid; gap: 8px; margin-top: 14px; }
+    .grade-comp-head, .grade-comp { display: grid; grid-template-columns: 1fr 72px 14px 72px 14px 40px; gap: 8px; align-items: center; }
+    .grade-comp-head span { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint); }
+    .grade-comp input { height: 40px; border-radius: 10px; padding: 0 10px; background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text); font-family: var(--sans); font-size: 13.5px; outline: none; min-width: 0; width: 100%; }
+    .grade-comp input:focus { border-color: var(--gold); }
+    .grade-pct { color: var(--text-faint); font-size: 12px; text-align: center; }
+    .grade-add-comp { margin-top: 12px; }
+    @media (max-width: 640px) {
+      .grade-comp-head, .grade-comp { grid-template-columns: 1fr 60px 12px 60px 12px 40px; }
+      .grades-summary { gap: 8px; }
+      .grade-stat strong { font-size: 20px; }
+    }
+
+    /* Semesters + attendance chips */
+    .sem-strip { display: grid; gap: 8px; margin-bottom: 16px; position: relative; z-index: 1; }
+    .sem-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-subtle); }
+    .sem-row.active { border-color: var(--gold); }
+    .sem-label-input { flex: 1; min-width: 140px; background: transparent; border: none; border-bottom: 2px solid transparent; color: var(--text); font-family: var(--sans); font-size: 15px; font-weight: 700; outline: none; padding: 3px 2px; }
+    .sem-label-input:focus { border-bottom-color: var(--gold); }
+    .sem-chip { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: var(--gold-soft); color: var(--gold-2); }
+    .sem-row.completed .sem-chip { background: var(--surface-hover); color: var(--text-dim); }
+    .sem-decl { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-faint); }
+    .sem-decl input { width: 64px; height: 34px; border-radius: 9px; padding: 0 8px; background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text); font-family: var(--sans); font-size: 13px; outline: none; }
+    .sem-decl input:focus { border-color: var(--gold); }
+    .sem-count { font-size: 12.5px; color: var(--text-faint); }
+    .grade-archived { margin-top: 6px; }
+    .grade-arch-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; color: var(--text-dim); padding: 8px 2px; border-bottom: 1px solid var(--border); }
+    .grade-arch-row strong { color: var(--text); }
+    .att-msg.mid { color: var(--gold-2); }
+
     /* Kanban board */
     .board-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; position: relative; z-index: 1; align-items: start; }
     .kb-col { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 18px; padding: 14px; min-height: 170px; transition: border-color 0.2s, box-shadow 0.2s; }
@@ -1478,6 +1534,112 @@
       0%, 100% { text-shadow: 0 0 0 transparent; }
       50% { text-shadow: 0 0 42px var(--gold-soft); }
     }
+
+    /* ---------- Running timer halo & soundscape visualizer ---------- */
+    .ring-halo {
+      position: absolute; inset: -14px; border-radius: 50%; pointer-events: none; opacity: 0;
+      background: conic-gradient(from 0deg, transparent 0deg, color-mix(in srgb, var(--gold) 28%, transparent) 60deg, transparent 130deg, color-mix(in srgb, var(--violet) 22%, transparent) 230deg, transparent 310deg);
+      filter: blur(18px); transition: opacity 0.5s var(--ease-out);
+      animation: spin 12s linear infinite;
+    }
+    .ring-wrap.running .ring-halo { opacity: 1; }
+
+    .sound-bar {
+      display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+      margin-top: 16px; position: relative; z-index: 1;
+    }
+    .sound-pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text-dim);
+      font-family: var(--sans); transition: all 0.2s var(--ease-out);
+    }
+    .sound-pill:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-hover); }
+    .sound-pill.active {
+      background: var(--gold-soft); color: var(--gold-2);
+      border-color: color-mix(in srgb, var(--gold) 50%, transparent);
+    }
+    .sound-wave {
+      display: inline-flex; align-items: center; gap: 2.5px; height: 16px; padding: 0 6px;
+      opacity: 0.35; transition: opacity 0.25s;
+    }
+    .sound-wave.playing { opacity: 1; }
+    .sound-wave i {
+      display: block; width: 2.5px; height: 4px; border-radius: 999px;
+      background: var(--gold-2); transition: height 0.2s;
+    }
+    .sound-wave.playing i { animation: wave-eq 1.1s ease-in-out infinite alternate; animation-delay: calc(var(--wi, 0) * 120ms); }
+    @keyframes wave-eq {
+      0% { height: 4px; opacity: 0.55; }
+      100% { height: 15px; opacity: 1; }
+    }
+
+    /* ---------- Focus Mode bespoke atmospheric canvas ---------- */
+    .focus-mode { overflow: hidden; }
+    .focus-mode::before {
+      content: ""; position: absolute; inset: -6%; z-index: 0; pointer-events: none;
+      background: url("assets/ambient-silk.jpg") center / cover no-repeat;
+      opacity: 0.42; filter: saturate(1.1);
+      animation: silk-drift 36s ease-in-out infinite alternate;
+    }
+    .focus-mode::after {
+      content: ""; position: absolute; width: min(560px, 85vw); height: min(560px, 85vw);
+      left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 0; pointer-events: none;
+      background: url("assets/atlas-crest.jpg") center / contain no-repeat;
+      mix-blend-mode: screen; opacity: 0.10;
+      animation: crest-spin 90s linear infinite;
+    }
+    :root[data-mode="light"] .focus-mode::before { opacity: 0.08; }
+    :root[data-mode="light"] .focus-mode::after { opacity: 0.06; mix-blend-mode: multiply; filter: invert(1); }
+    .fm-inner { position: relative; z-index: 1; }
+    @keyframes silk-drift {
+      from { transform: scale(1) translate3d(0, 0, 0); }
+      to { transform: scale(1.08) translate3d(-1.5%, 1.5%, 0); }
+    }
+    @keyframes crest-spin {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* ---------- Multi-shape celebration particles ---------- */
+    .particle { border-radius: 3px; }
+    @keyframes particle-fly {
+      to { transform: translate(var(--tx), var(--ty)) rotate(var(--rot, 180deg)) scale(0.15); opacity: 0; }
+    }
+
+    /* ---------- Keyboard shortcuts modal ---------- */
+    .shortcuts-modal {
+      position: fixed; inset: 0; z-index: 140; display: none;
+      align-items: center; justify-content: center; padding: 20px;
+      background: rgba(5, 6, 10, 0.68); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .shortcuts-modal.open { display: flex; }
+    .shortcuts-card {
+      width: min(480px, 100%); border-radius: 24px; padding: 26px 28px;
+      background: linear-gradient(180deg, #171923, #0e1017);
+      border: 1px solid var(--border-strong); box-shadow: 0 36px 84px rgba(0, 0, 0, 0.72);
+      animation: card-in 0.25s var(--ease-out) both;
+    }
+    :root[data-mode="light"] .shortcuts-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 244, 236, 0.97));
+    }
+    .shortcuts-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .shortcuts-head h2 { font-family: var(--serif); font-size: 22px; font-weight: 560; }
+    .shortcut-grid { display: grid; gap: 8px; }
+    .shortcut-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 9px 12px; border-radius: 12px; background: var(--surface-subtle); border: 1px solid var(--border);
+      font-size: 13.5px; color: var(--text-dim); font-weight: 500;
+    }
+    .shortcut-row kbd {
+      font-family: var(--sans); font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 7px;
+      background: var(--surface-hover); border: 1px solid var(--border-strong); border-bottom-width: 2px;
+      color: var(--gold-2); letter-spacing: 0.04em;
+    }
+    .footer-btn {
+      background: none; border: none; color: var(--text-dim); font-family: var(--sans); font-size: 12px;
+      font-weight: 600; cursor: pointer; padding: 2px 6px; border-radius: 6px; transition: color 0.2s, background 0.2s;
+    }
+    .footer-btn:hover { color: var(--gold-2); background: var(--surface-subtle); }
   </style>
 </head>
 <body>
@@ -1492,6 +1654,7 @@
         <a href="#view-inbox" data-view="inbox">Inbox</a>
         <a href="#view-upcoming" data-view="upcoming">Upcoming</a>
         <a href="#view-board" data-view="board">Board</a>
+        <a href="#view-grades" data-view="grades">Grades</a>
         <a href="#sections-wrap" data-view="sections">Sections</a>
       </nav>
       <div class="topbar-right glass-pill">
@@ -1651,6 +1814,7 @@
             <button type="button" class="btn btn-ghost btn-sm" id="btn-custom">Set</button>
           </div>
           <div class="ring-wrap" id="ring-wrap">
+            <div class="ring-halo" aria-hidden="true"></div>
             <svg width="248" height="248" viewBox="0 0 248 248" aria-hidden="true">
               <defs>
                 <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1672,6 +1836,13 @@
             <button type="button" class="btn btn-ghost" id="btn-reset">Reset</button>
             <button type="button" class="btn btn-ghost" id="btn-end" hidden>End session</button>
             <button type="button" class="btn btn-ghost" id="btn-fullscreen" title="Open fullscreen focus">Focus mode</button>
+          </div>
+          <div class="sound-bar" id="sound-bar" role="group" aria-label="Ambient soundscape">
+            <span class="sound-wave" id="sound-wave" aria-hidden="true"><i style="--wi:0"></i><i style="--wi:1"></i><i style="--wi:2"></i><i style="--wi:3"></i><i style="--wi:4"></i><i style="--wi:5"></i><i style="--wi:6"></i></span>
+            <button type="button" class="sound-pill active" data-sound="off">Silent</button>
+            <button type="button" class="sound-pill" data-sound="rain">Rain</button>
+            <button type="button" class="sound-pill" data-sound="brown">Brown</button>
+            <button type="button" class="sound-pill" data-sound="drone">Drone</button>
           </div>
           <form class="park-row" id="park-form">
             <input type="text" id="park-input" placeholder="Park a distraction…" maxlength="160" aria-label="Park a distraction" autocomplete="off">
@@ -1814,8 +1985,23 @@
       <div class="board-cols" id="board-cols"></div>
     </section>
 
+    <!-- Grades -->
+    <section class="panel spot rise view-page" id="view-grades" hidden aria-label="Grades" tabindex="-1">
+      <div class="panel-head">
+        <div class="panel-title"><span class="pdot sage"></span>Grades <span class="task-count" id="grades-count"></span></div>
+      </div>
+      <div id="sem-strip"></div>
+      <div class="grades-summary" id="grades-summary"></div>
+      <form id="grade-form" class="grade-add">
+        <input type="text" id="grade-subject-name" placeholder="Subject name, e.g. Data Structures" maxlength="60" required autocomplete="off" aria-label="Subject name">
+        <input type="number" id="grade-subject-credits" min="0.5" max="30" step="0.5" value="4" aria-label="Credits">
+        <button type="submit" class="btn btn-primary">Add subject</button>
+      </form>
+      <div id="grades-list"></div>
+    </section>
+
     <footer>
-      Atlas · <kbd>/</kbd> new task
+      Atlas · <kbd>/</kbd> new task · <button type="button" class="footer-btn" id="btn-shortcuts">Shortcuts <kbd>?</kbd></button>
     </footer>
   </main>
 
@@ -1831,6 +2017,7 @@
     <button type="button" class="fab" data-action="capture" aria-label="Quick capture">+</button>
     <button type="button" data-action="focus-go">Focus</button>
     <button type="button" data-view="board">Board</button>
+    <button type="button" data-view="grades">Grades</button>
   </nav>
 
   <div class="palette" id="palette">
@@ -1880,12 +2067,39 @@
         <button type="button" class="btn btn-primary" id="fm-toggle">Pause</button>
         <button type="button" class="btn btn-ghost" id="fm-end">End session</button>
       </div>
+      <div class="sound-bar" id="fm-sound-bar" role="group" aria-label="Ambient soundscape">
+        <span class="sound-wave" id="fm-sound-wave" aria-hidden="true"><i style="--wi:0"></i><i style="--wi:1"></i><i style="--wi:2"></i><i style="--wi:3"></i><i style="--wi:4"></i><i style="--wi:5"></i><i style="--wi:6"></i></span>
+        <button type="button" class="sound-pill active" data-sound="off">Silent</button>
+        <button type="button" class="sound-pill" data-sound="rain">Rain</button>
+        <button type="button" class="sound-pill" data-sound="brown">Brown</button>
+        <button type="button" class="sound-pill" data-sound="drone">Drone</button>
+      </div>
       <form class="fm-park" id="fm-park-form">
         <input type="text" id="fm-park-input" placeholder="Park a thought, stay here…" maxlength="160" aria-label="Park a thought" autocomplete="off">
         <button type="submit" class="btn btn-ghost btn-sm">Park</button>
       </form>
       <div class="park-list" id="fm-park-list" hidden></div>
       <p class="fm-hint">Esc exits · Parked thoughts are saved, not forgotten</p>
+    </div>
+  </div>
+
+  <div class="shortcuts-modal" id="shortcuts-modal" aria-hidden="true">
+    <div class="shortcuts-card" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+      <div class="shortcuts-head">
+        <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+        <button type="button" class="icon-btn" id="btn-shortcuts-close" aria-label="Close shortcuts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="shortcut-grid">
+        <div class="shortcut-row"><span>Command palette</span><kbd>⌘ / Ctrl + K</kbd></div>
+        <div class="shortcut-row"><span>Quick capture task</span><kbd>/</kbd></div>
+        <div class="shortcut-row"><span>New task</span><kbd>N</kbd></div>
+        <div class="shortcut-row"><span>Jump to Focus timer</span><kbd>F</kbd></div>
+        <div class="shortcut-row"><span>Today view</span><kbd>T</kbd></div>
+        <div class="shortcut-row"><span>Inbox view</span><kbd>I</kbd></div>
+        <div class="shortcut-row"><span>Sections</span><kbd>P</kbd></div>
+        <div class="shortcut-row"><span>Keyboard shortcuts</span><kbd>?</kbd></div>
+        <div class="shortcut-row"><span>Close modal or drawer</span><kbd>Esc</kbd></div>
+      </div>
     </div>
   </div>
 
@@ -2044,17 +2258,32 @@
       requestAnimationFrame(step);
     }
 
+    function themePalette() {
+      const cs = getComputedStyle(document.documentElement);
+      return [
+        cs.getPropertyValue("--gold-2").trim() || "#f0d7a2",
+        cs.getPropertyValue("--gold").trim() || "#d6b16a",
+        cs.getPropertyValue("--sage").trim() || "#4ade80",
+        cs.getPropertyValue("--violet").trim() || "#9b8cf0"
+      ];
+    }
+
     function burst(x, y, colors, count) {
-      if (REDUCED) return;
-      for (let i = 0; i < (count || 14); i++) {
+      if (REDUCED || document.body.classList.contains("reduce-app")) return;
+      const pal = (colors && colors.length) ? colors : themePalette();
+      for (let i = 0; i < (count || 16); i++) {
         const p = document.createElement("span");
         p.className = "particle";
         const angle = Math.random() * Math.PI * 2;
-        const dist = 42 + Math.random() * 68;
+        const dist = 42 + Math.random() * 76;
+        const size = 5 + Math.random() * 5;
         p.style.left = x + "px"; p.style.top = y + "px";
-        p.style.background = colors[i % colors.length];
+        p.style.width = size + "px"; p.style.height = (i % 3 === 0 ? size * 0.6 : size) + "px";
+        p.style.borderRadius = i % 2 === 0 ? "50%" : "2px";
+        p.style.background = pal[i % pal.length];
         p.style.setProperty("--tx", Math.cos(angle) * dist + "px");
-        p.style.setProperty("--ty", Math.sin(angle) * dist - 22 + "px");
+        p.style.setProperty("--ty", Math.sin(angle) * dist - 26 + "px");
+        p.style.setProperty("--rot", (Math.random() * 360 - 180).toFixed(0) + "deg");
         document.body.appendChild(p);
         setTimeout(() => p.remove(), 800);
       }
@@ -3205,6 +3434,224 @@
       });
       elUpcomingList.innerHTML = html;
     }
+
+    /* ============ Grades and attendance (college) ============ */
+    function clampNum(v, min, max, def) { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def; }
+    function fmtGradePct(v) { return (Math.round(Number(v) * 10) / 10) + "%"; }
+    function letterFor(pct) {
+      if (pct == null || !Number.isFinite(pct)) return { letter: "—", points: null };
+      if (pct >= 90) return { letter: "O", points: 10 };
+      if (pct >= 80) return { letter: "A+", points: 9 };
+      if (pct >= 70) return { letter: "A", points: 8 };
+      if (pct >= 60) return { letter: "B+", points: 7 };
+      if (pct >= 50) return { letter: "B", points: 6 };
+      if (pct >= 40) return { letter: "C", points: 5 };
+      return { letter: "F", points: 0 };
+    }
+    function subjectStats(s) {
+      const comps = (s && s.components) || [];
+      let scoredW = 0, earned = 0, totalW = 0;
+      comps.forEach(c => {
+        const w = clampNum(c.weight, 0, 100, 0); totalW += w;
+        if (c.score != null && c.score !== "" && Number.isFinite(Number(c.score))) { scoredW += w; earned += (Number(c.score) / 100) * w; }
+      });
+      const current = scoredW > 0 ? (earned / scoredW) * 100 : null;
+      const remainingW = Math.max(0, 100 - scoredW);
+      const target = clampNum(s && s.target, 0, 100, 0);
+      let need = null;
+      if (target > 0 && remainingW > 0) need = Math.max(0, ((target - earned) / remainingW) * 100);
+      const lg = letterFor(current);
+      return { current, letter: lg.letter, points: lg.points, earned, scoredW, totalW, remainingW, projectedMin: earned, projectedMax: earned + remainingW, need, target };
+    }
+    function attendanceStatus(att) {
+      const held = Math.max(0, Math.round(Number(att && att.held) || 0));
+      const attended = Math.min(held, Math.max(0, Math.round(Number(att && att.attended) || 0)));
+      const pct = held ? Math.round((attended / held) * 1000) / 10 : null;
+      let canMiss = 0, need = 0;
+      if (held > 0) {
+        if (attended / held >= 0.75) canMiss = Math.floor((attended - 0.75 * held) / 0.75);
+        else need = Math.ceil((0.75 * held - attended) / 0.25);
+      }
+      return { held, attended, pct, canMiss: Math.max(0, canMiss), need: Math.max(0, need) };
+    }
+    function cgpaOf(subjects) {
+      let pts = 0, credits = 0, counted = 0;
+      (subjects || []).forEach(s => {
+        const st = subjectStats(s);
+        if (st.points == null) return;
+        const cr = clampNum(s.credits, 0, 30, 0);
+        pts += st.points * cr; credits += cr; counted++;
+      });
+      return { cgpa: credits ? pts / credits : null, credits, counted };
+    }
+    function loadGrades() {
+      const v = Store.read(GRADES_KEY, null) || {};
+      const rawSubs = Array.isArray(v.subjects) ? v.subjects : [];
+      const subjects = rawSubs.filter(s => s && s.id && s.name).map(s => ({
+        id: String(s.id).slice(0, 64),
+        name: String(s.name).slice(0, 60),
+        credits: clampNum(s.credits, 0.5, 30, 4),
+        target: clampNum(s.target, 0, 100, 0),
+        attendance: { held: Math.max(0, Math.round(Number(s.attendance && s.attendance.held) || 0)), attended: Math.max(0, Math.round(Number(s.attendance && s.attendance.attended) || 0)) },
+        components: (Array.isArray(s.components) ? s.components : []).filter(c => c && c.id).map(c => ({
+          id: String(c.id).slice(0, 64),
+          name: String(c.name || "Component").slice(0, 60),
+          weight: clampNum(c.weight, 0, 100, 0),
+          score: c.score == null || c.score === "" ? null : clampNum(c.score, 0, 100, null)
+        })).slice(0, 30)
+      })).filter(s => /^[A-Za-z0-9_-]+$/.test(s.id)).slice(0, 50);
+      subjects.forEach(s => { s.attendance.attended = Math.min(s.attendance.attended, s.attendance.held); });
+      return { subjects };
+    }
+    function saveGrades() { Store.write(GRADES_KEY, grades); }
+    function renderGrades() {
+      const listEl = $("#grades-list");
+      if (!listEl) return;
+      const subjects = grades.subjects || [];
+      const cg = cgpaOf(subjects);
+      const countEl = $("#grades-count");
+      if (countEl) countEl.textContent = subjects.length ? `${subjects.length} subjects` : "";
+      const sumEl = $("#grades-summary");
+      if (sumEl) sumEl.innerHTML = subjects.length ? `
+        <div class="grade-stat"><span>CGPA so far</span><strong>${cg.counted ? cg.cgpa.toFixed(2) : "—"}</strong></div>
+        <div class="grade-stat"><span>Credits counted</span><strong>${cg.credits}</strong></div>
+        <div class="grade-stat"><span>Subjects</span><strong>${subjects.length}</strong></div>` : "";
+      if (!subjects.length) {
+        listEl.innerHTML = emptyStateHtml("No subjects yet", "Add a subject, then its tests and exams with their weights. Atlas works out your current grade, CGPA, and what you need on what is left.");
+        return;
+      }
+      listEl.innerHTML = subjects.map(s => {
+        const st = subjectStats(s);
+        const att = attendanceStatus(s.attendance);
+        const currentStr = st.current == null ? "No scores yet" : `${fmtGradePct(st.current)} · ${st.letter}`;
+        let needText = "";
+        if (st.target > 0) {
+          if (st.remainingW <= 0) needText = st.earned >= st.target ? "Target secured." : "Everything is scored.";
+          else if (st.need > 100) needText = `Needs ${fmtGradePct(st.need)} on the rest for ${st.target}% — above 100, not reachable.`;
+          else needText = `Needs ${fmtGradePct(st.need)} average on the rest for ${st.target}%.`;
+        }
+        const attMsg = att.held === 0 ? "No classes logged yet."
+          : att.need > 0 ? `Attend the next ${att.need} in a row to reach 75%.`
+          : att.canMiss > 0 ? `Can miss ${att.canMiss} more and stay at or above 75%.`
+          : "Right at 75%. The next miss dips below.";
+        const compRows = (s.components || []).map(c => `
+          <div class="grade-comp">
+            <input type="text" data-grade-comp="${s.id}:${c.id}:name" value="${escapeHtml(c.name)}" maxlength="60" aria-label="Component name" placeholder="Component">
+            <input type="number" data-grade-comp="${s.id}:${c.id}:weight" value="${c.weight}" min="0" max="100" step="1" aria-label="Weight percent">
+            <span class="grade-pct">%</span>
+            <input type="number" data-grade-comp="${s.id}:${c.id}:score" value="${c.score == null ? "" : c.score}" min="0" max="100" step="0.5" placeholder="—" aria-label="Score percent">
+            <span class="grade-pct">%</span>
+            <button type="button" class="icon-btn danger" data-grade-del-comp="${s.id}:${c.id}" aria-label="Remove component"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          </div>`).join("");
+        return `<article class="grade-card" data-grade-card="${s.id}">
+          <div class="grade-card-head">
+            <input type="text" class="grade-name" data-grade-field="name" data-subject-id="${s.id}" value="${escapeHtml(s.name)}" maxlength="60" aria-label="Subject name">
+            <span class="grade-letter" aria-label="Current letter grade">${st.letter}</span>
+            <button type="button" class="icon-btn danger" data-grade-del-subject="${s.id}" aria-label="Delete ${escapeHtml(s.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          </div>
+          <div class="grade-meta-row">
+            <div class="field grade-field"><label>Credits</label><input type="number" data-grade-field="credits" data-subject-id="${s.id}" value="${s.credits}" min="0.5" max="30" step="0.5" aria-label="Credits"></div>
+            <div class="field grade-field"><label>Target % (0 = none)</label><input type="number" data-grade-field="target" data-subject-id="${s.id}" value="${s.target || ""}" min="0" max="100" step="1" placeholder="80" aria-label="Target percent"></div>
+          </div>
+          <p class="grade-stats-line">Current <strong>${currentStr}</strong> · Projected range <strong>${fmtGradePct(st.projectedMin)} – ${fmtGradePct(st.projectedMax)}</strong>${needText ? " · " + escapeHtml(needText) : ""}</p>
+          <div class="grade-att">
+            <div class="att-group"><span class="att-label">Held</span>
+              <button type="button" class="btn btn-ghost btn-sm att-btn" data-att-field="held" data-att-dir="-1" data-subject-id="${s.id}" aria-label="One fewer class held">−</button>
+              <span class="att-val">${att.held}</span>
+              <button type="button" class="btn btn-ghost btn-sm att-btn" data-att-field="held" data-att-dir="1" data-subject-id="${s.id}" aria-label="One more class held">+</button>
+            </div>
+            <div class="att-group"><span class="att-label">Attended</span>
+              <button type="button" class="btn btn-ghost btn-sm att-btn" data-att-field="attended" data-att-dir="-1" data-subject-id="${s.id}" aria-label="One fewer attended">−</button>
+              <span class="att-val">${att.attended}</span>
+              <button type="button" class="btn btn-ghost btn-sm att-btn" data-att-field="attended" data-att-dir="1" data-subject-id="${s.id}" aria-label="One more attended">+</button>
+            </div>
+            <span class="att-msg${att.need > 0 ? " warn" : ""}"><strong>${att.pct == null ? "—" : fmtGradePct(att.pct)}</strong> · ${escapeHtml(attMsg)}</span>
+          </div>
+          <div class="grade-comps">
+            <div class="grade-comp-head"><span>Component</span><span>Weight</span><span></span><span>Score</span><span></span><span></span></div>
+            ${compRows}
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm grade-add-comp" data-grade-add-comp="${s.id}">Add component</button>
+        </article>`;
+      }).join("");
+    }
+    $("#grade-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const nameInp = $("#grade-subject-name"), credInp = $("#grade-subject-credits");
+      const name = nameInp.value.trim().slice(0, 60);
+      if (!name) return;
+      if (grades.subjects.some(s => s.name.toLowerCase() === name.toLowerCase())) { showToast("That subject is already there."); return; }
+      grades.subjects.push({
+        id: uid(), name, credits: clampNum(credInp.value, 0.5, 30, 4), target: 0,
+        attendance: { held: 0, attended: 0 },
+        components: [
+          { id: uid(), name: "Internal assessment", weight: 30, score: null },
+          { id: uid(), name: "End semester exam", weight: 70, score: null }
+        ]
+      });
+      nameInp.value = "";
+      saveGrades(); renderGrades();
+      showToast(`Added ${name}.`);
+    });
+    document.addEventListener("change", e => {
+      const compInp = e.target.closest && e.target.closest("[data-grade-comp]");
+      if (compInp) {
+        const parts = compInp.dataset.gradeComp.split(":");
+        const subj = grades.subjects.find(x => x.id === parts[0]);
+        const comp = subj && subj.components.find(c => c.id === parts[1]);
+        if (!comp) return;
+        if (parts[2] === "name") comp.name = compInp.value.trim().slice(0, 60) || comp.name;
+        else if (parts[2] === "weight") comp.weight = clampNum(compInp.value, 0, 100, 0);
+        else if (parts[2] === "score") comp.score = compInp.value.trim() === "" ? null : clampNum(compInp.value, 0, 100, null);
+        saveGrades(); renderGrades();
+        return;
+      }
+      const fld = e.target.closest && e.target.closest("[data-grade-field]");
+      if (fld) {
+        const subj = grades.subjects.find(x => x.id === fld.dataset.subjectId);
+        if (!subj) return;
+        if (fld.dataset.gradeField === "name") subj.name = fld.value.trim().slice(0, 60) || subj.name;
+        else if (fld.dataset.gradeField === "credits") subj.credits = clampNum(fld.value, 0.5, 30, 4);
+        else if (fld.dataset.gradeField === "target") subj.target = clampNum(fld.value, 0, 100, 0);
+        saveGrades(); renderGrades();
+      }
+    });
+    document.addEventListener("click", e => {
+      const addC = e.target.closest && e.target.closest("[data-grade-add-comp]");
+      if (addC) {
+        const subj = grades.subjects.find(x => x.id === addC.dataset.gradeAddComp);
+        if (subj && subj.components.length < 30) { subj.components.push({ id: uid(), name: "New component", weight: 0, score: null }); saveGrades(); renderGrades(); }
+        return;
+      }
+      const delC = e.target.closest && e.target.closest("[data-grade-del-comp]");
+      if (delC) {
+        const parts = delC.dataset.gradeDelComp.split(":");
+        const subj = grades.subjects.find(x => x.id === parts[0]);
+        if (subj) { subj.components = subj.components.filter(c => c.id !== parts[1]); saveGrades(); renderGrades(); }
+        return;
+      }
+      const delS = e.target.closest && e.target.closest("[data-grade-del-subject]");
+      if (delS) {
+        const idx = grades.subjects.findIndex(x => x.id === delS.dataset.gradeDelSubject);
+        if (idx < 0) return;
+        const snap = structuredClone(grades.subjects[idx]);
+        const snapName = snap.name;
+        grades.subjects.splice(idx, 1);
+        saveGrades(); renderGrades();
+        showToast(`Removed ${snapName}.`, "Undo", () => { grades.subjects.splice(Math.min(idx, grades.subjects.length), 0, snap); saveGrades(); renderGrades(); });
+        return;
+      }
+      const step = e.target.closest && e.target.closest("[data-att-field]");
+      if (step) {
+        const subj = grades.subjects.find(x => x.id === step.dataset.subjectId);
+        if (!subj) return;
+        const dir = Number(step.dataset.attDir) || 0;
+        if (step.dataset.attField === "held") subj.attendance.held = Math.max(0, (subj.attendance.held || 0) + dir);
+        else subj.attendance.attended = Math.max(0, (subj.attendance.attended || 0) + dir);
+        subj.attendance.attended = Math.min(subj.attendance.attended, subj.attendance.held);
+        saveGrades(); renderGrades();
+      }
+    });
 
     /* ============ Kanban board ============ */
     const elBoardCols = $("#board-cols"), elBoardCount = $("#board-count");
@@ -4496,7 +4943,8 @@
       configureReflection(finished);
       syncSessionUI(); renderStats(); renderBrief(); renderAllLists(); renderInsights(); renderReflection(); updateOrbState();
       const r = elRingWrap ? elRingWrap.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
-      burst(r.left + r.width / 2, r.top + r.height / 2, ["#7cc4ff", "#0a84ff", "#30d158", "#5e5ce6"], 24);
+      burst(r.left + r.width / 2, r.top + r.height / 2, themePalette(), 26);
+      if (typeof AtlasAudio !== "undefined" && opts.natural) AtlasAudio.chime();
       showToast(finished.mode === "break" ? "Break over. Ready when you are." : (opts.natural ? "Focus complete. Session recorded." : "Session ended. Recorded."));
       notifyAtlas(finished.mode === "break" ? "Break over" : "Focus complete", finished.mode === "break" ? "Ready when you are." : "Your session is recorded.");
       renderSuggestions();
@@ -4958,8 +5406,9 @@
         return;
       }
       if (e.key === "Escape" && typing) { active.blur(); return; }
-      if (e.key === "Escape") { closePalette(); closeChat(); if (elLoginScreen.classList.contains("open")) closeLogin(); if (!$("#appearance-pop").hidden) closeAppearance(); return; }
+      if (e.key === "Escape") { closePalette(); closeChat(); closeShortcuts(); if (elLoginScreen.classList.contains("open")) closeLogin(); if (!$("#appearance-pop").hidden) closeAppearance(); return; }
       if ((e.metaKey || e.ctrlKey) && e.key === "k" && !typing) { e.preventDefault(); elPalette.classList.contains("open") ? closePalette() : openPalette(); return; }
+      if (!typing && e.key === "?") { e.preventDefault(); toggleShortcuts(); return; }
       if (!typing) {
         const map = { n: "capture", f: "focus", t: "today", p: "sections", i: "inbox" };
         if (e.key in map) { e.preventDefault(); paletteCmds.find(c => c.id === map[e.key]).run(); }
@@ -5489,6 +5938,143 @@
     if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
+    /* ============ Cursor Spotlight & 3D KPI Tilt ============ */
+    (function initSpotlightAndTilt() {
+      let raf = 0;
+      document.addEventListener("pointermove", e => {
+        if (REDUCED || document.body.classList.contains("reduce-app")) return;
+        const card = e.target.closest(".spot");
+        if (!card || raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const r = card.getBoundingClientRect();
+          const x = e.clientX - r.left, y = e.clientY - r.top;
+          card.style.setProperty("--px", x + "px");
+          card.style.setProperty("--py", y + "px");
+          if (card.classList.contains("kpi") && r.width && r.height) {
+            const rx = ((y / r.height) - 0.5) * -5;
+            const ry = ((x / r.width) - 0.5) * 5;
+            card.style.transform = `perspective(700px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+          }
+        });
+      }, { passive: true });
+      document.addEventListener("pointerout", e => {
+        const kpi = e.target.closest(".kpi");
+        if (kpi && !kpi.contains(e.relatedTarget)) kpi.style.transform = "";
+      });
+    })();
+
+    /* ============ Procedural Web Audio Soundscapes & Chime ============ */
+    const AtlasAudio = (() => {
+      let ctx = null, master = null, activeStop = null, current = "off";
+      function ensureCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+          master = ctx.createGain();
+          master.gain.value = 0.001;
+          master.connect(ctx.destination);
+        }
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+      function stopCurrent() {
+        if (activeStop) { try { activeStop(); } catch {} activeStop = null; }
+      }
+      function makeNoiseBuffer(ac, seconds, brown) {
+        const len = ac.sampleRate * seconds;
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const out = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          if (brown) {
+            last = (last + 0.02 * white) / 1.02;
+            out[i] = last * 3.5;
+          } else {
+            out[i] = white * 0.45;
+          }
+        }
+        return buf;
+      }
+      function setMode(mode) {
+        current = mode;
+        $$(".sound-pill").forEach(b => b.classList.toggle("active", b.dataset.sound === mode));
+        $$(".sound-wave").forEach(w => w.classList.toggle("playing", mode !== "off"));
+        stopCurrent();
+        if (mode === "off") {
+          if (master && ctx) master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
+          return;
+        }
+        const ac = ensureCtx();
+        if (!ac) return;
+        master.gain.setTargetAtTime(0.18, ac.currentTime, 0.35);
+        if (mode === "rain" || mode === "brown") {
+          const src = ac.createBufferSource();
+          src.buffer = makeNoiseBuffer(ac, 4, mode === "brown");
+          src.loop = true;
+          const filter = ac.createBiquadFilter();
+          filter.type = mode === "rain" ? "bandpass" : "lowpass";
+          filter.frequency.value = mode === "rain" ? 1150 : 320;
+          filter.Q.value = mode === "rain" ? 0.55 : 0.7;
+          src.connect(filter);
+          filter.connect(master);
+          src.start();
+          activeStop = () => { try { src.stop(); src.disconnect(); filter.disconnect(); } catch {} };
+        } else if (mode === "drone") {
+          const o1 = ac.createOscillator(), o2 = ac.createOscillator();
+          const g1 = ac.createGain(), g2 = ac.createGain();
+          o1.type = "sine"; o1.frequency.value = 144;
+          o2.type = "triangle"; o2.frequency.value = 216;
+          g1.gain.value = 0.45; g2.gain.value = 0.12;
+          o1.connect(g1); g1.connect(master);
+          o2.connect(g2); g2.connect(master);
+          o1.start(); o2.start();
+          activeStop = () => { try { o1.stop(); o2.stop(); o1.disconnect(); o2.disconnect(); } catch {} };
+        }
+      }
+      function chime() {
+        const ac = ensureCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ac.createOscillator(), g = ac.createGain();
+          osc.type = "sine"; osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.0001, now + i * 0.12);
+          g.gain.exponentialRampToValueAtTime(0.09, now + i * 0.12 + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 1.4);
+          osc.connect(g); g.connect(ac.destination);
+          osc.start(now + i * 0.12); osc.stop(now + i * 0.12 + 1.45);
+        });
+      }
+      document.addEventListener("click", e => {
+        const pill = e.target.closest(".sound-pill");
+        if (pill && pill.dataset.sound) setMode(pill.dataset.sound);
+      });
+      return { setMode, chime, getMode: () => current };
+    })();
+
+    /* ============ Keyboard shortcuts modal ============ */
+    const elShortcutsModal = $("#shortcuts-modal");
+    function openShortcuts() {
+      if (!elShortcutsModal) return;
+      elShortcutsModal.classList.add("open");
+      elShortcutsModal.setAttribute("aria-hidden", "false");
+    }
+    function closeShortcuts() {
+      if (!elShortcutsModal) return;
+      elShortcutsModal.classList.remove("open");
+      elShortcutsModal.setAttribute("aria-hidden", "true");
+    }
+    function toggleShortcuts() {
+      if (elShortcutsModal && elShortcutsModal.classList.contains("open")) closeShortcuts();
+      else openShortcuts();
+    }
+    if ($("#btn-shortcuts")) $("#btn-shortcuts").addEventListener("click", openShortcuts);
+    if ($("#btn-shortcuts-close")) $("#btn-shortcuts-close").addEventListener("click", closeShortcuts);
+    if (elShortcutsModal) elShortcutsModal.addEventListener("click", e => { if (e.target === elShortcutsModal) closeShortcuts(); });
+
     setTimeout(bloomOrb, 600);
     setTimeout(() => $$(".rise").forEach(el => el.classList.remove("rise")), 1600);
     console.log("Atlas: init complete");
