@@ -97,7 +97,7 @@ public class MainActivity extends BridgeActivity {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         // The portal's own session cookies inside its WebView only.
         // This app never reads CookieManager.
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
