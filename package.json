@@ -5,6 +5,7 @@
   "description": "Dev tooling only (smoke test). The app itself ships as static files; nothing here is deployed.",
   "scripts": {
     "smoke": "node tests/smoke.js",
+    "attendance-demo": "node tests/attendance-demo.js",
     "test": "node tests/run-all.js"
   },
   "devDependencies": {

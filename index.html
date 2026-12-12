@@ -25,7 +25,7 @@
        write. Sets window.__atlasIDBRestored (keys it restored) and window.__atlasIDBReady.
        Every failure path falls back silently to plain localStorage. */
     (function () {
-      var KEYS = ["atlas.tasks.v2", "atlas.sections.v1", "atlas.sessions.v1", "atlas.prefs.v1", "atlas.session.active.v1", "atlas.note.v1", "atlas.focus.v1", "atlas.meta.v1", "atlas.calendar.v1", "atlas.grades.v1", "atlas.chat.v1", "atlas.user.v1", "atlas.theme.v1", "atlas.mode.v1", "atlas.greet.v1"];
+      var KEYS = ["atlas.tasks.v2", "atlas.sections.v1", "atlas.sessions.v1", "atlas.prefs.v1", "atlas.session.active.v1", "atlas.note.v1", "atlas.focus.v1", "atlas.meta.v1", "atlas.calendar.v1", "atlas.grades.v1", "atlas.chat.v1", "atlas.user.v1", "atlas.theme.v1", "atlas.mode.v1", "atlas.greet.v1", "atlas.academic.v1"];
       window.__atlasIDBRestored = [];
       var settled = false;
       window.__atlasIDBReady = new Promise(function (resolve) {
@@ -2227,6 +2227,10 @@
     </div>
   </div>
 
+  <script src="src/core/dates.js"></script>
+  <script src="src/core/academic-schema.js"></script>
+  <script src="src/core/timetable.js"></script>
+  <script src="src/core/attendance.js"></script>
   <script>
     /* ============ State ============ */
     const STORAGE_KEY = "atlas.tasks.v2";
@@ -2243,6 +2247,7 @@
     const CHAT_KEY = "atlas.chat.v1";
     const GRADES_KEY = "atlas.grades.v1";
     const PREFS_KEY = "atlas.prefs.v1";
+    const ACADEMIC_KEY = "atlas.academic.v1";
     const ACTIVE_SESSION_KEY = "atlas.session.active.v1";
     const MODE_KEY = "atlas.mode.v1";
     const LOGIN_KEY = "atlas.login.v1";
@@ -2283,6 +2288,7 @@
     let calendarEvents = loadCalendarEvents();
     let grades = loadGrades();
     let prefs = loadPrefs();
+    let academic = loadAcademicState();
     let session = loadActiveSession();
     let selectedMode = "pomodoro";
     let customMinutes = 25;
@@ -4075,7 +4081,7 @@
     function buildBackup() {
       const exportPrefs = { ...prefs };
       delete exportPrefs.aiKey; /* never let a shared backup leak the AI key */
-      return { app: "atlas", version: 2, exportedAt: new Date().toISOString(), data: { tasks, sections, sessions, prefs: exportPrefs, calendarEvents, grades, chat: Store.read(CHAT_KEY, []), note: Store.read(NOTE_KEY, ""), focusLog, meta, userName } };
+      return { app: "atlas", version: academic ? 3 : 2, exportedAt: new Date().toISOString(), data: { tasks, sections, sessions, prefs: exportPrefs, calendarEvents, grades, academic: academic ? JSON.parse(JSON.stringify(academic)) : null, chat: Store.read(CHAT_KEY, []), note: Store.read(NOTE_KEY, ""), focusLog, meta, userName } };
     }
     function csvCell(v) { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
     function tasksToCSV() {
@@ -4090,6 +4096,7 @@
       if (Array.isArray(data.calendarEvents)) { calendarEvents = data.calendarEvents; saveCalendarEvents(); }
       if (Array.isArray(data.chat)) { Store.write(CHAT_KEY, data.chat.slice(-120)); chatMessages = loadChatMessages(); }
       if (data.grades && Array.isArray(data.grades.subjects)) { grades = { semesters: Array.isArray(data.grades.semesters) ? data.grades.semesters : [], subjects: data.grades.subjects }; saveGrades(); grades = loadGrades(); }
+      if (data.academic && typeof data.academic === "object") { try { academic = window.AtlasAcademicSchema ? window.AtlasAcademicSchema.sanitizeAcademic(data.academic) : data.academic; saveAcademicState(); } catch (e) {} }
       if (data.prefs && typeof data.prefs === "object") {
         const keepAi = { aiEndpoint: prefs.aiEndpoint, aiModel: prefs.aiModel, aiKey: prefs.aiKey };
         prefs = Object.assign({}, prefs, data.prefs);
@@ -4101,6 +4108,7 @@
       tasks = data.tasks; saveTasks();
       tasks = loadTasks(); sections = loadSections(); sessions = loadSessions(); calendarEvents = loadCalendarEvents(); prefs = loadPrefs();
       applyUiMode(prefs.mode);
+      migrateLegacyGradesIfNeeded(); /* older backups without academic: derive openings from restored grades */
     }
     function localSteps(title) {
       const t = String(title || "").toLowerCase();
@@ -6182,6 +6190,7 @@
       if (e.key === CALENDAR_KEY) { calendarEvents = loadCalendarEvents(); renderUpcoming(); }
       if (e.key === SECTIONS_KEY) { sections = loadSections(); renderSections(); if (!$("#customize-bar").hidden) renderCustomize(); }
       if (e.key === PREFS_KEY) { prefs = loadPrefs(); applyUiMode(prefs.mode); renderAllLists(); updateOrbState(); }
+      if (e.key === ACADEMIC_KEY) { academic = loadAcademicState(); if (materializeAcademic()) setView(currentView); }
       if (e.key === ACTIVE_SESSION_KEY) {
         session = normalizeSession(loadActiveSession());
         isRunning = !!(session && session.runningSince);
@@ -6193,6 +6202,7 @@
       if (!document.hidden) {
         updateClock();
         renderGreeting(false);
+        if (materializeAcademic()) setView(currentView);
         if (session && session.runningSince && !session.completed && !isRunning) {
           isRunning = true;
           startTicking();
@@ -6224,6 +6234,69 @@
       setView("inbox");
     });
 
+    /* ============ Academic state (Phase 1): load, legacy migration, materialize ============ */
+    function loadAcademicState() {
+      try { if (window.AtlasAcademicSchema) return window.AtlasAcademicSchema.loadAcademic(Store); } catch (e) {}
+      return null;
+    }
+    function saveAcademicState() {
+      if (academic && window.AtlasAcademicSchema) { try { academic = window.AtlasAcademicSchema.saveAcademic(Store, academic); } catch (e) {} }
+    }
+    function migrateLegacyGradesIfNeeded() {
+      if (!academic || !window.AtlasAcademicSchema) return false;
+      if (academic.subjects && academic.subjects.length) return false;
+      const hasLegacy = grades && Array.isArray(grades.subjects) && grades.subjects.some(g => g && g.attendance && Number(g.attendance.held) > 0);
+      if (!hasLegacy) return false;
+      try { academic = window.AtlasAcademicSchema.migrateFromLegacyGrades(grades, academic); saveAcademicState(); return true; } catch (e) { return false; }
+    }
+    function materializeAcademic() {
+      if (!academic || !window.AtlasTimetable || !window.AtlasDates) return false;
+      try {
+        const res = window.AtlasTimetable.materialize(academic, window.AtlasDates.todayKey());
+        if (res && res.changed) { academic = res.academic; saveAcademicState(); return true; }
+      } catch (e) {}
+      return false;
+    }
+    /* Dev helpers, QA only: active solely with ?dev=1 in the URL. */
+    if (new URLSearchParams(location.search).get("dev") === "1" && window.AtlasAcademicSchema && window.AtlasDates) {
+      const D = window.AtlasDates;
+      window.AtlasAcademic = {
+        get: () => academic,
+        seedDemo: () => {
+          const today = D.todayKey();
+          academic = window.AtlasAcademicSchema.sanitizeAcademic({
+            schemaVersion: 1,
+            policy: { ...window.AtlasAcademicSchema.DEFAULT_POLICY },
+            term: { id: "t1", label: "Demo term", startsOn: D.addDays(today, -30), endsOn: D.addDays(today, 60), trackingStartsOn: D.addDays(today, -2) },
+            holidays: [],
+            subjects: [
+              { id: "subj-demo-daa", code: "CSEG3053", name: "Design and Analysis of Algorithms", credits: 4, color: "#0a84ff", faculty: "", thresholdPct: null, openingHeld: 28, openingAttended: 20, gradesSubjectId: null },
+              { id: "subj-demo-os", code: "CSEG2001", name: "Operating Systems", credits: 4, color: "#30b0c7", faculty: "", thresholdPct: null, openingHeld: 28, openingAttended: 22, gradesSubjectId: null }
+            ],
+            slots: [
+              { id: "slot-demo-daa-mon", subjectId: "subj-demo-daa", weekday: 0, start: "09:00", end: "09:50", room: "4A", type: "lecture", periods: 1, validFrom: null, validTo: null },
+              { id: "slot-demo-daa-wed", subjectId: "subj-demo-daa", weekday: 2, start: "09:00", end: "09:50", room: "4A", type: "lecture", periods: 1, validFrom: null, validTo: null },
+              { id: "slot-demo-os-lab", subjectId: "subj-demo-os", weekday: 4, start: "14:00", end: "16:00", room: "Lab 2", type: "lab", periods: 1, validFrom: null, validTo: null }
+            ],
+            sessions: [],
+            portalSnapshots: [],
+            meta: { materializedThrough: null, setupDone: true, lastBackupAt: null }
+          });
+          saveAcademicState();
+          materializeAcademic();
+          setView(currentView);
+          return academic;
+        },
+        reset: () => {
+          try { Store.remove(ACADEMIC_KEY); } catch (e) {}
+          academic = window.AtlasAcademicSchema.createDefaultAcademic();
+          saveAcademicState();
+          setView(currentView);
+          return academic;
+        }
+      };
+    }
+
     /* ============ Init ============ */
     (function initVisit() {
       const today = dayKey(new Date());
@@ -6241,6 +6314,8 @@
     refreshAll();
     renderSecColorPicker();
     setView("today");
+    migrateLegacyGradesIfNeeded();
+    if (materializeAcademic()) setView(currentView);
     enforceLogin();
     /* IndexedDB restore (V3): if the preload restored newer durable copies into localStorage,
        reload state from them and repaint. Runs only when something was actually restored. */
@@ -6251,6 +6326,7 @@
           tasks = loadTasks(); sections = loadSections(); sessions = loadSessions(); prefs = loadPrefs();
           calendarEvents = loadCalendarEvents(); focusLog = loadFocusLog(); meta = loadMeta();
           grades = loadGrades();
+          academic = loadAcademicState();
           chatMessages = loadChatMessages(); renderChat();
           const restoredTheme = localStorage.getItem(THEME_KEY); if (restoredTheme) applyTheme(restoredTheme, false);
           const restoredMode = localStorage.getItem(MODE_KEY); if (restoredMode && ["dark", "light", "system"].includes(restoredMode)) applyMode(restoredMode, false);
@@ -6267,6 +6343,8 @@
       
           syncMotionPref();
           applyUiMode(prefs.mode);
+          migrateLegacyGradesIfNeeded();
+          if (materializeAcademic()) setView(currentView);
           try { elNote.value = Store.read(NOTE_KEY, "") || ""; } catch (e) {}
           refreshAll();
           applyLayout(false);
