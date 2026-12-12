@@ -53,6 +53,13 @@ function selfCheck() {
   p = project(30, 36, 75, undefined).proj;
   row("30/36 @75%", "can miss 4", "can miss " + p.marginNowRaw, p.marginNowRaw === 4);
 
+  /* Competitor cross-check (docs/COMPETITOR_ANALYSIS.md §2): six margins
+     observed on a third-party tracker; computed independently by Atlas. */
+  for (const [att, held, miss] of [[46, 58, 3], [61, 77, 4], [28, 31, 6], [31, 40, 1], [41, 54, 0], [35, 45, 1]]) {
+    const cp = project(att, held, 75, undefined).proj;
+    row(att + "/" + held + " @75% (competitor)", "can miss " + miss, "can miss " + cp.marginNowRaw, cp.marginNowRaw === miss);
+  }
+
   const zero = project(0, 0, 75, undefined);
   row("0/0 @75%", "no data", zero.proj.status === "nodata" && zero.counts.pct === null ? "no data" : zero.proj.status,
     zero.proj.status === "nodata" && zero.counts.pct === null && zero.proj.displayPct === null);
@@ -60,13 +67,6 @@ function selfCheck() {
   const near = project(1874, 2500, 75, undefined);
   row("1874/2500 = 74.96% @75%", "displays 74.9, below", "displays " + near.counts.displayPct + ", " + near.proj.status,
     near.counts.displayPct === 74.9 && near.proj.status === "below");
-
-  /* Competitor cross-check (docs/COMPETITOR_ANALYSIS.md §2): six margins
-     observed on a third-party tracker; computed independently by Atlas. */
-  for (const [att, held, miss] of [[46, 58, 3], [61, 77, 4], [28, 31, 6], [31, 40, 1], [41, 54, 0], [35, 45, 1]]) {
-    const cp = project(att, held, 75, undefined).proj;
-    row(att + "/" + held + " @75% (competitor)", "can miss " + miss, "can miss " + cp.marginNowRaw, cp.marginNowRaw === miss);
-  }
 
   console.log("Self-check:");
   const w = Math.max(...rows.map(r => r.label.length));
