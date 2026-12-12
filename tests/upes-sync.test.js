@@ -23,10 +23,10 @@ const DROPDOWN = {
 
 function summaryPayload(s3Status) {
   return {
-    AttendanceSummary: { TotalAttendance: 2, TotalSessionCount: 4, TotalCondonedAttendanceCount: 0 },
+    AttendanceSummary: { TotalAttendance: 2, TotalSessionCount: 4, TotalCondonedAttendanceCount: 0, TotalPresentPercentageTermWise: 50 },
     AttendanceInfo: [
       {
-        CourseId: "C-DAA", CourseName: "Design and Analysis of Algorithms",
+        CourseId: "C-DAA", CourseName: "Design and Analysis of Algorithms", TotalPresentPercentageTermWise: 50,
         FacultyNames: ["Dr Secret Faculty"], StudentId: "SECRET12345",
         AttendanceDetails: [
           { SessionId: "S1", SessionDate: "2026-08-03", SessionTime: "09:00-09:50", StudentPunchInTime: "09:02", AttendanceStatus: "Present", SessionType: "Lecture", AdditionalDetails: { Mode: "Class Room" }, ClassRoom: "Room 4A", VirtualRoom: "", SessionStatus: "Completed" },
@@ -227,6 +227,24 @@ function syncAll(academic, summary) {
   mismatch.AttendanceSummary.TotalSessionCount = 99;
   const res2 = Upes.syncUpesPayloads(fresh(), { summary: mismatch }, OPTS);
   assert(res2.warnings.some(w => w.includes("(single course)") && w.includes("total held is 99")), "single-course mismatch warned per course: " + res2.warnings.join("; "));
+}
+
+/* Percentage cross-check: portal TotalPresentPercentageTermWise vs computed (0.01 tolerance) */
+{
+  const mism = JSON.parse(JSON.stringify(summaryPayload()));
+  mism.AttendanceSummary.TotalPresentPercentageTermWise = 66.67;
+  mism.AttendanceInfo[0].TotalPresentPercentageTermWise = 66.67;
+  const res = syncAll(fresh(), mism);
+  assert(res.warnings.some(w => w.includes("portal percentage for") && w.includes("66.67%")), "per-course percentage mismatch warned: " + res.warnings.join("; "));
+  assert(res.warnings.some(w => w.includes("portal overall percentage is 66.67%")), "overall percentage mismatch warned");
+
+  const frac = JSON.parse(JSON.stringify(summaryPayload()));
+  frac.AttendanceSummary.TotalPresentPercentageTermWise = 0.5;
+  frac.AttendanceInfo[0].TotalPresentPercentageTermWise = 0.5;
+  const res2 = syncAll(fresh(), frac);
+  assert.strictEqual(res2.ok, true);
+  assert(!res2.warnings.some(w => w.includes("portal percentage") || w.includes("portal overall percentage")),
+    "fraction-scale 0.5 normalized to 50% with no mismatch warning: " + res2.warnings.join("; "));
 }
 
 console.log("upes-sync: all assertions pass");

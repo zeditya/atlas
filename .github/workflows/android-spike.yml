@@ -1,0 +1,63 @@
+name: Android spike APK
+
+# Builds the Capacitor login-bridge spike (debug APK) and uploads it as an
+# Actions artifact for the owner to install and test by hand. The spike code
+# never reads/stores/logs credentials, cookies, or tokens; captured portal
+# JSON exists only in memory on the device and is never committed.
+
+on:
+  push:
+    branches: [student-edition]
+    paths:
+      - "android/**"
+      - "src/**"
+      - "index.html"
+      - "sw.js"
+      - "manifest.webmanifest"
+      - "capacitor.config.json"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/android-spike.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK 37
+        run: sdkmanager "platforms;android-37" "build-tools;37.0.0"
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: Prepare web assets (www/)
+        run: |
+          mkdir -p www
+          cp index.html manifest.webmanifest sw.js www/
+          cp -r src icons www/
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-spike-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

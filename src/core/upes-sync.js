@@ -163,6 +163,19 @@
     }
   }
 
+  /* Portal percentage fields (TotalPresentPercentageTermWise et al.): accept
+     percent-scale (79.31) or fraction-scale (0.7931); normalize to percent. */
+  function pctShownOf(obj) {
+    if (!isObj(obj)) return null;
+    for (const k of ["TotalPresentPercentageTermWise", "TotalPresentPercentage", "PresentPercentage", "TotalPercentage"]) {
+      const v = Number(obj[k]);
+      if (obj[k] !== null && obj[k] !== undefined && obj[k] !== "" && isFinite(v)) {
+        return v > 1 ? v : v * 100;
+      }
+    }
+    return null;
+  }
+
   function parseDetail(d, warnings, courseLabel) {
     const date = parsePortalDate(d.SessionDate);
     const range = parseTimeRange(d.SessionTime);
@@ -203,7 +216,8 @@
         summary = {
           totalAttended: intOrNull(obj.AttendanceSummary.TotalAttendance),
           totalHeld: intOrNull(obj.AttendanceSummary.TotalSessionCount),
-          totalCondoned: intOrNull(obj.AttendanceSummary.TotalCondonedAttendanceCount)
+          totalCondoned: intOrNull(obj.AttendanceSummary.TotalCondonedAttendanceCount),
+          percentageShown: pctShownOf(obj.AttendanceSummary)
         };
         if (summary.totalCondoned) {
           warnings.push("portal reports " + summary.totalCondoned + " condoned class(es); condoned counts are not added to attended totals until the owner confirms their meaning");
@@ -226,7 +240,10 @@
           const parsed = parseDetail(d, warnings, courseName || courseId);
           if (parsed) details.push(parsed);
         }
-        courses.push({ courseId: courseId, courseName: courseName, details: details });
+        courses.push({
+          courseId: courseId, courseName: courseName, details: details,
+          percentageShown: pctShownOf(ci) !== null ? pctShownOf(ci) : pctShownOf(ci.AttendanceSummary || {})
+        });
       }
       /* Refinement (confirmed portal behavior): a summary payload holding a
          single course describes THAT course, not overall totals. */
@@ -537,6 +554,9 @@
               if (summary.summary.totalAttended !== null && c.attended !== summary.summary.totalAttended) {
                 warnings.push("portal summary for " + label + " (single course): total attended is " + summary.summary.totalAttended + " but Atlas counted " + c.attended);
               }
+              if (only.percentageShown !== null && only.percentageShown !== undefined && c.pct !== null && Math.abs(c.pct - only.percentageShown) > 0.01) {
+                warnings.push("portal percentage for " + label + " is " + only.percentageShown.toFixed(2) + "% but Atlas computed " + c.pct.toFixed(2) + "%" + (c.excused ? " (condoned/excused sessions count inside the 75% here — check condoned handling)" : ""));
+              }
               if (summary.summary.totalCondoned) {
                 warnings.push("portal summary for " + label + " reports " + summary.summary.totalCondoned + " condoned class(es): mapped excused sessions count inside the 75% while allowExcused=false (held, not attended); counting handles them safely");
               }
@@ -552,6 +572,22 @@
             }
             if (summary.summary.totalAttended !== null && attended !== summary.summary.totalAttended) {
               warnings.push("portal total attended is " + summary.summary.totalAttended + " but Atlas counted " + attended + " for synced courses");
+            }
+            if (summary.summary.percentageShown !== null && summary.summary.percentageShown !== undefined && held > 0) {
+              const combinedPct = (attended / held) * 100;
+              if (Math.abs(combinedPct - summary.summary.percentageShown) > 0.01) {
+                warnings.push("portal overall percentage is " + summary.summary.percentageShown.toFixed(2) + "% but Atlas computed " + combinedPct.toFixed(2) + "% across synced courses" + (summary.summary.totalCondoned ? " (condoned classes in the portal counts may explain the gap)" : ""));
+              }
+            }
+            /* per-course portal percentages (multi-course payloads) */
+            for (const course of summary.courses) {
+              if (course.percentageShown === null || course.percentageShown === undefined) continue;
+              const subj = (course.courseId && byCourseId.get(course.courseId)) || byName.get(normalizeCourseName(course.courseName));
+              if (!subj) continue;
+              const c = countOf(subj);
+              if (c.pct !== null && Math.abs(c.pct - course.percentageShown) > 0.01) {
+                warnings.push("portal percentage for " + (course.courseName || subj.name) + " is " + course.percentageShown.toFixed(2) + "% but Atlas computed " + c.pct.toFixed(2) + "%" + (c.excused ? " (condoned/excused sessions count inside the 75% here — check condoned handling)" : ""));
+              }
             }
           }
         }
