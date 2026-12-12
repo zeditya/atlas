@@ -3,8 +3,8 @@
    server, loads index.html in Chromium, completes the login screen, opens
    EVERY nav view (including Grades; plus every Student "More" menu item when
    present), and FAILS on any console error, uncaught exception (pageerror),
-   failed request, or HTTP >= 400 — with the sole exception of the expected
-   404 for src/css/student.css (owned by the UI branch, merged in later).
+   failed request, or HTTP >= 400 — zero exceptions (src/css/student.css is
+   merged on this branch and must load cleanly).
    Usage:  node tests/smoke.js [targetDir]   (default: repo root)
    Exit:   0 = PASS (no errors), 1 = FAIL (errors printed verbatim). */
 "use strict";
@@ -46,8 +46,6 @@ function startServer(dir) {
   let currentStep = "startup";
   let server = null, browser = null;
 
-  const ignored = url => String(url || "").includes("src/css/student.css");
-
   try {
     server = await startServer(targetDir);
     const base = "http://127.0.0.1:" + server.address().port;
@@ -60,14 +58,12 @@ function startServer(dir) {
     page.on("console", m => {
       if (m.type() !== "error") return;
       const loc = (m.location() && m.location().url) || "";
-      if (ignored(loc) || ignored(m.text())) return;
       errors.push({ step: currentStep, kind: "console.error", text: m.text() + (loc ? "  [" + loc + "]" : "") });
     });
     page.on("response", r => {
-      if (r.status() >= 400 && !ignored(r.url())) errors.push({ step: currentStep, kind: "http " + r.status(), text: r.url() });
+      if (r.status() >= 400) errors.push({ step: currentStep, kind: "http " + r.status(), text: r.url() });
     });
     page.on("requestfailed", r => {
-      if (ignored(r.url())) return;
       const f = r.failure();
       errors.push({ step: currentStep, kind: "requestfailed", text: r.url() + "  [" + (f ? f.errorText : "") + "]" });
     });
@@ -127,6 +123,7 @@ function startServer(dir) {
         const has = s => !!document.querySelector(s);
         return {
           todaySync: has('#student-today [data-action="open-sync"]'),
+          welcomeCard: has('#student-today .st-setup-prompt') && has('#student-today [data-action="load-sample"]') && has('#student-today [data-action="open-manual"]'),
           attendance: has("#view-attendance .st-subject-card") || has("#view-attendance .st-empty") || has("#student-attendance-root > *"),
           timetableTabs: has('#view-timetable [data-action="tt-day"]'),
           deadlinesForm: has('#view-deadlines [data-action="deadline-add"]')
@@ -139,6 +136,11 @@ function startServer(dir) {
 
       currentStep = "sync modal";
       await page.evaluate(() => {
+        const nav = [...document.querySelectorAll('[data-view="today"]')].find(e => e.getBoundingClientRect().width > 0);
+        if (nav) nav.click();
+      });
+      await page.waitForTimeout(400);
+      await page.evaluate(() => {
         const b = [...document.querySelectorAll('[data-action="open-sync"]')].find(e => e.getBoundingClientRect().width > 0);
         if (b) b.click();
       });
@@ -149,6 +151,12 @@ function startServer(dir) {
       });
       if (!modalOpen) errors.push({ step: currentStep, kind: "sync-modal-not-open", text: "student-sync-modal stayed hidden after open-sync click" });
       else visited.push("sync modal opened");
+      const detailsOpen = await page.evaluate(() => {
+        const d = document.getElementById("sync-advanced");
+        return d ? d.open : null;
+      });
+      if (detailsOpen !== false) errors.push({ step: currentStep, kind: "advanced-details-state", text: "sync-advanced details open=" + detailsOpen + " (expected closed)" });
+      else visited.push("advanced JSON details closed");
       await page.evaluate(() => {
         const b = document.querySelector('#student-sync-modal [data-action="close-sync"]');
         if (b) b.click();

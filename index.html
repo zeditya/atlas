@@ -1685,79 +1685,12 @@
     @media (max-width: 860px) { .st-more-menu { top: auto; bottom: 84px; } }
     .st-empty { color: var(--text-dim); font-size: 14px; line-height: 1.6; padding: 6px 0 10px; }
 
-    /* ---------- Phase 2B student screens (functional wiring only; visual design lives in src/css/student.css) ---------- */
+    /* ---------- Phase 2C: only rules src/css/student.css does not cover ---------- */
     .st-today { display: none; }
     :root[data-ui="student"] .st-today { display: block; }
-    .st-scope .st-card, .st-scope .st-punch-card, .st-scope .st-setup-card, .st-scope .st-subject-card {
-      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px;
-    }
-    .st-scope .st-card__title { font-size: 15px; font-weight: 700; margin: 0 0 10px; }
-    .st-scope .st-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-dim); }
-    .st-scope .st-hint { color: var(--text-dim); font-size: 13px; line-height: 1.5; }
-    .st-scope .st-banner { border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 14px; }
-    .st-scope .st-banner--late { border-left-color: var(--gold-2); }
-    .st-scope .st-punch-card__subject { font-size: 24px; font-weight: 700; margin: 4px 0 2px; }
-    .st-scope .st-punch-card__meta { color: var(--text-dim); font-size: 14px; }
-    .st-scope .st-punch-card__count { font-size: 16px; font-weight: 700; margin-top: 8px; font-variant-numeric: tabular-nums; }
-    .st-scope .st-punch-card[data-punch="closing"] .st-punch-card__count { color: var(--gold-2); }
-    .st-scope .st-punch-card[data-punch="closed"] .st-punch-card__count { color: var(--text-dim); }
-    .st-scope .st-session { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--border); }
-    .st-scope .st-session__time { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 52px; }
-    .st-scope .st-session__time span { display: block; font-weight: 500; color: var(--text-dim); font-size: 12px; }
-    .st-scope .st-session__main { flex: 1 1 180px; min-width: 0; }
-    .st-scope .st-session__subject { font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .st-scope .st-session__meta { color: var(--text-dim); font-size: 13px; margin-top: 2px; }
-    .st-scope .st-session--cancelled .st-session__subject { text-decoration: line-through; color: var(--text-dim); }
-    .st-scope .st-session--unmarked[data-session="unmarked"] { outline: 1px dashed var(--border-strong); outline-offset: -6px; border-radius: 10px; }
-    .st-scope .st-session__actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .st-scope .st-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--st-subject, #888); display: inline-block; flex: none; }
-    .st-scope .st-dot-session { width: 10px; height: 10px; border-radius: 50%; display: inline-block; background: var(--text-faint); }
-    .st-scope .st-dot-session[data-session="present"] { background: var(--sage); }
-    .st-scope .st-dot-session[data-session="absent"] { background: var(--rose); }
-    .st-scope .st-dot-session[data-session="late"] { background: var(--gold-2); }
-    .st-scope .st-chip { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-dim); }
-    .st-scope .st-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); }
-    .st-scope .st-badge[data-status="safe"] { color: var(--sage); border-color: var(--sage); }
-    .st-scope .st-badge[data-status="edge"] { color: var(--gold-2); border-color: var(--gold-2); }
-    .st-scope .st-badge[data-status="below"], .st-scope .st-badge[data-status="unreachable"] { color: var(--rose); border-color: var(--rose); }
-    .st-scope .st-badge[data-status="nodata"] { color: var(--text-dim); }
-    .st-scope .st-btn { min-height: 44px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text); font-family: var(--sans); font-size: 14px; font-weight: 700; cursor: pointer; }
-    .st-scope .st-btn--primary { background: linear-gradient(135deg, var(--gold-2), var(--gold)); color: var(--on-accent); border-color: transparent; }
-    .st-scope .st-btn--sm { min-height: 38px; padding: 6px 10px; font-size: 12.5px; }
-    .st-scope .st-btn:disabled { opacity: .5; cursor: default; }
-    .st-scope .st-actions, .st-scope .st-sync-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
-    .st-scope .st-subject-card__pct { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .st-scope .st-subject-card__frac { font-size: 15px; font-weight: 600; margin: 2px 0 8px; }
-    .st-scope .st-bar { position: relative; height: 8px; border-radius: 999px; background: var(--surface-subtle); margin: 8px 0 10px; }
-    .st-scope .st-bar__fill { height: 100%; width: var(--st-fill, 0%); border-radius: inherit; background: var(--gold); }
-    .st-scope .st-bar__tick { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); left: var(--st-tick, 75%); }
-    .st-scope .st-subject-card__verdict { font-size: 14px; margin: 0 0 6px; }
-    .st-scope .st-subject-card__meta { color: var(--text-dim); font-size: 13px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .st-scope .st-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-    .st-scope .st-tab { min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); font-weight: 700; cursor: pointer; }
-    .st-scope .st-tab[aria-selected="true"] { background: var(--gold); color: var(--on-accent); border-color: transparent; }
-    .st-scope .st-field { display: block; margin: 10px 0; }
-    .st-scope .st-field > span { display: block; font-size: 13px; font-weight: 600; color: var(--text-dim); margin-bottom: 5px; }
-    .st-scope input, .st-scope select, .st-scope textarea { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text); font-size: 16px; font-family: var(--sans); }
-    .st-scope .st-formgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
-    @media (max-width: 560px) { .st-scope .st-formgrid { grid-template-columns: 1fr; } }
-    .st-scope .st-deadline-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); flex-wrap: wrap; }
-    .st-scope .st-deadline-row[data-urgency="overdue"] { border-left: 4px solid var(--rose); padding-left: 10px; }
-    .st-scope .st-deadline-row__title { font-weight: 700; }
-    .st-scope .st-deadline-row__due[data-urgency="overdue"] { color: var(--rose); font-weight: 700; }
-    .st-scope .st-exam-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
-    .st-scope .st-exam-tile { flex: none; min-width: 128px; border: 1px solid var(--border); border-radius: 14px; padding: 12px; background: var(--bg-elevated); }
-    .st-scope .st-exam-tile__days { font-size: 26px; font-weight: 700; }
-    .st-scope .st-group { margin-bottom: 16px; }
-    .st-scope .st-group__head { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-dim); margin: 0 0 4px; }
-    .st-modal { position: fixed; inset: 0; z-index: 140; display: flex; align-items: flex-start; justify-content: center; padding: 14px; background: rgba(0, 0, 0, .55); overflow-y: auto; }
-    .st-modal[hidden] { display: none; }
-    .st-modal__card { width: min(660px, 100%); background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 18px; padding: 18px; margin: 4vh 0; }
-    .st-modal__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .st-modal__title { font-size: 20px; margin: 0; }
-    .st-scope .st-sync-result { font-size: 13.5px; line-height: 1.55; margin-top: 10px; white-space: pre-wrap; }
-    .st-scope .st-sync-result:empty { display: none; }
-    .st-scope .st-link { color: var(--gold-2); font-weight: 600; }
+    .st-sheet-backdrop[hidden] { display: none !important; }
+    #sync-result:empty { display: none; }
+    #sync-advanced summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
   </style>
   <link rel="stylesheet" href="src/css/student.css">
 </head>
@@ -2304,35 +2237,54 @@
     </div>
   </div>
 
-  <!-- Student sync modal (Phase 2B) -->
-  <div class="st-modal" id="student-sync-modal" hidden role="dialog" aria-modal="true" aria-labelledby="student-sync-title">
-    <div class="st-modal__card st-scope">
-      <div class="st-modal__head">
-        <h2 id="student-sync-title" class="st-modal__title">Sync with UPES Portal</h2>
-        <button type="button" class="icon-btn" data-action="close-sync" aria-label="Close sync">✕</button>
+  <!-- Student sync modal (Phase 2B/2C) -->
+  <div class="st-sheet-backdrop st-sheet-backdrop--fixed" id="student-sync-modal" hidden>
+    <div class="st-sheet st-sync-modal" role="dialog" aria-modal="true" aria-labelledby="student-sync-title">
+      <div class="st-sheet__handle" aria-hidden="true"></div>
+      <div class="st-sheet__header">
+        <h2 id="student-sync-title" class="st-t-title">Sync with UPES Portal</h2>
+        <button type="button" class="st-icon-btn" data-action="close-sync" aria-label="Close sync">✕</button>
       </div>
-      <p class="st-hint">Paste the JSON responses from your open portal tab. Nothing is saved until you tap Import &amp; sync, and your portal password is never used or stored. Faculty names and student IDs in the JSON are discarded.</p>
-      <label class="st-field"><span>Attendance dropdown JSON</span><textarea id="sync-dropdown" rows="3" placeholder='{"CourseFamilyName":...}' autocomplete="off"></textarea></label>
-      <label class="st-field"><span>Timetable JSON (optional)</span><textarea id="sync-timetable" rows="3" placeholder="Timetable response JSON" autocomplete="off"></textarea></label>
-      <label class="st-field"><span>Attendance summary JSON</span><textarea id="sync-summary" rows="4" placeholder='{"AttendanceSummary":...,"AttendanceInfo":[...]}' autocomplete="off"></textarea></label>
-      <div class="st-actions">
-        <button type="button" class="st-btn st-btn--primary" data-action="run-sync">Import &amp; sync</button>
-        <button type="button" class="st-btn" data-action="copy-snippet">Copy browser snippet</button>
-        <button type="button" class="st-btn" data-action="close-sync">Cancel</button>
-      </div>
-      <label class="st-field"><span>One-line console snippet (run in your open myupes-beta tab, then paste above)</span><textarea id="sync-snippet" rows="3" readonly></textarea></label>
-      <div class="st-manual">
-        <h3 class="st-card__title">Or set up manually</h3>
-        <div class="st-formgrid">
-          <label class="st-field"><span>Subject name</span><input type="text" id="manual-subject-name" maxlength="80" placeholder="e.g. Operating Systems" autocomplete="off"></label>
-          <label class="st-field"><span>Code (optional)</span><input type="text" id="manual-subject-code" maxlength="32" placeholder="e.g. CSEG2001" autocomplete="off"></label>
-          <label class="st-field"><span>Classes held so far</span><input type="number" id="manual-held" min="0" max="100000" step="1" inputmode="numeric"></label>
-          <label class="st-field"><span>Classes you attended</span><input type="number" id="manual-attended" min="0" max="100000" step="1" inputmode="numeric"></label>
+      <div class="st-sheet__body">
+        <div class="st-sync-bar">
+          <div class="st-sync-bar__meta">
+            <span class="st-sync-bar__status" id="sync-status">Not connected yet.</span>
+          </div>
+          <div class="st-sync-bar__actions">
+            <span class="st-t-caption">Android app sync ready</span>
+          </div>
         </div>
-        <button type="button" class="st-btn" data-action="manual-add-subject">Add subject manually</button>
-        <p class="st-hint">Shareable setup links are coming in a later update; manual setup works fully offline.</p>
+        <p class="st-t-callout">Nothing is saved until you tap Import &amp; sync. Your portal password is never used or stored, and faculty names and student IDs are discarded.</p>
+        <details id="sync-advanced">
+          <summary>Advanced: Manual JSON / Browser Snippet Import</summary>
+          <label class="st-field"><span class="st-label">Attendance dropdown JSON</span><textarea class="st-code-area" id="sync-dropdown" rows="3" placeholder='{"CourseFamilyName":...}' autocomplete="off"></textarea></label>
+          <label class="st-field"><span class="st-label">Timetable JSON (optional)</span><textarea class="st-code-area" id="sync-timetable" rows="3" placeholder="Timetable response JSON" autocomplete="off"></textarea></label>
+          <label class="st-field"><span class="st-label">Attendance summary JSON</span><textarea class="st-code-area" id="sync-summary" rows="4" placeholder='{"AttendanceSummary":...,"AttendanceInfo":[...]}' autocomplete="off"></textarea></label>
+          <label class="st-field"><span class="st-label">Browser snippet — run in your open myupes-beta tab, then paste its clipboard output above</span></label>
+          <div class="st-copy-box">
+            <span class="st-copy-box__code" id="sync-snippet-text"></span>
+            <button type="button" class="st-btn st-btn--secondary" data-action="copy-snippet">Copy snippet</button>
+          </div>
+        </details>
+        <div class="st-form">
+          <h3 class="st-t-headline">Or set up manually</h3>
+          <div class="st-form-row">
+            <label class="st-field"><span class="st-label">Subject name</span><input class="st-input" type="text" id="manual-subject-name" maxlength="80" placeholder="e.g. Operating Systems" autocomplete="off"></label>
+            <label class="st-field"><span class="st-label">Code (optional)</span><input class="st-input" type="text" id="manual-subject-code" maxlength="32" placeholder="e.g. CSEG2001" autocomplete="off"></label>
+            <label class="st-field"><span class="st-label">Classes held so far</span><input class="st-input" type="number" id="manual-held" min="0" max="100000" step="1" inputmode="numeric"></label>
+            <label class="st-field"><span class="st-label">Classes you attended</span><input class="st-input" type="number" id="manual-attended" min="0" max="100000" step="1" inputmode="numeric"></label>
+          </div>
+          <div class="st-form-actions">
+            <button type="button" class="st-btn st-btn--secondary" data-action="manual-add-subject">Add subject manually</button>
+          </div>
+          <p class="st-t-caption">Shareable setup links are coming in a later update; manual setup works fully offline.</p>
+        </div>
+        <div id="sync-result" class="st-sync-preview" aria-live="polite"></div>
       </div>
-      <div id="sync-result" class="st-sync-result" aria-live="polite"></div>
+      <div class="st-sheet__footer">
+        <button type="button" class="st-btn st-btn--primary" data-action="run-sync">Import &amp; sync</button>
+        <button type="button" class="st-btn st-btn--ghost" data-action="close-sync">Cancel</button>
+      </div>
     </div>
   </div>
 
@@ -6445,11 +6397,27 @@
         return res;
       };
     }
+    function stSyncStatusText() {
+      if (!academic) return "Not connected yet.";
+      const subjects = academic.subjects || [];
+      const synced = subjects.filter(s => (s.portalCourseIds || []).length || (s.portalModuleIds || []).length).length;
+      const sessions = (academic.sessions || []).length;
+      if (synced > 0) return "UPES data on this device: " + synced + " subject(s) · " + sessions + " class(es) synced.";
+      if (subjects.length) return subjects.length + " subject(s) on this device · no portal sync yet.";
+      return "Not connected yet — import JSON below or set up manually.";
+    }
+    function renderSyncStatus() {
+      const el = $("#sync-status");
+      if (el) el.textContent = stSyncStatusText();
+      const t = $("#today-sync-status");
+      if (t) t.textContent = stSyncStatusText();
+    }
     function openSyncModal() {
       const m = $("#student-sync-modal");
       if (!m) return;
-      const sn = $("#sync-snippet");
-      if (sn && !sn.value) sn.value = UPES_SNIPPET;
+      const sn = $("#sync-snippet-text");
+      if (sn && !sn.textContent) sn.textContent = UPES_SNIPPET;
+      renderSyncStatus();
       m.hidden = false;
     }
     function closeSyncModal() {
@@ -6471,7 +6439,7 @@
     function stRoomHtml(s) {
       const parts = [];
       if (s.virtualRoom && /^https?:\/\//i.test(s.virtualRoom)) {
-        parts.push('<a class="st-link" href="' + escapeHtml(s.virtualRoom) + '" target="_blank" rel="noopener noreferrer">Join virtual class</a>');
+        parts.push('<a class="st-session__link" href="' + escapeHtml(s.virtualRoom) + '" target="_blank" rel="noopener noreferrer">Join virtual class</a>');
       } else if (s.virtualRoom) {
         parts.push("Virtual: " + escapeHtml(s.virtualRoom));
       } else if (s.room) {
@@ -6483,33 +6451,36 @@
     function stSessionRowHtml(s, opts) {
       const o = opts || {};
       const marked = ["present", "absent", "late", "cancelled", "excused"].includes(s.status);
-      const btnCls = o.compact ? "st-btn st-btn--sm" : "st-btn";
-      let actions = "";
+      let primary = "";
       if (s.status === "late") {
-        actions += '<button type="button" class="' + btnCls + ' st-btn--primary" data-action="mark-status" data-session-id="' + escapeHtml(s.id) + '" data-status-value="present">Teacher marked me present</button>';
+        primary += '<button type="button" class="st-session__btn st-session__btn--confirm" data-action="mark-status" data-session-id="' + escapeHtml(s.id) + '" data-status-value="present">Teacher marked me present</button>';
       }
-      actions += '<button type="button" class="' + btnCls + '" data-action="mark-status" data-session-id="' + escapeHtml(s.id) + '" data-status-value="present" aria-label="Mark present">Present</button>';
-      actions += '<button type="button" class="' + btnCls + '" data-action="mark-status" data-session-id="' + escapeHtml(s.id) + '" data-status-value="absent" aria-label="Mark absent">Absent</button>';
-      actions += '<button type="button" class="st-btn st-btn--sm" data-action="mark-status" data-session-id="' + escapeHtml(s.id) + '" data-status-value="late">Late punch</button>';
-      actions += '<button type="button" class="st-btn st-btn--sm" data-action="mark-status" data-session-id="' + escapeHtml(s.id) + '" data-status-value="cancelled">Cancelled</button>';
+      primary += '<button type="button" class="st-session__btn st-session__btn--present" data-action="mark-status" data-session-id="' + escapeHtml(s.id) + '" data-status-value="present" aria-label="Mark present">Present</button>';
+      primary += '<button type="button" class="st-session__btn st-session__btn--absent" data-action="mark-status" data-session-id="' + escapeHtml(s.id) + '" data-status-value="absent" aria-label="Mark absent">Absent</button>';
+      let secondary = '<button type="button" class="st-session__edit-btn" data-action="mark-status" data-session-id="' + escapeHtml(s.id) + '" data-status-value="late">Late punch</button>';
+      secondary += '<button type="button" class="st-session__edit-btn" data-action="mark-status" data-session-id="' + escapeHtml(s.id) + '" data-status-value="cancelled">Cancelled</button>';
       if (s.status !== "unmarked") {
-        actions += '<button type="button" class="st-btn st-btn--sm" data-action="mark-status" data-session-id="' + escapeHtml(s.id) + '" data-status-value="unmarked">Reset</button>';
+        secondary += '<button type="button" class="st-session__edit-btn" data-action="mark-status" data-session-id="' + escapeHtml(s.id) + '" data-status-value="unmarked">Reset</button>';
       }
-      const metaBits = [stTypeWord(s.type)];
       const roomHtml = stRoomHtml(s);
-      if (roomHtml) metaBits.push(roomHtml);
-      if (s.punchInTime) metaBits.push("Punched " + escapeHtml(s.punchInTime));
-      if (s.manualMark) metaBits.push("Marked manually");
-      return '<article class="st-session st-session--' + escapeHtml(s.displayState || s.status) + '" data-session="' + escapeHtml(s.displayState || s.status) + '" data-class-type="' + escapeHtml(s.type) + '" data-session-id="' + escapeHtml(s.id) + '">' +
-        '<div class="st-session__time">' + escapeHtml(s.start) + '<span>' + escapeHtml(s.end) + '</span></div>' +
-        '<div class="st-session__main">' +
-          (o.showDate ? '<div class="st-session__meta">' + escapeHtml(s.date) + '</div>' : '') +
-          '<div class="st-session__subject"><span class="st-dot" style="--st-subject:' + escapeHtml(s.subjectColor || "#888") + '"></span>' + escapeHtml(s.subjectName) +
-            (s.isExtra ? ' <span class="st-chip">Extra</span>' : '') +
-            (marked ? ' <span class="st-chip">' + escapeHtml(stSessionWord(s.status)) + '</span>' : '') + '</div>' +
-          '<div class="st-session__meta">' + metaBits.join(" · ") + '</div>' +
+      return '<article class="st-session" data-session="' + escapeHtml(s.displayState || s.status) + '" data-class-type="' + escapeHtml(s.type) + '" data-session-id="' + escapeHtml(s.id) + '">' +
+        '<div class="st-session__top"><div class="st-session__main">' +
+          '<div class="st-session__time">' + escapeHtml(s.start) + '<span class="st-session__time-end">' + escapeHtml(s.end) + '</span></div>' +
+          '<div class="st-session__info">' +
+            '<div class="st-session__title-row"><span class="st-subject-dot" style="--st-subject:' + escapeHtml(s.subjectColor || "#888") + '" aria-hidden="true"></span>' +
+            '<span class="st-session__subject">' + escapeHtml(s.subjectName) + '</span>' +
+            '<span class="st-class-tag">' + escapeHtml(stTypeWord(s.type)) + '</span>' +
+            (s.isExtra ? '<span class="st-chip">Extra</span>' : '') +
+            (o.showDate ? '<span class="st-session__meta">' + escapeHtml(s.date) + '</span>' : '') + '</div>' +
+            (roomHtml ? '<div class="st-session__meta">' + roomHtml + '</div>' : '') +
+            (s.punchInTime ? '<span class="st-session__punch-time">Punched ' + escapeHtml(s.punchInTime) + '</span>' : '') +
+            (s.manualMark ? '<span class="st-session__meta">Marked manually</span>' : '') +
+          '</div>' +
         '</div>' +
-        '<div class="st-session__actions">' + actions + '</div>' +
+        (marked ? '<div class="st-session__marked"><span class="st-chip">' + escapeHtml(stSessionWord(s.status)) + '</span></div>' : '') +
+        '</div>' +
+        '<div class="st-session__actions">' + primary + '</div>' +
+        '<div class="st-session__actions">' + secondary + '</div>' +
       '</article>';
     }
     function stRerenderStudent() {
@@ -6545,6 +6516,61 @@
       });
     }
 
+    function stBannerHtml(kind, textHtml, actionsHtml) {
+      const icon = kind === "late" ? "◷" : "●";
+      return '<div class="st-banner" data-banner="' + escapeHtml(kind) + '" role="status"><div class="st-banner__left"><span class="st-banner__icon" aria-hidden="true">' + icon + '</span><span class="st-banner__text">' + textHtml + '</span></div>' +
+        (actionsHtml ? '<div class="st-banner__actions">' + actionsHtml + '</div>' : '') + '</div>';
+    }
+    function stDeadlineRowHtml(t) {
+      return '<article class="st-deadline' + (t.done ? " is-done" : "") + '" data-kind="' + escapeHtml(t.kind) + '" data-urgency="' + escapeHtml(t.urgency) + '">' +
+        '<button type="button" class="st-deadline__check" data-action="deadline-toggle" data-task-id="' + escapeHtml(t.id) + '" role="checkbox" aria-checked="' + (t.done ? "true" : "false") + '" aria-label="' + escapeHtml((t.done ? "Reopen: " : "Mark done: ") + t.title) + '"><span class="st-deadline__box">' + (t.done ? "✓" : "") + '</span></button>' +
+        '<div class="st-deadline__body"><div class="st-deadline__title-row"><span class="st-subject-dot" style="--st-subject:' + escapeHtml(t.subjectColor || "#888") + '" aria-hidden="true"></span><span class="st-deadline__title">' + escapeHtml(t.title) + '</span></div>' +
+        '<div class="st-deadline__meta"><span class="st-chip">' + escapeHtml(t.kind) + '</span><span class="st-t-caption">' + escapeHtml(t.subjectName) + '</span>' +
+        (t.weightPct !== null && t.weightPct !== undefined ? '<span class="st-chip">' + escapeHtml(String(t.weightPct)) + '%</span>' : '') +
+        '<span class="st-deadline__due">' + escapeHtml(t.dueLabel) + '</span></div></div></article>';
+    }
+    function stLoadSampleSemester() {
+      if (!academic || !window.AtlasAcademicSchema || !window.AtlasDates) return;
+      const D = window.AtlasDates;
+      const today = D.todayKey();
+      academic = window.AtlasAcademicSchema.sanitizeAcademic({
+        schemaVersion: 1,
+        policy: { ...window.AtlasAcademicSchema.DEFAULT_POLICY },
+        term: { id: "t1", label: "Sample semester", startsOn: D.addDays(today, -30), endsOn: D.addDays(today, 60), trackingStartsOn: D.addDays(today, -2) },
+        holidays: [],
+        subjects: [
+          { id: "sample-daa", code: "CSEG3053", name: "Design and Analysis of Algorithms", credits: 4, color: "#0a84ff", faculty: "", thresholdPct: null, openingHeld: 28, openingAttended: 20, gradesSubjectId: null, portalCourseIds: [], portalModuleIds: [] },
+          { id: "sample-os", code: "CSEG2001", name: "Operating Systems", credits: 4, color: "#5e5ce6", faculty: "", thresholdPct: null, openingHeld: 28, openingAttended: 22, gradesSubjectId: null, portalCourseIds: [], portalModuleIds: [] },
+          { id: "sample-dbms", code: "CSEG2003", name: "Database Management Systems", credits: 4, color: "#30b0c7", faculty: "", thresholdPct: null, openingHeld: 36, openingAttended: 30, gradesSubjectId: null, portalCourseIds: [], portalModuleIds: [] }
+        ],
+        slots: [
+          { id: "sample-slot-daa-mon", subjectId: "sample-daa", weekday: 0, start: "09:00", end: "09:50", room: "4A", type: "lecture", mode: "Class Room", virtualRoom: "", periods: 1, validFrom: null, validTo: null },
+          { id: "sample-slot-daa-wed", subjectId: "sample-daa", weekday: 2, start: "09:00", end: "09:50", room: "4A", type: "lecture", mode: "Class Room", virtualRoom: "", periods: 1, validFrom: null, validTo: null },
+          { id: "sample-slot-os-tue", subjectId: "sample-os", weekday: 1, start: "11:00", end: "11:50", room: "2B", type: "lecture", mode: "Class Room", virtualRoom: "", periods: 1, validFrom: null, validTo: null },
+          { id: "sample-slot-os-lab", subjectId: "sample-os", weekday: 4, start: "14:00", end: "16:00", room: "Lab 2", type: "lab", mode: "Hybrid", virtualRoom: "https://teams.example/os-lab", periods: 1, validFrom: null, validTo: null },
+          { id: "sample-slot-dbms-thu", subjectId: "sample-dbms", weekday: 3, start: "10:00", end: "10:50", room: "3C", type: "lecture", mode: "Class Room", virtualRoom: "", periods: 1, validFrom: null, validTo: null }
+        ],
+        sessions: [], portalSnapshots: [],
+        meta: { materializedThrough: null, setupDone: true, lastBackupAt: null }
+      });
+      saveAcademicState();
+      materializeAcademic();
+      const mkTask = (title, subjectId, kind, dueInDays) => ({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        title: title, done: false, progress: 0, sectionId: null, sectionOrder: null, priority: "P2",
+        dueAt: Date.now() + dueInDays * 86400000, scheduledFor: null, todayOrder: null, estimateMinutes: null,
+        notes: "", subtasks: [], recurrence: "none", dependencies: [], tags: [], energy: "med",
+        actualFocusMinutes: 0, createdAt: Date.now(), completedAt: null,
+        subjectId: subjectId, kind: kind, weightPct: null, maxMarks: null, submittedAt: null
+      });
+      tasks.push(mkTask("DAA Assignment 2", "sample-daa", "assignment", 1));
+      tasks.push(mkTask("OS Unit Test", "sample-os", "test", 5));
+      saveTasks();
+      if (typeof saveAndRefresh === "function") { try { saveAndRefresh(); } catch (e) {} }
+      setView("today");
+      showToast("Sample semester loaded. Sync your real portal data anytime.");
+    }
+
     function renderStudentToday() {
       const root = $("#student-today");
       if (!root || !academic || !window.AtlasStudentModel) return;
@@ -6552,78 +6578,101 @@
       const model = M.buildTodayModel(academic, tasks, { now: new Date() });
       let html = "";
       if (!model.setupDone) {
-        html += '<section class="st-setup-card"><div class="st-eyebrow">Welcome to Student mode</div>' +
-          '<p><strong>Set up Atlas for your classes.</strong> Sync once from the UPES portal and your timetable, attendance and punch reminders stay in one place.</p>' +
-          '<button type="button" class="st-btn st-btn--primary" data-action="open-sync">Sync with UPES Portal</button></section>';
+        html += '<section class="st-setup-prompt"><h3 class="st-setup-prompt__title">Welcome to Atlas Student</h3>' +
+          '<p class="st-setup-prompt__body">Connect your UPES classes and attendance in minutes, try a sample semester, or enter things yourself. Everything stays on this device.</p>' +
+          '<div class="st-setup-prompt__actions">' +
+          '<button type="button" class="st-btn st-btn--primary" data-action="open-sync">Connect MyUPES (Android App / Web Sync)</button>' +
+          '<button type="button" class="st-btn st-btn--secondary" data-action="load-sample">Try with Sample Semester</button>' +
+          '<button type="button" class="st-btn st-btn--ghost" data-action="open-manual">Quick Manual Setup</button>' +
+          '</div></section>';
       } else {
-        html += '<div class="st-sync-row"><button type="button" class="st-btn st-btn--primary" data-action="open-sync">Sync with UPES Portal</button>' +
-          '<span class="st-hint">Your data stays on this device.</span></div>';
+        html += '<div class="st-sync-bar"><div class="st-sync-bar__meta"><span class="st-sync-bar__status" id="today-sync-status">' + escapeHtml(stSyncStatusText()) + '</span></div>' +
+          '<div class="st-sync-bar__actions"><button type="button" class="st-btn st-btn--secondary" data-action="open-sync">Sync with UPES Portal</button></div></div>';
       }
+      html += '<div class="st-today-grid"><div class="st-today-col">';
       if (model.punch.kind !== "none" && model.punch.session) {
         const p = model.punch;
-        html += '<article class="st-punch-card" data-punch="' + escapeHtml(p.kind) + '" data-session-id="' + escapeHtml(p.session.id) + '">' +
-          '<div class="st-eyebrow">Next class</div>' +
-          '<div class="st-punch-card__subject">' + escapeHtml(p.session.subjectName) + '</div>' +
-          '<div class="st-punch-card__meta">' + escapeHtml(p.session.start) + '–' + escapeHtml(p.session.end) + ' · ' + escapeHtml(stTypeWord(p.session.type)) +
+        const critical = p.kind === "closing" && p.minutesLeft !== null && p.minutesLeft <= 1;
+        html += '<article class="st-punch' + (critical ? " st-punch--critical" : "") + '" data-punch="' + escapeHtml(p.kind) + '" data-session-id="' + escapeHtml(p.session.id) + '">' +
+          '<div class="st-punch__header"><span class="st-t-micro">Next class</span></div>' +
+          '<div class="st-punch__subject">' + escapeHtml(p.session.subjectName) + '</div>' +
+          '<div class="st-punch__meta">' + escapeHtml(p.session.start) + '–' + escapeHtml(p.session.end) + ' · ' + escapeHtml(stTypeWord(p.session.type)) +
             (stRoomHtml(p.session) ? ' · ' + stRoomHtml(p.session) : '') + '</div>' +
-          '<div class="st-punch-card__count" data-countdown>' + escapeHtml(p.label) + '</div></article>';
+          '<div class="st-punch__status" data-countdown>' + escapeHtml(p.label) + '</div></article>';
       }
       if (model.latePending > 0) {
-        html += '<div class="st-banner st-banner--late" role="status"><strong>' + model.latePending + ' late punch' + (model.latePending === 1 ? '' : 'es') + ' pending.</strong> Ask your teacher to mark you present, then tap “Teacher marked me present” on the class.' +
-          ' <button type="button" class="st-btn st-btn--sm" data-action="goto-attendance">Review</button></div>';
+        html += stBannerHtml("late",
+          "<strong>" + model.latePending + " late punch" + (model.latePending === 1 ? '' : 'es') + " pending.</strong> Ask your teacher to mark you present, then tap “Teacher marked me present” on the class.",
+          '<button type="button" class="st-btn st-btn--secondary" data-action="goto-attendance">Review</button>');
       }
-      html += '<section class="st-card" id="student-today-list"><h3 class="st-card__title">Today</h3>';
+      html += '<section class="st-card" id="student-today-list"><div class="st-section__header"><h3 class="st-section__title">Today</h3></div>';
       if (model.sessions.length) {
-        html += model.sessions.map(s => stSessionRowHtml(s, {})).join("");
+        html += '<div class="st-timeline">';
+        let pastSeen = false;
+        for (const s of model.sessions) {
+          const isPast = ["present", "absent", "late", "cancelled", "excused"].includes(s.status);
+          if (!pastSeen && isPast) {
+            /* first marked session: no marker needed */
+          }
+          if (!isPast && (s.displayState === "ongoing" || s.displayState === "upcoming") && model.sessions.some(x => ["present", "absent", "late", "cancelled"].includes(x.status) && (x.start < s.start))) {
+            if (!html.includes("st-timeline__now")) html += '<div class="st-timeline__now">Now</div>';
+          }
+          if (isPast) pastSeen = true;
+          html += stSessionRowHtml(s, {});
+        }
+        html += '</div>';
       } else if (model.nextDate) {
-        html += '<div class="st-empty">No classes today. Next class: ' + escapeHtml(model.nextDate.subjectName) + ' on ' + escapeHtml(model.nextDate.date) + ' at ' + escapeHtml(model.nextDate.start) + '.</div>';
+        html += '<div class="st-empty"><p class="st-empty__text">No classes today. Next class: ' + escapeHtml(model.nextDate.subjectName) + ' on ' + escapeHtml(model.nextDate.date) + ' at ' + escapeHtml(model.nextDate.start) + '.</p></div>';
       } else {
-        html += '<div class="st-empty">No classes today and nothing scheduled soon. Sync your timetable to see your classes here.</div>';
+        html += '<div class="st-empty"><p class="st-empty__text">No classes today and nothing scheduled soon. Sync your timetable to see your classes here.</p></div>';
       }
       html += '</section>';
       const todayUnmarked = model.sessions.filter(s => s.status === "unmarked");
       if (model.sessions.length && todayUnmarked.length) {
-        html += '<div class="st-banner" role="status">Attended everything today? ' +
-          '<button type="button" class="st-btn st-btn--sm st-btn--primary" data-action="mark-all-present-today">Yes, mark all present</button> ' +
-          '<button type="button" class="st-btn st-btn--sm" data-action="scroll-today-list">Review</button></div>';
+        html += '<section class="st-day-end"><p class="st-t-body">Attended everything today?</p><div class="st-day-end__actions">' +
+          '<button type="button" class="st-btn st-btn--primary" data-action="mark-all-present-today">Yes, mark all present</button>' +
+          '<button type="button" class="st-btn st-btn--ghost" data-action="scroll-today-list">Review</button></div></section>';
       }
       if (model.catchUp.length) {
-        html += '<section class="st-card"><h3 class="st-card__title">Catch up</h3>';
+        html += '<section class="st-card"><div class="st-section__header"><h3 class="st-section__title">Catch up</h3></div>';
         for (const g of model.catchUp.slice(0, 6)) {
-          html += '<div class="st-session"><div class="st-session__main"><div class="st-session__subject">' + escapeHtml(g.date) + '</div>' +
-            '<div class="st-session__meta">' + g.count + ' unmarked class' + (g.count === 1 ? '' : 'es') + '</div></div>' +
-            '<div class="st-session__actions"><button type="button" class="st-btn st-btn--sm" data-action="mark-day-present" data-date="' + escapeHtml(g.date) + '">All present</button></div></div>';
+          html += '<div class="st-session"><div class="st-session__top"><div class="st-session__main"><div class="st-session__info">' +
+            '<div class="st-session__title-row"><span class="st-session__subject">' + escapeHtml(g.date) + '</span></div>' +
+            '<div class="st-session__meta">' + g.count + ' unmarked class' + (g.count === 1 ? '' : 'es') + '</div></div></div></div>' +
+            '<div class="st-session__actions"><button type="button" class="st-session__btn" data-action="mark-day-present" data-date="' + escapeHtml(g.date) + '">All present</button></div></div>';
         }
         html += '</section>';
       }
-      html += '<section class="st-card"><h3 class="st-card__title">Attendance risk</h3>';
+      html += '</div><div class="st-today-col">';
+      html += '<section class="st-card"><div class="st-section__header"><h3 class="st-section__title">Attendance risk</h3></div>';
       if (model.riskList.length) {
+        html += '<div class="st-risk-list">';
         for (const r of model.riskList) {
-          html += '<div class="st-session"><div class="st-session__main"><div class="st-session__subject">' + escapeHtml(r.name) + '</div>' +
-            '<div class="st-session__meta">' + (r.displayPct === null ? "No data" : r.displayPct + "%") + ' · ' + escapeHtml(r.verdict) + '</div></div>' +
-            '<span class="st-badge" data-status="' + escapeHtml(r.status) + '">' + escapeHtml(stTierWord(r.status)) + '</span></div>';
+          html += '<div class="st-risk-item" data-status="' + escapeHtml(r.status) + '"><div class="st-risk-item__left"><span class="st-risk-item__icon" aria-hidden="true">●</span>' +
+            '<div class="st-risk-item__text"><span class="st-risk-item__name">' + escapeHtml(r.name) + '</span><span class="st-risk-item__action">' + escapeHtml(r.verdict) + '</span></div></div>' +
+            '<span class="st-risk-item__pct">' + (r.displayPct === null ? "—" : r.displayPct + "%") + '</span></div>';
         }
+        html += '</div>';
       } else {
-        html += '<div class="st-empty">You’re safe in every subject.</div>';
+        html += '<div class="st-empty"><p class="st-empty__text">You’re safe in every subject.</p></div>';
       }
       html += '</section>';
-      html += '<section class="st-card"><h3 class="st-card__title">Due this week</h3>';
+      html += '<section class="st-card"><div class="st-section__header"><h3 class="st-section__title">Due this week</h3></div>';
       if (model.dueSoon.length) {
-        for (const t of model.dueSoon) {
-          html += '<div class="st-deadline-row" data-kind="' + escapeHtml(t.kind) + '" data-urgency="' + escapeHtml(t.urgency) + '">' +
-            '<span class="st-dot" style="--st-subject:' + escapeHtml(t.subjectColor || "#888") + '"></span>' +
-            '<span class="st-deadline-row__title">' + escapeHtml(t.title) + '</span>' +
-            '<span class="st-chip">' + escapeHtml(t.kind) + '</span>' +
-            '<span class="st-deadline-row__due" data-urgency="' + escapeHtml(t.urgency) + '">' + escapeHtml(t.dueLabel) + '</span></div>';
-        }
-        html += '<button type="button" class="st-btn st-btn--sm" data-action="goto-deadlines">View all deadlines</button>';
+        html += '<div class="st-due-list">' + model.dueSoon.map(t => stDeadlineRowHtml(t)).join("") + '</div>';
+        html += '<div class="st-form-actions"><button type="button" class="st-btn st-btn--ghost" data-action="goto-deadlines">View all deadlines</button></div>';
       } else {
-        html += '<div class="st-empty">Nothing due this week.</div>';
+        html += '<div class="st-empty"><p class="st-empty__text">Nothing due this week.</p></div>';
       }
       html += '</section>';
+      html += '</div></div>';
       root.innerHTML = html;
     }
 
+    function stPctHtml(displayPct, status) {
+      if (displayPct === null) return '<span class="st-pct st-pct--headline" data-status="nodata"><span class="st-pct__val">—</span></span>';
+      return '<span class="st-pct st-pct--headline" data-status="' + escapeHtml(status || "nodata") + '"><span class="st-pct__val">' + escapeHtml(String(displayPct)) + '</span><span class="st-pct__sym">%</span></span>';
+    }
     function renderStudentAttendance() {
       const root = $("#student-attendance-root");
       if (!root || !academic || !window.AtlasStudentModel) return;
@@ -6631,18 +6680,23 @@
       const M = window.AtlasStudentModel;
       const model = M.buildAttendanceModel(academic, {});
       const threshold = academic.policy.thresholdPct;
-      let html = '<div class="st-actions"><button type="button" class="st-btn st-btn--primary" data-action="open-sync">Sync with UPES Portal</button>';
+      let html = '<div class="st-sync-bar"><div class="st-sync-bar__meta"><span class="st-sync-bar__status">' + escapeHtml(stSyncStatusText()) + '</span></div>' +
+        '<div class="st-sync-bar__actions"><button type="button" class="st-btn st-btn--secondary" data-action="open-sync">Sync with UPES Portal</button></div></div>';
+      html += '<div class="st-filter-chips" role="group" aria-label="Filter subjects">';
       for (const [key, label] of [["all", "All"], ["risk", "At risk"], ["unmarked", "Unmarked"]]) {
-        html += '<button type="button" class="st-btn st-btn--sm" data-action="att-filter" data-filter="' + key + '" aria-pressed="' + (studentAttFilter === key) + '">' + label + '</button>';
+        html += '<button type="button" class="st-filter-chip" data-action="att-filter" data-filter="' + key + '" aria-pressed="' + (studentAttFilter === key) + '">' + label + '</button>';
       }
       html += '</div>';
-      if (model.totals.late > 0) html += '<div class="st-banner st-banner--late" role="status">' + model.totals.late + ' late punch' + (model.totals.late === 1 ? '' : 'es') + ' pending your teacher’s confirmation.</div>';
-      if (model.totals.unmarked > 0) html += '<div class="st-banner" role="status">' + model.totals.unmarked + ' classes unmarked — percentages exclude them until you mark them. <button type="button" class="st-btn st-btn--sm" data-action="goto-today">Fix on Today</button></div>';
+      if (model.totals.late > 0) html += stBannerHtml("late", "<strong>" + model.totals.late + " late punch" + (model.totals.late === 1 ? '' : 'es') + " pending</strong> your teacher’s confirmation.", "");
+      if (model.totals.unmarked > 0) html += stBannerHtml("unmarked", "<strong>" + model.totals.unmarked + " classes unmarked</strong> — percentages exclude them until you mark them.", '<button type="button" class="st-btn st-btn--secondary" data-action="goto-today">Fix on Today</button>');
       if (model.overall) {
         const o = model.overall;
-        html += '<article class="st-subject-card" data-status="' + escapeHtml(o.status) + '"><div class="st-session__subject">Overall</div>' +
-          '<div><span class="st-subject-card__pct">' + (o.displayPct === null ? "—" : o.displayPct + "%") + '</span> <span class="st-badge" data-status="' + escapeHtml(o.status) + '">' + escapeHtml(stTierWord(o.status)) + '</span></div>' +
-          '<div class="st-subject-card__frac">' + o.attended + ' / ' + o.held + ' classes attended</div>' +
+        html += '<article class="st-subject-card" data-status="' + escapeHtml(o.status) + '">' +
+          '<div class="st-subject-card__top"><div class="st-subject-card__title-wrap"><span class="st-session__subject">Overall</span>' +
+          '<span class="st-subject-card__counts">' + o.attended + ' / ' + o.held + ' classes attended</span></div>' +
+          '<div class="st-subject-card__figures"><span class="st-subject-card__pct">' + stPctHtml(o.displayPct, o.status) + '</span>' +
+          '<span class="st-badge" data-status="' + escapeHtml(o.status) + '">' + escapeHtml(stTierWord(o.status)) + '</span></div></div>' +
+          '<div class="st-bar" data-status="' + escapeHtml(o.status) + '"><div class="st-bar__fill" style="--st-fill:' + (o.pct === null ? 0 : Math.min(100, Math.max(0, o.pct)).toFixed(1)) + '%"></div><div class="st-bar__tick" style="--st-threshold:' + o.thresholdPct + '%"></div></div>' +
           '<p class="st-subject-card__verdict">' + escapeHtml(o.verdict) + '</p></article>';
       }
       const unmarkedSubjects = new Set((academic.sessions || []).filter(s => s.status === "unmarked").map(s => s.subjectId));
@@ -6652,38 +6706,39 @@
         return true;
       });
       if (!model.cards.length) {
-        html += '<div class="st-empty">No subjects yet. Sync from the UPES portal or add one manually from the sync screen.</div>';
+        html += '<div class="st-empty"><p class="st-empty__text">No subjects yet. Sync from the UPES portal or add one manually from the sync screen.</p></div>';
       } else if (!visible.length) {
-        html += '<div class="st-empty">Nothing matches this filter.</div>';
+        html += '<div class="st-empty"><p class="st-empty__text">Nothing matches this filter.</p></div>';
       }
+      html += '<div class="st-subject-list">';
       for (const c of visible) {
         const fill = c.pct === null ? 0 : Math.min(100, Math.max(0, c.pct));
         const skipN = studentWhatIf[c.subjectId] || 0;
-        let whatifText = "";
+        let whatifText = "What-if: use + to preview skipping classes";
         if (skipN > 0 && academic && window.AtlasAttendance) {
           const counts = window.AtlasAttendance.subjectCounts(stSubjectById(c.subjectId), academic.sessions, academic.policy);
           const w = window.AtlasAttendance.whatIfSkip(counts, skipN, c.thresholdPct, c.remainingKnown ? c.remaining : undefined, academic.policy.safetyBuffer);
           whatifText = "If I skip " + skipN + " more → " + (w.newDisplayPct === null ? "—" : w.newDisplayPct + "%") + " (" + stTierWord(w.newStatus.toLowerCase()) + ")";
-        } else {
-          whatifText = "What-if: use + to preview skipping classes";
         }
-        const last4 = c.last4.map(st => '<span class="st-dot-session" data-session="' + escapeHtml(st) + '" title="' + escapeHtml(stSessionWord(st)) + '"></span>').join(" ");
+        const last4 = c.last4.map(st => '<span class="st-last4__dot" data-session="' + escapeHtml(st) + '" title="' + escapeHtml(stSessionWord(st)) + '"></span>').join("");
         html += '<article class="st-subject-card" data-status="' + escapeHtml(c.status) + '" data-subject-id="' + escapeHtml(c.subjectId) + '">' +
-          '<div class="st-session__subject"><span class="st-dot" style="--st-subject:' + escapeHtml(c.color || "#888") + '"></span>' +
-          '<button type="button" class="st-btn st-btn--sm" data-action="open-log" data-subject-id="' + escapeHtml(c.subjectId) + '">' + escapeHtml(c.name) + '</button>' +
-          (c.code ? ' <span class="st-chip">' + escapeHtml(c.code) + '</span>' : '') +
-          '<span class="st-badge" data-status="' + escapeHtml(c.status) + '">' + escapeHtml(stTierWord(c.status)) + '</span></div>' +
-          '<div><span class="st-subject-card__pct">' + (c.displayPct === null ? "—" : c.displayPct + "%") + '</span></div>' +
-          '<div class="st-subject-card__frac">' + c.attended + ' / ' + c.held + ' classes attended</div>' +
-          '<div class="st-bar" data-status="' + escapeHtml(c.status) + '"><div class="st-bar__fill" style="--st-fill:' + fill.toFixed(1) + '%"></div><div class="st-bar__tick" style="--st-tick:' + c.thresholdPct + '%"></div></div>' +
+          '<div class="st-subject-card__top"><div class="st-subject-card__title-wrap">' +
+          '<button type="button" class="st-btn st-btn--ghost" data-action="open-log" data-subject-id="' + escapeHtml(c.subjectId) + '">' + escapeHtml(c.name) + '</button>' +
+          '<span class="st-subject-card__counts">' + (c.code ? escapeHtml(c.code) + ' · ' : '') + c.held + ' classes held</span></div>' +
+          '<div class="st-subject-card__figures"><span class="st-subject-card__fraction">' + c.attended + ' / ' + c.held + '</span>' +
+          '<span class="st-subject-card__pct">' + stPctHtml(c.displayPct, c.status) + '</span>' +
+          '<span class="st-badge" data-status="' + escapeHtml(c.status) + '">' + escapeHtml(stTierWord(c.status)) + '</span></div></div>' +
+          '<div class="st-bar" data-status="' + escapeHtml(c.status) + '"><div class="st-bar__fill" style="--st-fill:' + fill.toFixed(1) + '%"></div><div class="st-bar__tick" style="--st-threshold:' + c.thresholdPct + '%"></div></div>' +
           '<p class="st-subject-card__verdict">' + escapeHtml(c.verdict) + '</p>' +
-          '<div class="st-subject-card__meta"><span>' + (c.remainingKnown ? c.remaining + ' classes left this term' : 'Remaining classes unknown') + '</span><span aria-label="Recent classes: ' + escapeHtml(c.last4.map(stSessionWord).join(", ")) + '">' + last4 + '</span></div>' +
-          '<div class="st-actions"><button type="button" class="st-btn st-btn--sm" data-action="whatif-dec" data-subject-id="' + escapeHtml(c.subjectId) + '" aria-label="Skip fewer">−</button>' +
-          '<span class="st-hint">' + escapeHtml(whatifText) + '</span>' +
-          '<button type="button" class="st-btn st-btn--sm" data-action="whatif-inc" data-subject-id="' + escapeHtml(c.subjectId) + '" aria-label="Skip more">+</button></div>' +
+          '<div class="st-subject-card__footer"><span>' + (c.remainingKnown ? c.remaining + ' classes left this term' : 'Remaining classes unknown') + '</span>' +
+          '<span class="st-last4" aria-label="Recent classes: ' + escapeHtml(c.last4.map(stSessionWord).join(", ")) + '">' + last4 + '</span></div>' +
+          '<div class="st-whatif"><span class="st-t-caption" data-whatif>' + escapeHtml(whatifText) + '</span>' +
+          '<span class="st-whatif__controls"><button type="button" class="st-whatif__btn" data-action="whatif-dec" data-subject-id="' + escapeHtml(c.subjectId) + '" aria-label="Skip fewer">−</button>' +
+          '<button type="button" class="st-whatif__btn" data-action="whatif-inc" data-subject-id="' + escapeHtml(c.subjectId) + '" aria-label="Skip more">+</button></span></div>' +
         '</article>';
       }
-      html += '<p class="st-hint">Threshold ' + escapeHtml(String(threshold)) + '% counts theory and lab of each subject together, one class at a time.</p>';
+      html += '</div>';
+      html += '<p class="st-t-caption">Threshold ' + escapeHtml(String(threshold)) + '% counts theory and lab of each subject together, one class at a time.</p>';
       root.innerHTML = html;
     }
 
@@ -6693,19 +6748,32 @@
       const model = window.AtlasStudentModel.buildSubjectLogModel(academic, subjectId);
       if (!model) { studentLogSubjectId = null; renderStudentAttendance(); return; }
       const c = model.counts, proj = model.proj;
-      let html = '<button type="button" class="st-btn st-btn--sm" data-action="back-to-attendance">← All subjects</button>';
+      let html = '<button type="button" class="st-btn st-btn--ghost" data-action="back-to-attendance">← All subjects</button>';
       html += '<article class="st-subject-card" data-status="' + escapeHtml(proj.status) + '">' +
-        '<div class="st-session__subject"><span class="st-dot" style="--st-subject:' + escapeHtml(model.subject.color || "#888") + '"></span>' + escapeHtml(model.subject.name) + '</div>' +
-        '<div><span class="st-subject-card__pct">' + (c.displayPct === null ? "—" : c.displayPct + "%") + '</span> <span class="st-badge" data-status="' + escapeHtml(proj.status) + '">' + escapeHtml(stTierWord(proj.status)) + '</span></div>' +
-        '<div class="st-subject-card__frac">' + c.attended + ' / ' + c.held + ' classes attended</div>' +
+        '<div class="st-subject-card__top"><div class="st-subject-card__title-wrap"><span class="st-session__subject">' + escapeHtml(model.subject.name) + '</span>' +
+        '<span class="st-subject-card__counts">' + c.held + ' classes held</span></div>' +
+        '<div class="st-subject-card__figures"><span class="st-subject-card__fraction">' + c.attended + ' / ' + c.held + '</span>' +
+        '<span class="st-subject-card__pct">' + stPctHtml(c.displayPct, proj.status) + '</span>' +
+        '<span class="st-badge" data-status="' + escapeHtml(proj.status) + '">' + escapeHtml(stTierWord(proj.status)) + '</span></div></div>' +
         '<p class="st-subject-card__verdict">' + escapeHtml(model.verdict) + '</p></article>';
-      html += '<section class="st-card"><h3 class="st-card__title">Class log</h3>';
       if (model.sessions.length) {
-        html += model.sessions.slice(0, 200).map(s => stSessionRowHtml({ ...s, displayState: s.status }, { compact: true, showDate: true })).join("");
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const weeks = new Map();
+        for (const s of model.sessions) {
+          const wd = window.AtlasDates.weekdayMon0(s.date);
+          const monday = window.AtlasDates.addDays(s.date, -wd);
+          if (!weeks.has(monday)) weeks.set(monday, []);
+          weeks.get(monday).push(s);
+        }
+        for (const [monday, rows] of weeks) {
+          const d = new Date(monday + "T12:00:00");
+          const label = "Week of " + d.getDate() + " " + months[d.getMonth()];
+          html += '<section class="st-log-week"><h4 class="st-log-week__title">' + escapeHtml(label) + '</h4>' +
+            rows.slice(0, 60).map(s => stSessionRowHtml({ ...s, displayState: s.status }, { compact: true, showDate: true })).join("") + '</section>';
+        }
       } else {
-        html += '<div class="st-empty">No classes logged yet for this subject.</div>';
+        html += '<div class="st-empty"><p class="st-empty__text">No classes logged yet for this subject.</p></div>';
       }
-      html += '</section>';
       root.innerHTML = html;
     }
 
@@ -6720,76 +6788,100 @@
       const root = $("#student-timetable-root");
       if (!root || !academic || !window.AtlasStudentModel || !window.AtlasDates) return;
       const M = window.AtlasStudentModel;
-      const todayKeyStr = window.AtlasDates.todayKey();
-      if (studentTtWeekday === null) studentTtWeekday = window.AtlasDates.weekdayMon0(todayKeyStr);
+      const D = window.AtlasDates;
+      const todayKeyStr = D.todayKey();
+      if (studentTtWeekday === null) studentTtWeekday = D.weekdayMon0(todayKeyStr);
       const model = M.buildTimetableModel(academic, studentTtWeekday);
       const editing = studentTtEditingId ? (academic.slots || []).find(s => s.id === studentTtEditingId) : null;
-      let html = '<div class="st-actions"><button type="button" class="st-btn st-btn--primary" data-action="open-sync">Sync with UPES Portal</button></div>';
-      html += '<div class="st-tabs" role="tablist" aria-label="Weekday">';
+      const isActive = s => (!s.validFrom || s.validFrom <= todayKeyStr) && (!s.validTo || todayKeyStr <= s.validTo);
+      const subjOf = id => stSubjectById(id);
+      let html = '<div class="st-sync-bar"><div class="st-sync-bar__meta"><span class="st-sync-bar__status">' + escapeHtml(stSyncStatusText()) + '</span></div>' +
+        '<div class="st-sync-bar__actions"><button type="button" class="st-btn st-btn--secondary" data-action="open-sync">Sync with UPES Portal</button></div></div>';
+      html += '<div class="st-day-tabs st-day-tabs--7" role="tablist" aria-label="Weekday">';
       M.WEEKDAY_LABELS.forEach((label, i) => {
-        html += '<button type="button" class="st-tab" role="tab" data-action="tt-day" data-weekday="' + i + '" aria-selected="' + (i === studentTtWeekday) + '">' + escapeHtml(label.slice(0, 3)) + '</button>';
+        html += '<button type="button" class="st-day-tabs__item" role="tab" data-action="tt-day" data-weekday="' + i + '" aria-selected="' + (i === studentTtWeekday) + '">' + escapeHtml(label.slice(0, 3)) + '</button>';
       });
       html += '</div>';
-      const activeSlots = model.slots.filter(s => (!s.validFrom || s.validFrom <= todayKeyStr) && (!s.validTo || todayKeyStr <= s.validTo));
-      html += '<section class="st-card"><h3 class="st-card__title">' + escapeHtml(model.weekdayLabel) + '</h3>';
+      const activeSlots = model.slots.filter(isActive);
+      html += '<section class="st-card"><div class="st-section__header"><h3 class="st-section__title">' + escapeHtml(model.weekdayLabel) + '</h3></div><div class="st-slot-list">';
       if (activeSlots.length) {
         for (const s of activeSlots) {
           const roomBits = [];
-          if (s.virtualRoom && /^https?:\/\//i.test(s.virtualRoom)) roomBits.push('<a class="st-link" href="' + escapeHtml(s.virtualRoom) + '" target="_blank" rel="noopener noreferrer">Join virtual class</a>');
+          if (s.virtualRoom && /^https?:\/\//i.test(s.virtualRoom)) roomBits.push('<a class="st-session__link" href="' + escapeHtml(s.virtualRoom) + '" target="_blank" rel="noopener noreferrer">Join virtual class</a>');
           else if (s.virtualRoom) roomBits.push("Virtual: " + escapeHtml(s.virtualRoom));
           else if (s.room) roomBits.push("Room " + escapeHtml(s.room));
           if (s.mode) roomBits.push(escapeHtml(s.mode));
-          html += '<div class="st-session" data-class-type="' + escapeHtml(s.type) + '">' +
-            '<div class="st-session__time">' + escapeHtml(s.start) + '<span>' + escapeHtml(s.end) + '</span></div>' +
-            '<div class="st-session__main"><div class="st-session__subject"><span class="st-dot" style="--st-subject:' + escapeHtml(s.subjectColor || "#888") + '"></span>' + escapeHtml(s.subjectName) + '</div>' +
-            '<div class="st-session__meta">' + escapeHtml(stTypeWord(s.type)) + (roomBits.length ? ' · ' + roomBits.join(" · ") : '') + '</div></div>' +
-            '<div class="st-session__actions"><button type="button" class="st-btn st-btn--sm" data-action="tt-edit" data-slot-id="' + escapeHtml(s.id) + '">Edit</button>' +
-            '<button type="button" class="st-btn st-btn--sm" data-action="tt-delete" data-slot-id="' + escapeHtml(s.id) + '">Delete</button></div></div>';
+          html += '<div class="st-slot" data-class-type="' + escapeHtml(s.type) + '"><div class="st-slot__main">' +
+            '<div class="st-slot__time">' + escapeHtml(s.start) + '<span class="st-session__time-end">' + escapeHtml(s.end) + '</span></div>' +
+            '<div class="st-slot__info"><div class="st-slot__tags"><span class="st-subject-dot" style="--st-subject:' + escapeHtml(s.subjectColor || "#888") + '" aria-hidden="true"></span>' +
+            '<span class="st-session__subject">' + escapeHtml(s.subjectName) + '</span><span class="st-class-tag">' + escapeHtml(stTypeWord(s.type)) + '</span></div>' +
+            (roomBits.length ? '<div class="st-session__meta">' + roomBits.join(" · ") + '</div>' : '') + '</div></div>' +
+            '<div class="st-slot__actions"><button type="button" class="st-session__edit-btn" data-action="tt-edit" data-slot-id="' + escapeHtml(s.id) + '">Edit</button>' +
+            '<button type="button" class="st-session__edit-btn" data-action="tt-delete" data-slot-id="' + escapeHtml(s.id) + '">Delete</button></div></div>';
         }
       } else {
-        html += '<div class="st-empty">No classes on this day yet.</div>';
+        html += '<div class="st-empty"><p class="st-empty__text">No classes on this day yet.</p></div>';
       }
-      html += '</section>';
-      html += '<section class="st-card"><h3 class="st-card__title">' + (editing ? "Edit class (applies from today)" : "Add a class") + '</h3><div class="st-formgrid">' +
-        '<label class="st-field"><span>Subject</span><select id="tt-subject">' + stSubjectOptions(editing ? editing.subjectId : ((model.subjects[0] || {}).id || "")) + '</select></label>' +
-        '<label class="st-field"><span>Type</span><select id="tt-type">' +
+      html += '</div></section>';
+      /* desktop week overview (CSS shows it >= 1024px) */
+      html += '<div class="st-week-grid st-week-grid--7" aria-label="Week overview">';
+      for (let wd = 0; wd < 7; wd++) {
+        html += '<div class="st-week-col"><div class="st-t-micro">' + escapeHtml(M.WEEKDAY_LABELS[wd].slice(0, 3)) + '</div>';
+        const daySlots = (academic.slots || []).filter(s => s.weekday === wd && isActive(s)).slice().sort((a, b) => (a.start < b.start ? -1 : 1));
+        for (const s of daySlots) {
+          const subj = subjOf(s.subjectId);
+          html += '<div class="st-week-block" style="--st-subject:' + escapeHtml((subj && subj.color) || "#888") + '" data-class-type="' + escapeHtml(s.type) + '">' +
+            '<span class="st-t-callout">' + escapeHtml(subj ? subj.name : "Unknown") + '</span>' +
+            '<span class="st-t-caption">' + escapeHtml(s.start) + '–' + escapeHtml(s.end) + ' · ' + escapeHtml(stTypeWord(s.type)) + '</span>' +
+            '<span class="st-t-caption">' + escapeHtml(s.virtualRoom && /^https?:\/\//i.test(s.virtualRoom) ? "Virtual" : (s.room ? "Room " + s.room : (s.mode || ""))) + '</span></div>';
+        }
+        html += '</div>';
+      }
+      html += '</div>';
+      html += '<section class="st-card"><div class="st-section__header"><h3 class="st-section__title">' + (editing ? "Edit class (applies from today)" : "Add a class") + '</h3></div><div class="st-form"><div class="st-form-row">' +
+        '<label class="st-field"><span class="st-label">Subject</span><select class="st-select" id="tt-subject">' + stSubjectOptions(editing ? editing.subjectId : ((model.subjects[0] || {}).id || "")) + '</select></label>' +
+        '<label class="st-field"><span class="st-label">Type</span><select class="st-select" id="tt-type">' +
           [["lecture", "Lecture"], ["lab", "Lab"], ["tutorial", "Tutorial"]].map(([v, l]) => '<option value="' + v + '"' + (editing && editing.type === v ? " selected" : "") + '>' + l + '</option>').join("") + '</select></label>' +
-        '<label class="st-field"><span>Start</span><input type="time" id="tt-start" value="' + escapeHtml(editing ? editing.start : "09:00") + '"></label>' +
-        '<label class="st-field"><span>End</span><input type="time" id="tt-end" value="' + escapeHtml(editing ? editing.end : "09:50") + '"></label>' +
-        '<label class="st-field"><span>Room</span><input type="text" id="tt-room" maxlength="60" value="' + escapeHtml(editing ? editing.room : "") + '" placeholder="4A"></label>' +
-        '<label class="st-field"><span>Mode</span><select id="tt-mode">' +
+        '<label class="st-field"><span class="st-label">Start</span><input class="st-input" type="time" id="tt-start" value="' + escapeHtml(editing ? editing.start : "09:00") + '"></label>' +
+        '<label class="st-field"><span class="st-label">End</span><input class="st-input" type="time" id="tt-end" value="' + escapeHtml(editing ? editing.end : "09:50") + '"></label>' +
+        '<label class="st-field"><span class="st-label">Room</span><input class="st-input" type="text" id="tt-room" maxlength="60" value="' + escapeHtml(editing ? editing.room : "") + '" placeholder="4A"></label>' +
+        '<label class="st-field"><span class="st-label">Mode</span><select class="st-select" id="tt-mode">' +
           [["", "In person"], ["Class Room", "Class Room"], ["Hybrid", "Hybrid"], ["Virtual", "Virtual"]].map(([v, l]) => '<option value="' + v + '"' + (editing && editing.mode === v ? " selected" : "") + '>' + l + '</option>').join("") + '</select></label>' +
-        '<label class="st-field"><span>Virtual link (optional)</span><input type="text" id="tt-virtual" maxlength="500" value="' + escapeHtml(editing ? editing.virtualRoom : "") + '" placeholder="https://…"></label>' +
-        '</div><div class="st-actions"><button type="button" class="st-btn st-btn--primary" data-action="tt-save">' + (editing ? "Save change from today" : "Add class") + '</button>' +
-        (editing ? '<button type="button" class="st-btn" data-action="tt-cancel-edit">Cancel edit</button>' : '') + '</div></section>';
-      html += '<section class="st-card"><h3 class="st-card__title">Add a make-up / extra class</h3><div class="st-formgrid">' +
-        '<label class="st-field"><span>Date</span><input type="date" id="extra-date"></label>' +
-        '<label class="st-field"><span>Subject</span><select id="extra-subject">' + stSubjectOptions("") + '</select></label>' +
-        '<label class="st-field"><span>Start</span><input type="time" id="extra-start" value="14:00"></label>' +
-        '<label class="st-field"><span>End</span><input type="time" id="extra-end" value="14:50"></label>' +
-        '<label class="st-field"><span>Room / virtual link</span><input type="text" id="extra-room" maxlength="500" placeholder="Room 4A or https://…"></label>' +
-        '</div><button type="button" class="st-btn" data-action="tt-add-extra">Add extra class</button></section>';
-      html += '<section class="st-card"><h3 class="st-card__title">Mark a cancelled day / holiday</h3><div class="st-formgrid">' +
-        '<label class="st-field"><span>Date</span><input type="date" id="holiday-date"></label>' +
-        '<label class="st-field"><span>Label</span><input type="text" id="holiday-label" maxlength="60" placeholder="Holiday"></label>' +
-        '</div><button type="button" class="st-btn" data-action="tt-add-holiday">Mark holiday</button>';
-      for (const h of model.holidays) {
-        html += '<div class="st-session"><div class="st-session__main"><div class="st-session__subject">' + escapeHtml(h.date) + '</div><div class="st-session__meta">' + escapeHtml(h.label || "Holiday") + '</div></div>' +
-          '<button type="button" class="st-btn st-btn--sm" data-action="holiday-remove" data-date="' + escapeHtml(h.date) + '">Remove</button></div>';
+        '<label class="st-field"><span class="st-label">Virtual link (optional)</span><input class="st-input" type="text" id="tt-virtual" maxlength="500" value="' + escapeHtml(editing ? editing.virtualRoom : "") + '" placeholder="https://…"></label>' +
+        '</div><div class="st-form-actions"><button type="button" class="st-btn st-btn--primary" data-action="tt-save">' + (editing ? "Save change from today" : "Add class") + '</button>' +
+        (editing ? '<button type="button" class="st-btn st-btn--ghost" data-action="tt-cancel-edit">Cancel edit</button>' : '') + '</div></div></section>';
+      html += '<section class="st-makeup-card"><div class="st-section__header"><h3 class="st-section__title">Add a make-up / extra class</h3></div><div class="st-form"><div class="st-form-row">' +
+        '<label class="st-field"><span class="st-label">Date</span><input class="st-input" type="date" id="extra-date"></label>' +
+        '<label class="st-field"><span class="st-label">Subject</span><select class="st-select" id="extra-subject">' + stSubjectOptions("") + '</select></label>' +
+        '<label class="st-field"><span class="st-label">Start</span><input class="st-input" type="time" id="extra-start" value="14:00"></label>' +
+        '<label class="st-field"><span class="st-label">End</span><input class="st-input" type="time" id="extra-end" value="14:50"></label>' +
+        '<label class="st-field"><span class="st-label">Room / virtual link</span><input class="st-input" type="text" id="extra-room" maxlength="500" placeholder="Room 4A or https://…"></label>' +
+        '</div><div class="st-form-actions"><button type="button" class="st-btn st-btn--secondary" data-action="tt-add-extra">Add extra class</button></div></div></section>';
+      html += '<section class="st-card"><div class="st-section__header"><h3 class="st-section__title">Mark a cancelled day / holiday</h3></div><div class="st-form"><div class="st-form-row">' +
+        '<label class="st-field"><span class="st-label">Date</span><input class="st-input" type="date" id="holiday-date"></label>' +
+        '<label class="st-field"><span class="st-label">Label</span><input class="st-input" type="text" id="holiday-label" maxlength="60" placeholder="Holiday"></label>' +
+        '</div><div class="st-form-actions"><button type="button" class="st-btn st-btn--secondary" data-action="tt-add-holiday">Mark holiday</button></div>';
+      if (model.holidays.length) {
+        html += '<div class="st-holiday-list">';
+        for (const h of model.holidays) {
+          html += '<div class="st-holiday-item"><span>' + escapeHtml(h.date) + ' · ' + escapeHtml(h.label || "Holiday") + '</span>' +
+            '<button type="button" class="st-session__edit-btn" data-action="holiday-remove" data-date="' + escapeHtml(h.date) + '">Remove</button></div>';
+        }
+        html += '</div>';
       }
-      html += '</section>';
+      html += '</div></section>';
       const pol = academic.policy || {}, term = academic.term || {};
-      html += '<section class="st-card"><h3 class="st-card__title">Term &amp; rules</h3><div class="st-formgrid">' +
-        '<label class="st-field"><span>Term label</span><input type="text" id="tt-term-label" maxlength="60" value="' + escapeHtml(term.label || "") + '"></label>' +
-        '<label class="st-field"><span>Attendance threshold %</span><input type="number" id="tt-threshold" min="0" max="100" step="1" value="' + escapeHtml(String(pol.thresholdPct)) + '"></label>' +
-        '<label class="st-field"><span>Term starts</span><input type="date" id="tt-term-start" value="' + escapeHtml(term.startsOn || "") + '"></label>' +
-        '<label class="st-field"><span>Term ends</span><input type="date" id="tt-term-end" value="' + escapeHtml(term.endsOn || "") + '"></label>' +
-        '<label class="st-field"><span>Punch window (minutes)</span><input type="number" id="tt-punch" min="0" max="240" step="1" value="' + escapeHtml(String(pol.punchWindowMin)) + '"></label>' +
-        '<label class="st-field"><span>Unmarked classes count as</span><select id="tt-unmarked"><option value="excluded"' + (pol.unmarkedCountsAs !== "present" ? " selected" : "") + '>Excluded (fix them)</option><option value="present"' + (pol.unmarkedCountsAs === "present" ? " selected" : "") + '>Present</option></select></label>' +
-        '<label class="st-field"><span>Late punch counts as</span><select id="tt-late"><option value="absent"' + (pol.latePunchCountsAs !== "present" ? " selected" : "") + '>Absent until teacher confirms</option><option value="present"' + (pol.latePunchCountsAs === "present" ? " selected" : "") + '>Present</option></select></label>' +
-        '<label class="st-field"><span><input type="checkbox" id="tt-excused"' + (pol.allowExcused ? " checked" : "") + ' style="width:auto;min-height:0"> Allow excused absences</span></label>' +
-        '</div><button type="button" class="st-btn st-btn--primary" data-action="tt-save-rules">Save term &amp; rules</button>' +
-        '<p class="st-hint">Severe medical cases may be reviewed down to ' + escapeHtml(String(pol.severeCaseThresholdPct)) + '% by the university; Atlas always plans against your threshold above.</p></section>';
+      html += '<section class="st-rules-card"><div class="st-section__header"><h3 class="st-section__title">Term &amp; rules</h3></div><div class="st-form"><div class="st-form-row">' +
+        '<label class="st-field"><span class="st-label">Term label</span><input class="st-input" type="text" id="tt-term-label" maxlength="60" value="' + escapeHtml(term.label || "") + '"></label>' +
+        '<label class="st-field"><span class="st-label">Attendance threshold %</span><input class="st-input" type="number" id="tt-threshold" min="0" max="100" step="1" value="' + escapeHtml(String(pol.thresholdPct)) + '"></label>' +
+        '<label class="st-field"><span class="st-label">Term starts</span><input class="st-input" type="date" id="tt-term-start" value="' + escapeHtml(term.startsOn || "") + '"></label>' +
+        '<label class="st-field"><span class="st-label">Term ends</span><input class="st-input" type="date" id="tt-term-end" value="' + escapeHtml(term.endsOn || "") + '"></label>' +
+        '<label class="st-field"><span class="st-label">Punch window (minutes)</span><input class="st-input" type="number" id="tt-punch" min="0" max="240" step="1" value="' + escapeHtml(String(pol.punchWindowMin)) + '"></label>' +
+        '<label class="st-field"><span class="st-label">Unmarked classes count as</span><select class="st-select" id="tt-unmarked"><option value="excluded"' + (pol.unmarkedCountsAs !== "present" ? " selected" : "") + '>Excluded (fix them)</option><option value="present"' + (pol.unmarkedCountsAs === "present" ? " selected" : "") + '>Present</option></select></label>' +
+        '<label class="st-field"><span class="st-label">Late punch counts as</span><select class="st-select" id="tt-late"><option value="absent"' + (pol.latePunchCountsAs !== "present" ? " selected" : "") + '>Absent until teacher confirms</option><option value="present"' + (pol.latePunchCountsAs === "present" ? " selected" : "") + '>Present</option></select></label>' +
+        '<div class="st-toggle-row"><span class="st-label">Allow excused absences</span><button type="button" class="st-toggle" id="tt-excused" role="switch" aria-checked="' + (pol.allowExcused ? "true" : "false") + '" data-action="tt-excused" aria-label="Allow excused absences"><span class="st-toggle__thumb"></span></button></div>' +
+        '</div><div class="st-form-actions"><button type="button" class="st-btn st-btn--primary" data-action="tt-save-rules">Save term &amp; rules</button></div>' +
+        '<p class="st-t-caption">Severe medical cases may be reviewed down to ' + escapeHtml(String(pol.severeCaseThresholdPct)) + '% by the university; Atlas always plans against your threshold above.</p></div></section>';
       root.innerHTML = html;
     }
 
@@ -6803,39 +6895,26 @@
         html += '<div class="st-exam-strip" aria-label="Upcoming tests and exams">';
         for (const e of model.exams) {
           html += '<div class="st-exam-tile"><div class="st-exam-tile__days">' + e.daysLeft + ' day' + (e.daysLeft === 1 ? '' : 's') + '</div>' +
-            '<div class="st-session__subject"><span class="st-dot" style="--st-subject:' + escapeHtml(e.subjectColor || "#888") + '"></span>' + escapeHtml(e.subjectName) + '</div>' +
-            '<div class="st-hint">' + escapeHtml(e.title) + '<br>' + escapeHtml(e.dueLabel) + '</div></div>';
+            '<div class="st-exam-tile__subject"><span class="st-subject-dot" style="--st-subject:' + escapeHtml(e.subjectColor || "#888") + '" aria-hidden="true"></span>' + escapeHtml(e.subjectName) + '</div>' +
+            '<div class="st-exam-tile__date">' + escapeHtml(e.title) + ' · ' + escapeHtml(e.dueLabel) + '</div></div>';
         }
         html += '</div>';
       }
-      html += '<section class="st-card"><h3 class="st-card__title">Add a deadline</h3><div class="st-formgrid">' +
-        '<label class="st-field"><span>Title</span><input type="text" id="dl-title" maxlength="200" placeholder="e.g. DAA Assignment 2" autocomplete="off"></label>' +
-        '<label class="st-field"><span>Subject</span><select id="dl-subject"><option value="">No subject</option>' + stSubjectOptions("") + '</select></label>' +
-        '<label class="st-field"><span>Type</span><select id="dl-kind">' + M.KIND_LIST.map(k => '<option value="' + k + '">' + escapeHtml(k) + '</option>').join("") + '</select></label>' +
-        '<label class="st-field"><span>Due</span><input type="datetime-local" id="dl-due"></label>' +
-        '<label class="st-field"><span>Weight % (optional)</span><input type="number" id="dl-weight" min="0" max="100" step="1" inputmode="numeric"></label>' +
-        '</div><button type="button" class="st-btn st-btn--primary" data-action="deadline-add">Add deadline</button></section>';
+      html += '<section class="st-card"><div class="st-section__header"><h3 class="st-section__title">Add a deadline</h3></div><div class="st-form"><div class="st-form-row">' +
+        '<label class="st-field"><span class="st-label">Title</span><input class="st-input" type="text" id="dl-title" maxlength="200" placeholder="e.g. DAA Assignment 2" autocomplete="off"></label>' +
+        '<label class="st-field"><span class="st-label">Subject</span><select class="st-select" id="dl-subject"><option value="">No subject</option>' + stSubjectOptions("") + '</select></label>' +
+        '<label class="st-field"><span class="st-label">Type</span><select class="st-select" id="dl-kind">' + M.KIND_LIST.map(k => '<option value="' + k + '">' + escapeHtml(k) + '</option>').join("") + '</select></label>' +
+        '<label class="st-field"><span class="st-label">Due</span><input class="st-input" type="datetime-local" id="dl-due"></label>' +
+        '<label class="st-field"><span class="st-label">Weight % (optional)</span><input class="st-input" type="number" id="dl-weight" min="0" max="100" step="1" inputmode="numeric"></label>' +
+        '</div><div class="st-form-actions"><button type="button" class="st-btn st-btn--primary" data-action="deadline-add">Add deadline</button></div></div></section>';
       const groupsDef = [["overdue", "Overdue"], ["today", "Today"], ["soon", "Next 3 days"], ["week", "This week"], ["later", "Later"], ["nodate", "No due date"], ["done", "Done recently"]];
       const anyItems = groupsDef.some(([k]) => model.groups[k].length);
-      if (!anyItems) html += '<div class="st-empty">No deadlines yet. Add your assignments, quizzes and tests above.</div>';
+      if (!anyItems) html += '<div class="st-empty"><p class="st-empty__text">No deadlines yet. Add your assignments, quizzes and tests above.</p></div>';
       for (const [key, label] of groupsDef) {
         const items = model.groups[key];
         if (!items.length) continue;
-        html += '<section class="st-group" data-group="' + key + '"><h3 class="st-group__head">' + label + ' · ' + items.length + '</h3>';
-        for (const t of items) {
-          html += '<article class="st-deadline-row" data-kind="' + escapeHtml(t.kind) + '" data-urgency="' + escapeHtml(t.urgency) + '">' +
-            '<span class="st-dot" style="--st-subject:' + escapeHtml(t.subjectColor || "#888") + '"></span>' +
-            '<span class="st-deadline-row__title">' + escapeHtml(t.title) + '</span>' +
-            '<span class="st-chip">' + escapeHtml(t.kind) + '</span>' +
-            '<span class="st-hint">' + escapeHtml(t.subjectName) + '</span>' +
-            '<span class="st-deadline-row__due" data-urgency="' + escapeHtml(t.urgency) + '">' + escapeHtml(t.dueLabel) + '</span>' +
-            (t.weightPct !== null && t.weightPct !== undefined ? '<span class="st-chip">' + escapeHtml(String(t.weightPct)) + '%</span>' : '') +
-            (t.done
-              ? '<button type="button" class="st-btn st-btn--sm" data-action="deadline-reopen" data-task-id="' + escapeHtml(t.id) + '">Reopen</button>'
-              : '<button type="button" class="st-btn st-btn--sm st-btn--primary" data-action="deadline-done" data-task-id="' + escapeHtml(t.id) + '">Mark done</button>') +
-            '</article>';
-        }
-        html += '</section>';
+        html += '<section class="st-deadline-group" data-group="' + key + '"><div class="st-deadline-group__header"><h3 class="st-section__title">' + label + '</h3><span class="st-deadline-group__count">' + items.length + '</span></div>' +
+          '<div class="st-deadline-list">' + items.map(t => stDeadlineRowHtml(t)).join("") + '</div></section>';
       }
       root.innerHTML = html;
     }
@@ -6878,6 +6957,7 @@
         r.sessionsCreated + " new class(es), " + r.sessionsUpdated + " updated, " + r.slotsCreated + " new timetable slot(s).";
       if (res.warnings && res.warnings.length) text += "\n\nNotes:\n" + res.warnings.join("\n");
       if (resultEl) resultEl.textContent = text;
+      renderSyncStatus();
       showToast("UPES sync complete.");
     }
     function stManualAddSubject() {
@@ -6966,7 +7046,7 @@
       academic.policy.punchWindowMin = $("#tt-punch").value;
       academic.policy.unmarkedCountsAs = $("#tt-unmarked").value;
       academic.policy.latePunchCountsAs = $("#tt-late").value;
-      academic.policy.allowExcused = $("#tt-excused").checked === true;
+      academic.policy.allowExcused = $("#tt-excused").getAttribute("aria-checked") === "true";
       saveAcademicState();
       materializeAcademic();
       renderStudentTimetable();
@@ -6974,6 +7054,7 @@
     }
 
     document.addEventListener("click", e => {
+      if (e.target && e.target.id === "student-sync-modal") { closeSyncModal(); return; }
       const b = e.target.closest("[data-action]");
       if (!b) return;
       const action = b.dataset.action;
@@ -6981,13 +7062,30 @@
       else if (action === "close-sync") { closeSyncModal(); }
       else if (action === "run-sync") { stRunSync(); }
       else if (action === "copy-snippet") {
-        const sn = $("#sync-snippet");
-        if (sn && !sn.value) sn.value = UPES_SNIPPET;
+        const sn = $("#sync-snippet-text");
+        if (sn && !sn.textContent) sn.textContent = UPES_SNIPPET;
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(UPES_SNIPPET).then(() => showToast("Snippet copied.")).catch(() => showToast("Copy the snippet from the box below."));
-        } else if (sn) { sn.focus(); sn.select(); showToast("Snippet selected — copy it."); }
+          navigator.clipboard.writeText(UPES_SNIPPET).then(() => showToast("Snippet copied.")).catch(() => showToast("Copy the snippet from the box above."));
+        } else { showToast("Copy the snippet from the box above."); }
       }
       else if (action === "manual-add-subject") { stManualAddSubject(); }
+      else if (action === "load-sample") { stLoadSampleSemester(); }
+      else if (action === "open-manual") {
+        openSyncModal();
+        setTimeout(() => { const el = $("#manual-subject-name"); if (el) el.focus(); }, 80);
+      }
+      else if (action === "tt-excused") {
+        b.setAttribute("aria-checked", b.getAttribute("aria-checked") === "true" ? "false" : "true");
+      }
+      else if (action === "deadline-toggle") {
+        const t = taskById(b.dataset.taskId);
+        if (t) {
+          if (t.done) reopenTask(t); else completeTask(t);
+          saveTasks();
+          if (typeof saveAndRefresh === "function") { try { saveAndRefresh(); } catch (err) {} }
+          renderStudentDeadlines();
+        }
+      }
       else if (action === "mark-status") { stSetSessionStatus(b.dataset.sessionId, b.dataset.statusValue); }
       else if (action === "mark-all-present-today") {
         const list = (academic.sessions || []).filter(s => s.date === window.AtlasDates.todayKey() && s.status === "unmarked");
@@ -7108,10 +7206,11 @@
     setInterval(() => {
       if (document.documentElement.dataset.ui !== "student" || currentView !== "today" || !academic || !window.AtlasStudentModel) return;
       const punch = window.AtlasStudentModel.punchFor(academic, new Date());
-      const card = $("#student-today .st-punch-card");
+      const card = $("#student-today .st-punch");
       if (punch.kind === "none") { if (card) renderStudentToday(); return; }
       if (!card || card.dataset.sessionId !== punch.session.id) { renderStudentToday(); return; }
       card.dataset.punch = punch.kind;
+      card.classList.toggle("st-punch--critical", punch.kind === "closing" && punch.minutesLeft !== null && punch.minutesLeft <= 1);
       const countEl = card.querySelector("[data-countdown]");
       if (countEl) countEl.textContent = punch.label;
     }, 1000);
@@ -7135,7 +7234,6 @@
     setView("today");
     migrateLegacyGradesIfNeeded();
     if (materializeAcademic()) setView(currentView);
-    if (prefs.mode === "student" && academic && !(academic.meta && academic.meta.setupDone)) openSyncModal();
     enforceLogin();
     /* IndexedDB restore (V3): if the preload restored newer durable copies into localStorage,
        reload state from them and repaint. Runs only when something was actually restored. */
