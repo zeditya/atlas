@@ -195,7 +195,7 @@
   function parseUpesAttendanceSummary(input) {
     try {
       const c = coerce(input);
-      if (!c.ok) return { ok: false, summary: null, courses: [], warnings: [], errors: [c.error] };
+      if (!c.ok) return { ok: false, summary: null, summaryScope: null, summaryCourseId: null, courses: [], warnings: [], errors: [c.error] };
       const obj = unwrap(c.value, ["studentattendancesummary", "StudentAttendanceSummary"]);
       const warnings = [];
       let summary = null;
@@ -212,7 +212,7 @@
         warnings.push("AttendanceSummary missing; portal totals not validated");
       }
       if (!Array.isArray(obj.AttendanceInfo)) {
-        return { ok: false, summary: summary, courses: [], warnings: warnings, errors: ["studentattendancesummary: AttendanceInfo missing or not an array"] };
+        return { ok: false, summary: summary, summaryScope: null, summaryCourseId: null, courses: [], warnings: warnings, errors: ["studentattendancesummary: AttendanceInfo missing or not an array"] };
       }
       const courses = [];
       for (const ci of obj.AttendanceInfo) {
@@ -228,9 +228,16 @@
         }
         courses.push({ courseId: courseId, courseName: courseName, details: details });
       }
-      return { ok: true, summary: summary, courses: courses, warnings: warnings, errors: [] };
+      /* Refinement (confirmed portal behavior): a summary payload holding a
+         single course describes THAT course, not overall totals. */
+      const summaryScope = courses.length === 1 ? "course" : "overall";
+      return {
+        ok: true, summary: summary, summaryScope: summaryScope,
+        summaryCourseId: summaryScope === "course" ? (courses[0].courseId || courses[0].courseName || null) : null,
+        courses: courses, warnings: warnings, errors: []
+      };
     } catch (e) {
-      return { ok: false, summary: null, courses: [], warnings: [], errors: [String((e && e.stack) || e)] };
+      return { ok: false, summary: null, summaryScope: null, summaryCourseId: null, courses: [], warnings: [], errors: [String((e && e.stack) || e)] };
     }
   }
 
@@ -508,19 +515,44 @@
           report.snapshotsAdded++;
         }
 
-        /* validate global portal totals against counted synced courses */
+        /* Validate portal totals against Atlas counts. Single-course payloads
+           scope the totals to that one course; multi-course payloads are
+           validated against the synced courses combined. The condoned count
+           is surfaced here as a notice: condoned sessions map to excused,
+           which attendance.js handles cleanly even when allowExcused=false
+           (they count inside the 75%: held, not attended). */
         if (summary.summary && (summary.summary.totalHeld !== null || summary.summary.totalAttended !== null)) {
-          let held = 0, attended = 0;
-          for (const sid of summarySubjects) {
-            const subject = merged.subjects.find(s => s.id === sid);
-            const c = Attendance ? Attendance.subjectCounts(subject, merged.sessions, pol) : { held: 0, attended: 0 };
-            held += c.held; attended += c.attended;
-          }
-          if (summary.summary.totalHeld !== null && held !== summary.summary.totalHeld) {
-            warnings.push("portal total held is " + summary.summary.totalHeld + " but Atlas counted " + held + " for synced courses (difference is usually classes before the synced detail range)");
-          }
-          if (summary.summary.totalAttended !== null && attended !== summary.summary.totalAttended) {
-            warnings.push("portal total attended is " + summary.summary.totalAttended + " but Atlas counted " + attended + " for synced courses");
+          const countOf = subject => (Attendance && subject) ? Attendance.subjectCounts(subject, merged.sessions, pol) : { held: 0, attended: 0 };
+          if (summary.summaryScope === "course" && summary.courses.length === 1) {
+            const only = summary.courses[0];
+            const subj = (only.courseId && byCourseId.get(only.courseId))
+              || byName.get(normalizeCourseName(only.courseName))
+              || merged.subjects.find(s => summarySubjects.has(s.id)) || null;
+            if (subj) {
+              const c = countOf(subj);
+              const label = only.courseName || subj.name;
+              if (summary.summary.totalHeld !== null && c.held !== summary.summary.totalHeld) {
+                warnings.push("portal summary for " + label + " (single course): total held is " + summary.summary.totalHeld + " but Atlas counted " + c.held + " (difference is usually classes before the synced detail range)");
+              }
+              if (summary.summary.totalAttended !== null && c.attended !== summary.summary.totalAttended) {
+                warnings.push("portal summary for " + label + " (single course): total attended is " + summary.summary.totalAttended + " but Atlas counted " + c.attended);
+              }
+              if (summary.summary.totalCondoned) {
+                warnings.push("portal summary for " + label + " reports " + summary.summary.totalCondoned + " condoned class(es): mapped excused sessions count inside the 75% while allowExcused=false (held, not attended); counting handles them safely");
+              }
+            }
+          } else {
+            let held = 0, attended = 0;
+            for (const sid of summarySubjects) {
+              const c = countOf(merged.subjects.find(s => s.id === sid));
+              held += c.held; attended += c.attended;
+            }
+            if (summary.summary.totalHeld !== null && held !== summary.summary.totalHeld) {
+              warnings.push("portal total held is " + summary.summary.totalHeld + " but Atlas counted " + held + " for synced courses (difference is usually classes before the synced detail range)");
+            }
+            if (summary.summary.totalAttended !== null && attended !== summary.summary.totalAttended) {
+              warnings.push("portal total attended is " + summary.summary.totalAttended + " but Atlas counted " + attended + " for synced courses");
+            }
           }
         }
       }

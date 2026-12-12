@@ -198,4 +198,35 @@ function syncAll(academic, summary) {
   assert.strictEqual(res.academic.subjects.length, 2, "DAA created, OS matched — no duplicate OS");
 }
 
+/* Refinement: single-course summary scopes totals to that course; condoned
+   sessions map to excused and count cleanly with allowExcused=false. */
+{
+  const single = JSON.parse(JSON.stringify(summaryPayload()));
+  single.AttendanceInfo = [single.AttendanceInfo[0]];
+  single.AttendanceInfo[0].AttendanceDetails[1].AttendanceStatus = "Condoned";
+  single.AttendanceSummary = { TotalAttendance: 2, TotalSessionCount: 4, TotalCondonedAttendanceCount: 1 };
+
+  const parsed = Upes.parseUpesAttendanceSummary(single);
+  assert.strictEqual(parsed.summaryScope, "course", "single-course payload scopes summary to the course");
+  assert.strictEqual(parsed.summaryCourseId, "C-DAA");
+  assert.strictEqual(Upes.parseUpesAttendanceSummary(summaryPayload()).summaryScope, "overall", "multi-course stays overall");
+
+  const res = Upes.syncUpesPayloads(fresh(), { summary: single }, OPTS);
+  assert.strictEqual(res.ok, true, JSON.stringify(res.errors));
+  const daa = res.academic.subjects.find(s => s.portalCourseIds.includes("C-DAA"));
+  assert(daa, "single course synced");
+  assert(res.warnings.some(w => w.includes("condoned")), "condoned notice surfaced in warnings: " + res.warnings.join("; "));
+  let c = null;
+  assert.doesNotThrow(() => { c = Attendance.subjectCounts(daa, res.academic.sessions, res.academic.policy); }, "excused sessions never throw with allowExcused=false");
+  assert.strictEqual(c.held, 4);
+  assert.strictEqual(c.attended, 2, "present S1+S4 attended; condoned counts inside 75% as held-not-attended");
+  assert.strictEqual(c.excused, 1);
+  assert.strictEqual(res.academic.policy.allowExcused, false);
+
+  const mismatch = JSON.parse(JSON.stringify(single));
+  mismatch.AttendanceSummary.TotalSessionCount = 99;
+  const res2 = Upes.syncUpesPayloads(fresh(), { summary: mismatch }, OPTS);
+  assert(res2.warnings.some(w => w.includes("(single course)") && w.includes("total held is 99")), "single-course mismatch warned per course: " + res2.warnings.join("; "));
+}
+
 console.log("upes-sync: all assertions pass");

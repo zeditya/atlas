@@ -118,6 +118,44 @@ function startServer(dir) {
       if (state !== "visible") errors.push({ step: currentStep, kind: "view-not-visible", text: "view " + v + " is " + state + " after clicking its nav item" });
     }
 
+    /* Phase 2B: student screens must render real content (guarded so the
+       smoke test still runs against pre-2B trees). */
+    currentStep = "assert student views";
+    const studentPresent = await page.evaluate(() => !!document.getElementById("student-today"));
+    if (studentPresent) {
+      const checks = await page.evaluate(() => {
+        const has = s => !!document.querySelector(s);
+        return {
+          todaySync: has('#student-today [data-action="open-sync"]'),
+          attendance: has("#view-attendance .st-subject-card") || has("#view-attendance .st-empty") || has("#student-attendance-root > *"),
+          timetableTabs: has('#view-timetable [data-action="tt-day"]'),
+          deadlinesForm: has('#view-deadlines [data-action="deadline-add"]')
+        };
+      });
+      for (const [k, v] of Object.entries(checks)) {
+        if (!v) errors.push({ step: currentStep, kind: "student-view-missing", text: k });
+      }
+      visited.push("student views asserted: " + Object.keys(checks).join(", "));
+
+      currentStep = "sync modal";
+      await page.evaluate(() => {
+        const b = [...document.querySelectorAll('[data-action="open-sync"]')].find(e => e.getBoundingClientRect().width > 0);
+        if (b) b.click();
+      });
+      await page.waitForTimeout(300);
+      const modalOpen = await page.evaluate(() => {
+        const m = document.getElementById("student-sync-modal");
+        return !!m && !m.hidden;
+      });
+      if (!modalOpen) errors.push({ step: currentStep, kind: "sync-modal-not-open", text: "student-sync-modal stayed hidden after open-sync click" });
+      else visited.push("sync modal opened");
+      await page.evaluate(() => {
+        const b = document.querySelector('#student-sync-modal [data-action="close-sync"]');
+        if (b) b.click();
+      });
+      await page.waitForTimeout(200);
+    }
+
     currentStep = "open student More menu items";
     const moreActions = await page.evaluate(() => [...document.querySelectorAll("[data-st-more]")].map(el => el.dataset.stMore));
     for (const a of moreActions) {

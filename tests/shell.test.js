@@ -42,14 +42,15 @@ for (const cls of uiBtnClasses) {
   assert(!cls.split(/\s+/).includes("mode-btn"), ".ui-mode-btn must not also carry .mode-btn (dark/light clash): " + cls);
 }
 
-/* stub views exist and follow the amended rules: no Excused UI, no periods UI */
+/* views exist and follow the amended rules: no Excused UI, no periods UI.
+   Phase 2B replaced the stubs with real screens rendered into roots. */
 for (const v of ["attendance", "timetable", "deadlines"]) {
   const at = html.indexOf('id="view-' + v + '"');
-  assert(at >= 0, "stub view missing: view-" + v);
+  assert(at >= 0, "view missing: view-" + v);
   const section = html.slice(at, html.indexOf("</section>", at));
-  assert(!/excused/i.test(section), "stub view-" + v + " must not offer Excused (allowExcused=false)");
-  assert(!/periods/i.test(section), "stub view-" + v + " must not mention periods (always 1)");
-  assert(/st-empty/.test(section), "stub view-" + v + " should use the st-empty placeholder");
+  assert(!/excused/i.test(section), "view-" + v + " must not offer Excused (allowExcused=false)");
+  assert(!/periods/i.test(section), "view-" + v + " must not mention periods (always 1)");
+  assert(section.includes('id="student-' + v + '-root"'), "view-" + v + " should host the Phase 2B student root");
 }
 assert(html.includes('setView("attendance")') && html.includes('setView("timetable")') && html.includes('setView("deadlines")'),
   "palette must be able to open the stub views");

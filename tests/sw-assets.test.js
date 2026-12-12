@@ -22,7 +22,9 @@ const assets = [...assetsBlock[1].matchAll(/"([^"]+)"/g)].map(m => normalize(m[1
 assert(assets.length >= 5, "ASSETS looks unexpectedly small: " + assets.length);
 
 const refs = [...html.matchAll(/(?:src|href)\s*=\s*"([^"]+)"/g)].map(m => m[1])
-  .filter(r => r && !/^(https?:)?\/\//i.test(r) && !r.startsWith("#") && !r.startsWith("data:") && !r.startsWith("mailto:"))
+  /* Skip JS-string fragments (dynamic hrefs built at runtime are not static
+     file references) and external/fragment URLs. */
+  .filter(r => r && !/[\s+<>"']/.test(r) && !/^(https?:)?\/\//i.test(r) && !r.startsWith("#") && !r.startsWith("data:") && !r.startsWith("mailto:"))
   .map(normalize)
   .filter(r => r && r !== "index.html");
 const uniqueRefs = [...new Set(refs)];
