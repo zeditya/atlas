@@ -51,6 +51,8 @@
 | D4 | **Local-first stays** until Phase 7. Accounts/sync are added later and are optional. | Ship early, learn from real use. |
 | D5 | **Two UI modes:** `student` (new default for new profiles) and `classic` (today's UI, unchanged). **Classic mode is frozen: no new features, only fixes for data-loss bugs.** | Keeps existing features without cluttering the student experience or eating development time. |
 | D6 | Device-local time is used for everything. Dates are `"YYYY-MM-DD"` strings. Weekday numbering is **Mon=0 … Sun=6**. | Simple, avoids timezone bugs for a single-country user base. |
+| D7 | **LMS / Moodle sync is deferred to V2.** Out of scope for V1 except an optional external link to `lms.upes.ac.in`. | V1's pain point is attendance + deadlines; LMS integration is a separate, larger surface. |
+| D8 | **Primary onboarding is UPES Portal JSON sync**, running on-device: inside a Capacitor WebView on Android, and via JSON/bookmarklet import on desktop web. Manual setup and shareable links remain the offline fallback. Atlas never stores portal credentials; it maps the student's own synced JSON into `atlas.academic.v1` (see §4.3) and strips unused PII (`FacultyNames`, student IDs). | The portal is the source of truth; syncing its JSON beats retyping. On-device mapping keeps the local-first promise (D4). |
 
 ---
 
@@ -205,6 +207,24 @@ Existing tasks load unchanged (`kind: "other"`, others null). Do not rename or r
 - **Slots are versioned** with `validFrom/validTo`. Editing a timetable mid-term = close the old slot (`validTo = yesterday`) and create a new one. **Past sessions are never recomputed**, because they are materialized into `sessions` and then immutable except by explicit user edit.
 - **`periods`** stays in the schema for other colleges but is always 1 here: at this college every class (lecture or lab, any duration) has the same weight. Do not expose it in the UI by default.
 - **Opening balance** replaces the legacy `grades.subjects[].attendance {held, attended}` counters. Migration: for each legacy subject with `held > 0`, create an academic subject with `openingHeld/openingAttended` copied from it and set `gradesSubjectId`. Keep the legacy counters untouched (read-only mirror) so Classic mode still works; in Student mode, attendance reads only from the new model.
+
+### 4.3 UPES Portal JSON field mappings (confirmed by the owner)
+
+Primary onboarding (D8) maps two portal payloads into `atlas.academic.v1` via `src/core/upes-sync.js` (Phase 2A: parser + idempotent merge, no UI). Only the fields below are read; everything else — notably `FacultyNames` and any student ID/name fields — is stripped and never stored.
+
+**`attendancedropdown`** (term + modules):
+- `CourseFamilyName` — programme/family label (context only; not a subject).
+- `TermDropdownDetailsList[]`: `TermCodeId`, `TermCode` (→ `term.label` when empty), `IsCurrentTerm` (select this term), `TermStartDate` (→ `term.startsOn`), `TermEndDate` (→ `term.endsOn`), `ModuleDropdownDetailsList[]`: `ModuleId`, `ModuleName`.
+- Each module maps to a subject by `ModuleId`/`ModuleName` (see merge rules below).
+
+**`studentattendancesummary`** (per-session attendance):
+- `AttendanceSummary`: `TotalAttendance`, `TotalSessionCount`, `TotalCondonedAttendanceCount` — overall portal totals (used for validation warnings; condoned handling is an explicit, flagged assumption in `upes-sync.js` until the owner confirms its exact meaning).
+- `AttendanceInfo[]`: `CourseId`, `CourseName`, `AttendanceDetails[]` with `SessionId`, `SessionDate`, `SessionTime`, `StudentPunchInTime`, `AttendanceStatus`, `SessionType`, `AdditionalDetails.Mode`, `ClassRoom`, `VirtualRoom`, `SessionStatus`.
+
+**Merge rules (Phase 2A):**
+- Every `ModuleId`/`CourseId` maps to one unified subject — theory and lab components of the same course are a single subject with one combined 75% (COLLEGE_RULES.md rule 2). Portal ids are remembered on the subject (`portalCourseIds`/`portalModuleIds`) so repeat syncs match instead of duplicating; `SessionType` is display-only.
+- Slots/sessions additionally store `room` (`ClassRoom`), `mode` (`AdditionalDetails.Mode`: Class Room / Hybrid / Virtual), and `virtualRoom` (`VirtualRoom` link) where present.
+- Per-session records reconcile by `SessionId` first, then by subject+date+start time against materialized sessions; statuses map to present/absent/late/cancelled (an absent record carrying a punch time is a late punch — counted absent by default per college rules, teacher-fixable). Opening balances of pre-existing subjects are never overwritten by a sync; a full downloaded copy is reconciled by Phase 6 portal sync.
 
 ---
 
@@ -406,11 +426,11 @@ This is the most important UX in the product. If setup is painful, nobody gets t
 
 **Setup wizard (Student mode, first run, resumable, every step editable later)**
 1. **Welcome / name** (reuse the existing login screen; do not add a second name prompt).
-2. **Have a share link?** Paste field. If a valid link/code is pasted, jump to the import preview (Phase 5 builds this; in Phase 2 show a disabled "coming soon" paste box or hide the step).
+2. **Sync from the UPES portal (primary) or have a share link?** Primary path: UPES Portal JSON sync (D8) — on desktop web via JSON/bookmarklet import, in the Android Capacitor WebView automatically; always with a confirm preview before anything is saved, and only mapped academic data is kept (no `FacultyNames`, no student IDs, §4.3). Fallback: share-link paste field (Phase 5 builds share links; in Phase 2 show a disabled "coming soon" paste box or hide the step).
 3. **Term & rules:** term label, start date, end date, holidays (add/remove list), attendance threshold (default 75), scope (per subject / overall / both), punch window (default 10).
 4. **Subjects:** quick-add rows (name, optional code, credits). Color auto-assigned. No theory/lab split: one subject, one combined percentage. A subject may have lecture and lab slots.
 5. **Timetable:** weekly editor (see below).
-6. **Your numbers from the portal:** offer **"Paste from portal"** (uses `portal-paste.js`, always with a confirm preview) or per subject, two number inputs "Classes held so far" and "Classes you attended" with helper text "Copy these from the university portal." Validate `attended <= held`. Show the computed percentage live as the student types ("22 of 28 = 78.6%. Does this match the portal?"), because a typo here poisons every projection. Skippable (treated as 0/0) with a warning that projections will be inaccurate.
+6. **Your numbers from the portal:** prefer the synced portal numbers (D8/§4.3, always behind a confirm preview); otherwise offer **"Paste from portal"** (uses `portal-paste.js`, always with a confirm preview) or per subject, two number inputs "Classes held so far" and "Classes you attended" with helper text "Copy these from the university portal." Validate `attended <= held`. Show the computed percentage live as the student types ("22 of 28 = 78.6%. Does this match the portal?"), because a typo here poisons every projection. Skippable (treated as 0/0) with a warning that projections will be inaccurate.
 7. **Tracking starts:** default = today; show "Atlas will track classes from [date] onwards. Earlier classes are covered by the numbers you entered."
 8. **Done →** Today.
 
@@ -660,7 +680,7 @@ Only if students ask for it after the pilot. `.ics` alarms (Phase 5) are the v1 
 
 ## 10. Out of scope (explicitly)
 
-Portal scraping, automated logins, or collecting university credentials of any kind (copy-and-paste of the student's own attendance table on their own device IS in scope: Phase 1b); native apps; social/collaboration; payments; AI features beyond the existing opt-in step suggestions and the local Ask Atlas; web push before the pilot proves demand; a framework migration.
+Portal scraping, automated logins, or collecting university credentials of any kind (copy-and-paste of the student's own attendance table on their own device IS in scope: Phase 1b); native apps; social/collaboration; payments; AI features beyond the existing opt-in step suggestions and the local Ask Atlas; web push before the pilot proves demand; a framework migration; LMS/Moodle sync (deferred to V2 per D7 — in V1 at most an optional external link to `lms.upes.ac.in`).
 
 ---
 

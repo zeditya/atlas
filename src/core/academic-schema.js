@@ -47,6 +47,18 @@
   }
   function keyOrNull(v) { return Dates && Dates.isValidKey(v) ? v : null; }
   function timeOrNull(v) { return Dates && Dates.isValidTime(v) ? v : null; }
+  function sanitizeIdList(v) {
+    if (!Array.isArray(v)) return [];
+    const out = [], seen = new Set();
+    for (const x of v) {
+      const s = x === null || x === undefined ? "" : String(x).slice(0, 64);
+      if (!s || seen.has(s)) continue;
+      seen.add(s); out.push(s);
+      if (out.length >= 20) break;
+    }
+    return out;
+  }
+  function sanitizeMode(v) { return ["Class Room", "Hybrid", "Virtual"].includes(v) ? v : null; }
 
   function sanitizePolicy(raw) {
     const p = isObj(raw) ? raw : {};
@@ -105,7 +117,12 @@
       thresholdPct: raw.thresholdPct === null || raw.thresholdPct === undefined ? null : clampNum(raw.thresholdPct, 0, 100, null),
       openingHeld: held,
       openingAttended: attended,
-      gradesSubjectId: validId(raw.gradesSubjectId) || null
+      gradesSubjectId: validId(raw.gradesSubjectId) || null,
+      /* Phase 2A portal linkage (additive): repeat syncs match on these ids
+         instead of duplicating subjects. Theory+lab components of one course
+         share a single subject and accumulate ids here. */
+      portalCourseIds: sanitizeIdList(raw.portalCourseIds),
+      portalModuleIds: sanitizeIdList(raw.portalModuleIds)
     };
   }
 
@@ -125,6 +142,8 @@
       end: end,
       room: sliceStr(raw.room, 60, ""),
       type: ["lecture", "lab", "tutorial"].includes(raw.type) ? raw.type : "lecture",
+      mode: sanitizeMode(raw.mode),
+      virtualRoom: sliceStr(raw.virtualRoom, 500, ""),
       periods: 1, /* always 1 at this college: every class counts once */
       validFrom: keyOrNull(raw.validFrom),
       validTo: keyOrNull(raw.validTo)
@@ -155,6 +174,16 @@
       note: sliceStr(raw.note, 500, ""),
       markedAt: isFinite(Number(raw.markedAt)) && raw.markedAt !== null && raw.markedAt !== undefined ? Math.round(Number(raw.markedAt)) : null,
       isExtra: raw.isExtra === true,
+      /* Phase 2A portal fields (additive, display/reconciliation only —
+         never affect counting): provider session id, punch time, manual
+         mark flag, room/mode/virtual link, and the portal's session type. */
+      portalSessionId: raw.portalSessionId === null || raw.portalSessionId === undefined || String(raw.portalSessionId) === "" ? null : String(raw.portalSessionId).slice(0, 64),
+      punchInTime: timeOrNull(raw.punchInTime),
+      manualMark: raw.manualMark === true,
+      room: sliceStr(raw.room, 60, ""),
+      mode: sanitizeMode(raw.mode),
+      virtualRoom: sliceStr(raw.virtualRoom, 500, ""),
+      sessionType: sliceStr(raw.sessionType, 32, ""),
       updatedAt: isFinite(Number(raw.updatedAt)) ? Math.round(Number(raw.updatedAt)) : 0
     };
   }
