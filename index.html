@@ -4,8 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Atlas · Your Day in Focus</title>
-  <script>try { var t = localStorage.getItem("atlas.theme.v1") || "champagne"; document.documentElement.dataset.theme = t; var mp = localStorage.getItem("atlas.mode.v1") || "dark"; if (["dark", "light", "system"].indexOf(mp) < 0) mp = "dark"; document.documentElement.dataset.modePref = mp; document.documentElement.dataset.mode = mp === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : mp; } catch (e) {}</script>
-  <meta name="theme-color" content="#0a0a0c">
+  <script>try { var t = localStorage.getItem("atlas.theme.v1") || "champagne"; document.documentElement.dataset.theme = t; var mp = localStorage.getItem("atlas.mode.v1") || "dark"; if (["dark", "light", "system"].indexOf(mp) < 0) mp = "dark"; document.documentElement.dataset.modePref = mp; document.documentElement.dataset.mode = mp === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : mp; } catch (e) {}
+  /* Phase 0 UI mode before first paint: saved prefs.mode wins; otherwise profiles
+     that already have tasks default to classic, new profiles to student. */
+  try {
+    var __savedUiMode = null;
+    try { var __prefs = JSON.parse(localStorage.getItem("atlas.prefs.v1") || "null"); __savedUiMode = __prefs && __prefs.mode; } catch (e) {}
+    var __hasTasks = false;
+    try { var __tasks = JSON.parse(localStorage.getItem("atlas.tasks.v2") || "null"); __hasTasks = Array.isArray(__tasks) && __tasks.length > 0; } catch (e) { try { __hasTasks = !!localStorage.getItem("atlas.tasks.v2"); } catch (e2) {} }
+    document.documentElement.dataset.ui = (__savedUiMode === "student" || __savedUiMode === "classic") ? __savedUiMode : (__hasTasks ? "classic" : "student");
+  } catch (e) { document.documentElement.dataset.ui = "student"; }</script>
+  <meta name="theme-color" content="#000000">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -1640,7 +1649,43 @@
       font-weight: 600; cursor: pointer; padding: 2px 6px; border-radius: 6px; transition: color 0.2s, background 0.2s;
     }
     .footer-btn:hover { color: var(--gold-2); background: var(--surface-subtle); }
+
+    /* ---------- Phase 0 student shell (functional wiring only; visual design lives in src/css/student.css) ---------- */
+    .top-nav--student, .bottom-nav--student { display: none; }
+    :root[data-ui="student"] .top-nav--classic, :root[data-ui="student"] .bottom-nav--classic { display: none; }
+    :root[data-ui="student"] .top-nav--student { display: flex; }
+    @media (max-width: 900px) { :root[data-ui="student"] .top-nav--student { display: none; } }
+    @media (max-width: 860px) { :root[data-ui="student"] .bottom-nav--student { display: flex; } }
+    :root[data-ui="student"] #top .orb-wrap { display: none; }
+    :root[data-ui="student"] [data-panel-id="timer"]:not(.student-show) { display: none; }
+    .top-nav button.st-nav-more {
+      padding: 7px 16px; border-radius: 999px; color: var(--text-dim); background: none; border: none;
+      font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: -0.005em; cursor: pointer; white-space: nowrap;
+    }
+    .top-nav button.st-nav-more:hover { color: var(--text); background: var(--surface-subtle); }
+    .top-nav button.st-nav-more.active { background: linear-gradient(135deg, var(--gold-2), var(--gold)); color: var(--on-accent); font-weight: 700; }
+    .ui-mode-btn {
+      flex: 1; border: none; background: transparent; color: var(--text-dim); cursor: pointer;
+      font-family: var(--sans); font-size: 12.5px; font-weight: 600; padding: 8px 4px; border-radius: 999px;
+      transition: all 0.2s var(--ease-out); min-height: 38px;
+    }
+    .ui-mode-btn:hover { color: var(--text); }
+    .ui-mode-btn.active { background: linear-gradient(135deg, var(--gold-2), var(--gold)); color: var(--on-accent); font-weight: 700; }
+    .ui-mode-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .st-more-menu {
+      position: fixed; right: 12px; top: 76px; z-index: 130; min-width: 200px; padding: 8px; border-radius: 16px;
+      background: var(--glass-strong); border: 1px solid var(--border-strong); box-shadow: var(--shadow);
+      backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+    }
+    .st-more-menu button {
+      display: flex; align-items: center; width: 100%; min-height: 44px; padding: 10px 12px; border: none; border-radius: 10px;
+      background: none; color: var(--text); font-family: var(--sans); font-size: 14px; font-weight: 600; cursor: pointer; text-align: left;
+    }
+    .st-more-menu button:hover { background: var(--surface-subtle); }
+    @media (max-width: 860px) { .st-more-menu { top: auto; bottom: 84px; } }
+    .st-empty { color: var(--text-dim); font-size: 14px; line-height: 1.6; padding: 6px 0 10px; }
   </style>
+  <link rel="stylesheet" href="src/css/student.css">
 </head>
 <body>
   <a class="skip-link" href="#top">Skip to your day</a>
@@ -1649,13 +1694,21 @@
   <div class="topbar">
     <div class="topbar-inner">
       <div class="brand glass-pill"><span class="brand-mark">A</span><span>Atlas<em>.</em></span></div>
-      <nav class="top-nav glass-pill" aria-label="Sections">
+      <nav class="top-nav top-nav--classic glass-pill" id="classic-top-nav" aria-label="Sections">
         <a href="#top" data-view="today" class="active">Today</a>
         <a href="#view-inbox" data-view="inbox">Inbox</a>
         <a href="#view-upcoming" data-view="upcoming">Upcoming</a>
         <a href="#view-board" data-view="board">Board</a>
         <a href="#view-grades" data-view="grades">Grades</a>
         <a href="#sections-wrap" data-view="sections">Sections</a>
+      </nav>
+      <nav class="top-nav top-nav--student glass-pill" id="student-top-nav" aria-label="Student sections">
+        <a href="#top" data-view="today" class="active">Today</a>
+        <a href="#view-attendance" data-view="attendance">Attendance</a>
+        <a href="#view-timetable" data-view="timetable">Timetable</a>
+        <a href="#view-deadlines" data-view="deadlines">Deadlines</a>
+        <a href="#view-grades" data-view="grades">Grades</a>
+        <button type="button" class="st-nav-more" id="student-more-btn-top" aria-haspopup="true" aria-expanded="false">More</button>
       </nav>
       <div class="topbar-right glass-pill">
         <button type="button" class="appear-btn" id="mode-btn" aria-label="Switch to light mode" title="Dark / light">
@@ -1682,6 +1735,11 @@
             <button type="button" class="mode-btn" data-mode-pref="dark">Dark</button>
             <button type="button" class="mode-btn" data-mode-pref="light">Light</button>
             <button type="button" class="mode-btn" data-mode-pref="system">System</button>
+          </div>
+          <div class="ai-label" style="margin-top:14px">Atlas mode</div>
+          <div class="mode-seg" role="group" aria-label="Atlas mode" style="margin-top:6px">
+            <button type="button" class="ui-mode-btn" data-ui-mode="student">Student</button>
+            <button type="button" class="ui-mode-btn" data-ui-mode="classic">Classic</button>
           </div>
           <label class="toggle-row">Aurora <input type="checkbox" id="pref-aurora" checked></label>
           <label class="toggle-row">Motion <input type="checkbox" id="pref-motion" checked></label>
@@ -2002,6 +2060,28 @@
       <div id="grades-list"></div>
     </section>
 
+    <!-- Student stub views (Phase 0): wired through setView, content arrives in later phases -->
+    <section class="panel spot rise view-page st-view" id="view-attendance" hidden aria-label="Attendance" tabindex="-1" data-st-view="attendance">
+      <div class="panel-head">
+        <div class="panel-title"><span class="pdot"></span>Attendance</div>
+      </div>
+      <div class="st-empty">Attendance tracking is coming soon. Once your timetable is set up, your classes and percentages will appear here.</div>
+    </section>
+
+    <section class="panel spot rise view-page st-view" id="view-timetable" hidden aria-label="Timetable" tabindex="-1" data-st-view="timetable">
+      <div class="panel-head">
+        <div class="panel-title"><span class="pdot"></span>Timetable</div>
+      </div>
+      <div class="st-empty">Your weekly timetable is coming soon. Add your classes by day and Atlas will build your class list from it.</div>
+    </section>
+
+    <section class="panel spot rise view-page st-view" id="view-deadlines" hidden aria-label="Deadlines" tabindex="-1" data-st-view="deadlines">
+      <div class="panel-head">
+        <div class="panel-title"><span class="pdot"></span>Deadlines</div>
+      </div>
+      <div class="st-empty">Assignments, tests and exams will live here. Coming soon.</div>
+    </section>
+
     <footer>
       Atlas · <kbd>/</kbd> new task · <button type="button" class="footer-btn" id="btn-shortcuts">Shortcuts <kbd>?</kbd></button>
     </footer>
@@ -2013,7 +2093,7 @@
   </div>
 
   <!-- Onboarding -->
-  <nav class="bottom-nav" aria-label="Sections">
+  <nav class="bottom-nav bottom-nav--classic" id="classic-bottom-nav" aria-label="Sections">
     <button type="button" data-view="today" class="active">Today</button>
     <button type="button" data-view="inbox">Inbox</button>
     <button type="button" class="fab" data-action="capture" aria-label="Quick capture">+</button>
@@ -2021,6 +2101,25 @@
     <button type="button" data-view="board">Board</button>
     <button type="button" data-view="grades">Grades</button>
   </nav>
+
+  <nav class="bottom-nav bottom-nav--student" id="student-bottom-nav" aria-label="Student sections">
+    <button type="button" data-view="today" class="active">Today</button>
+    <button type="button" data-view="attendance">Attendance</button>
+    <button type="button" data-view="timetable">Timetable</button>
+    <button type="button" data-view="deadlines">Deadlines</button>
+    <button type="button" class="st-nav-more" id="student-more-btn-bottom" aria-haspopup="true" aria-expanded="false">More</button>
+  </nav>
+
+  <div class="st-more-menu" id="student-more-menu" hidden role="menu" aria-label="More">
+    <button type="button" role="menuitem" data-st-more="inbox">Inbox</button>
+    <button type="button" role="menuitem" data-st-more="upcoming">Upcoming</button>
+    <button type="button" role="menuitem" data-st-more="board">Board</button>
+    <button type="button" role="menuitem" data-st-more="focus">Focus</button>
+    <button type="button" role="menuitem" data-st-more="sections">Sections</button>
+    <button type="button" role="menuitem" data-st-more="notes">Notes</button>
+    <button type="button" role="menuitem" data-st-more="appearance">Appearance</button>
+    <button type="button" role="menuitem" data-st-more="backup">Backup</button>
+  </div>
 
   <div class="palette" id="palette">
     <div class="palette-card" role="dialog" aria-modal="true" aria-label="Command palette">
@@ -2099,6 +2198,7 @@
         <div class="shortcut-row"><span>Today view</span><kbd>T</kbd></div>
         <div class="shortcut-row"><span>Inbox view</span><kbd>I</kbd></div>
         <div class="shortcut-row"><span>Sections</span><kbd>P</kbd></div>
+        <div class="shortcut-row"><span>Attendance, Timetable, Deadlines</span><kbd>⌘ / Ctrl + K</kbd></div>
         <div class="shortcut-row"><span>Keyboard shortcuts</span><kbd>?</kbd></div>
         <div class="shortcut-row"><span>Close modal or drawer</span><kbd>Esc</kbd></div>
       </div>
@@ -2405,8 +2505,13 @@
     function saveCalendarEvents() { Store.write(CALENDAR_KEY, calendarEvents.slice(0, 1000)); }
     function loadPrefs() {
       const v = Store.read(PREFS_KEY, null) || {};
+      let mode = (v.mode === "student" || v.mode === "classic") ? v.mode : "student";
+      if (v.mode !== "student" && v.mode !== "classic") {
+        try { if (Array.isArray(tasks) && tasks.length) mode = "classic"; } catch (e) {}
+      }
       return {
-        aurora: v.aurora !== false,
+        mode: mode,
+        aurora: v.aurora !== undefined ? Boolean(v.aurora) : mode !== "student",
         motion: v.motion !== undefined ? Boolean(v.motion) : !REDUCED,
         autoBreak: v.autoBreak !== false,
         notifications: v.notifications === true,
@@ -3995,6 +4100,7 @@
       if (data.focusLog && typeof data.focusLog === "object" && !Array.isArray(data.focusLog)) { focusLog = data.focusLog; saveFocusLog(); }
       tasks = data.tasks; saveTasks();
       tasks = loadTasks(); sections = loadSections(); sessions = loadSessions(); calendarEvents = loadCalendarEvents(); prefs = loadPrefs();
+      applyUiMode(prefs.mode);
     }
     function localSteps(title) {
       const t = String(title || "").toLowerCase();
@@ -5475,6 +5581,9 @@
       { id: "board", label: "Open board", icon: "view_kanban", run: () => { closePalette(); setView("board"); } },
       { id: "grades", label: "Open grades", icon: "school", run: () => { closePalette(); setView("grades"); } },
       { id: "upcoming", label: "Open upcoming", icon: "schedule", run: () => { closePalette(); setView("upcoming"); } },
+      { id: "attendance", label: "Open attendance", icon: "school", run: () => { closePalette(); setView("attendance"); } },
+      { id: "timetable", label: "Open timetable", icon: "schedule", run: () => { closePalette(); setView("timetable"); } },
+      { id: "deadlines", label: "Open deadlines", icon: "today", run: () => { closePalette(); setView("deadlines"); } },
       { id: "sections", label: "Open sections", icon: "folder_open", run: () => { closePalette(); setView("sections"); } },
       { id: "reflect", label: "Open Reflection", icon: "insights", run: () => { closePalette(); setView("today"); if ((prefs.hiddenPanels || []).includes("reflect")) { prefs.hiddenPanels = prefs.hiddenPanels.filter(x => x !== "reflect"); savePrefs(); applyLayout(false); } const p = panelElById("reflect"); if (p) p.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" }); } },
       { id: "theme", label: "Change theme", icon: "color_lens", run: toggleAppearance },
@@ -5741,6 +5850,7 @@
     elPrefNotifications.checked = prefs.notifications;
     elPrefAiEndpoint.value = prefs.aiEndpoint || ""; elPrefAiModel.value = prefs.aiModel || ""; elPrefAiKey.value = prefs.aiKey || "";
     document.body.classList.toggle("no-aurora", !prefs.aurora);
+    applyUiMode(prefs.mode);
 
     syncMotionPref();
 
@@ -5752,6 +5862,7 @@
       document.querySelectorAll(".top-nav a, .bottom-nav button[data-view]").forEach(b => {
         b.classList.toggle("active", (b.dataset.view || "") === id);
       });
+      $$(".st-nav-more").forEach(b => b.classList.toggle("active", ["inbox", "upcoming", "board", "sections"].includes(effective)));
       const targetId = effective === "today" ? "view-today" : "view-" + effective;
       views.forEach(v => v.hidden = v.id !== targetId);
       const tgtEl = document.getElementById(targetId);
@@ -5774,8 +5885,77 @@
     if (fab) fab.addEventListener("click", () => { closePalette(); focusCapture(); });
     $$(".bottom-nav button[data-action='focus-go']").forEach(b => b.addEventListener("click", () => { scrollToFocus(); if (!isRunning) setTimeout(toggleTimer, REDUCED ? 0 : 250); }));
 
-    function scrollToFocus() { const p = $(".timer-panel"); if (p) p.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" }); }
+    function scrollToFocus() {
+      const p = $(".timer-panel");
+      if (!p) return;
+      if (document.documentElement.dataset.ui === "student") {
+        p.classList.add("student-show");
+        if ((prefs.hiddenPanels || []).includes("timer")) { prefs.hiddenPanels = prefs.hiddenPanels.filter(x => x !== "timer"); savePrefs(); applyLayout(false); }
+      }
+      p.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
+    }
     function focusField(el) { if (el) el.focus({ preventScroll: true }); }
+
+    /* ============ Student shell (Phase 0): UI mode switching + More menu ============ */
+    function applyUiMode(mode) {
+      const m = mode === "classic" ? "classic" : "student";
+      document.documentElement.dataset.ui = m;
+      $$(".ui-mode-btn").forEach(b => {
+        const on = b.dataset.uiMode === m;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      const menu = document.getElementById("student-more-menu");
+      if (menu) menu.hidden = true;
+      $$(".st-nav-more").forEach(b => b.setAttribute("aria-expanded", "false"));
+      if (m === "classic") {
+        const tp = document.querySelector(".timer-panel");
+        if (tp && tp.classList) tp.classList.remove("student-show");
+      }
+    }
+    function closeStudentMore() {
+      const menu = document.getElementById("student-more-menu");
+      if (menu) menu.hidden = true;
+      $$(".st-nav-more").forEach(b => b.setAttribute("aria-expanded", "false"));
+    }
+    function toggleStudentMore() {
+      const menu = document.getElementById("student-more-menu");
+      if (!menu) return;
+      menu.hidden = !menu.hidden;
+      $$(".st-nav-more").forEach(b => b.setAttribute("aria-expanded", String(!menu.hidden)));
+    }
+    function revealPanel(id) {
+      if ((prefs.hiddenPanels || []).includes(id)) { prefs.hiddenPanels = prefs.hiddenPanels.filter(x => x !== id); savePrefs(); applyLayout(false); }
+      return panelElById(id);
+    }
+    function studentMoreAction(action) {
+      closeStudentMore();
+      if (action === "inbox") setView("inbox");
+      else if (action === "upcoming") setView("upcoming");
+      else if (action === "board") setView("board");
+      else if (action === "sections") setView("sections");
+      else if (action === "focus") { setView("today"); scrollToFocus(); if (!isRunning) setTimeout(toggleTimer, REDUCED ? 0 : 250); }
+      else if (action === "notes") { setView("today"); const p = revealPanel("notes"); if (p) setTimeout(() => p.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" }), REDUCED ? 0 : 80); }
+      else if (action === "appearance") toggleAppearance();
+      else if (action === "backup") { if (elAppearancePop.hidden) toggleAppearance(); const b = $("#btn-export-json"); if (b) setTimeout(() => b.focus({ preventScroll: true }), REDUCED ? 0 : 60); }
+    }
+    $$(".st-nav-more").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); toggleStudentMore(); }));
+    const elStudentMoreMenu = document.getElementById("student-more-menu");
+    if (elStudentMoreMenu) elStudentMoreMenu.addEventListener("click", e => {
+      const b = e.target.closest("[data-st-more]");
+      if (b) studentMoreAction(b.dataset.stMore);
+    });
+    document.addEventListener("click", e => {
+      const menu = document.getElementById("student-more-menu");
+      if (menu && !menu.hidden && !e.target.closest("#student-more-menu, .st-nav-more")) closeStudentMore();
+    });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeStudentMore(); });
+    $$(".ui-mode-btn").forEach(b => b.addEventListener("click", () => {
+      prefs.mode = b.dataset.uiMode;
+      savePrefs();
+      applyUiMode(prefs.mode);
+      showToast(prefs.mode === "student" ? "Student mode on." : "Classic mode on.");
+    }));
 
     /* ============ Task dragging within Today ============ */
     let draggedId = null;
@@ -6001,7 +6181,7 @@
       if (e.key === SESSIONS_KEY) { sessions = loadSessions(); renderStats(); renderBrief(); renderAllLists(); renderInsights(); renderReflection(); }
       if (e.key === CALENDAR_KEY) { calendarEvents = loadCalendarEvents(); renderUpcoming(); }
       if (e.key === SECTIONS_KEY) { sections = loadSections(); renderSections(); if (!$("#customize-bar").hidden) renderCustomize(); }
-      if (e.key === PREFS_KEY) { prefs = loadPrefs(); renderAllLists(); updateOrbState(); }
+      if (e.key === PREFS_KEY) { prefs = loadPrefs(); applyUiMode(prefs.mode); renderAllLists(); updateOrbState(); }
       if (e.key === ACTIVE_SESSION_KEY) {
         session = normalizeSession(loadActiveSession());
         isRunning = !!(session && session.runningSince);
@@ -6086,6 +6266,7 @@
           document.body.classList.toggle("no-aurora", !prefs.aurora);
       
           syncMotionPref();
+          applyUiMode(prefs.mode);
           try { elNote.value = Store.read(NOTE_KEY, "") || ""; } catch (e) {}
           refreshAll();
           applyLayout(false);

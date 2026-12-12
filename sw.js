@@ -1,22 +1,25 @@
 /* Atlas service worker (roadmap V8): offline app shell for the GitHub Pages
-   deployment. Bump CACHE_VERSION whenever index.html or the icons change.
+   deployment. Bump CACHE_VERSION whenever index.html, src/** or the icons change.
    Registered only over http(s) from index.html; the shared single file
    opened via file:// is unaffected. */
-const CACHE_VERSION = "atlas-v53-1";
+const CACHE_VERSION = "atlas-v60-phase0-1";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./src/css/student.css",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/maskable-512.png",
-  "./icons/apple-touch-icon.png"
+  "./icons/apple-touch-icon.png",
+  "./assets/ambient-silk.jpg",
+  "./assets/atlas-crest.jpg"
 ];
 
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_VERSION)
-      .then(cache => cache.addAll(ASSETS))
+      .then(cache => Promise.allSettled(ASSETS.map(a => cache.add(a))))
       .then(() => self.skipWaiting())
   );
 });
