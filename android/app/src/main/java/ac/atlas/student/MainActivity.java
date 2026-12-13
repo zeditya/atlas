@@ -675,7 +675,9 @@ public class MainActivity extends BridgeActivity {
             if (fields != null && fields.length() > 0) {
                 sb.append(" body={");
                 boolean first = true;
-                for (String name : JSONObject.getNames(fields)) {
+                java.util.Iterator<String> keyIt = fields.keys();
+                while (keyIt.hasNext()) {
+                    String name = keyIt.next();
                     if (!first) sb.append(", ");
                     first = false;
                     sb.append(name).append(':').append(fields.optString(name));
