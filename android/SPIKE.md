@@ -30,9 +30,16 @@ run's Artifacts section.
 1. Install the debug APK (allow installs from this source). Open Atlas.
 2. The WebView opens `myupes-beta.upes.ac.in`. Sign in yourself, including
    any reCAPTCHA. Do not type your password anywhere except the portal page.
-3. After login, open the portal dashboard/attendance page and wait a few
-   seconds so its data requests fire (capture is automatic; a toast/import
-   happens once all three payloads are seen, or tap **Sync to Atlas**).
+   (The portal host is in Capacitor's `server.allowNavigation`, so the
+   post-login redirect to `/connectportal/user/student/home/dashboard`
+   stays inside the WebView instead of opening in the system browser.)
+3. Follow the on-screen steps line — "1. Log in ✓  2. Open Attendance ○
+   3. Open Timetable ○  4. Tap Sync ○" — it ticks as data is captured.
+   The bridge also asks the logged-in portal page itself (same origin,
+   the page's own session) for the three endpoints, so you may not need
+   to browse to Attendance/Timetable at all; if a step stays unticked,
+   open that portal page manually, then tap **Sync to Atlas**. Import
+   happens automatically once all three payloads are captured.
 4. Atlas loads locally and imports. Check Attendance: for every course,
    compare Atlas's percentage with the portal card's percentage
    (`TotalPresentPercentageTermWise`). They should match within 0.01.

@@ -1,5 +1,8 @@
 {
   "appId": "ac.atlas.student",
   "appName": "Atlas",
-  "webDir": "www"
+  "webDir": "www",
+  "server": {
+    "allowNavigation": ["myupes-beta.upes.ac.in", "localhost"]
+  }
 }

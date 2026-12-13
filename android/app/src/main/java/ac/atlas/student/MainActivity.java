@@ -1,6 +1,8 @@
 package ac.atlas.student;
 
 import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.ViewGroup;
@@ -10,6 +12,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -37,10 +40,14 @@ public class MainActivity extends BridgeActivity {
     private static final String LOCAL_PREFIX = "https://localhost/";
 
     private WebView webView;
+    private TextView statusView;
     private String dropdownJson = null;
     private String summaryJson = null;
     private String timetableJson = null;
     private boolean pendingImport = false;
+    private boolean loggedInStep = false;
+    private boolean selfFetchAttempted = false;
+    private boolean syncTapped = false;
 
     private static final String HOOK = """
             (function () {
@@ -86,6 +93,32 @@ public class MainActivity extends BridgeActivity {
             })();
             """;
 
+    // Best-effort self-fetch from inside the logged-in portal page (same
+    // origin, the page's own session; cookies/tokens are never read).
+    // Candidate paths are tried in order; only bodies matching the three
+    // known shapes are posted back, everything else is dropped.
+    private static final String SELF_FETCH = """
+            (function () {
+              async function tryPaths(paths, check) {
+                for (var i = 0; i < paths.length; i++) {
+                  try {
+                    var r = await fetch(paths[i], { credentials: 'include' });
+                    if (!r.ok) continue;
+                    var t = await r.text();
+                    var j; try { j = JSON.parse(t); } catch (e) { continue; }
+                    if (check(j)) { window.AndroidAtlasBridge.post('self-fetch', t); return true; }
+                  } catch (e) {}
+                }
+                return false;
+              }
+              (async function () {
+                await tryPaths(['/attendancedropdown', '/connectportal/attendancedropdown', '/api/attendancedropdown'], function (j) { return !!(j && j.TermDropdownDetailsList); });
+                await tryPaths(['/studentattendancesummary', '/connectportal/studentattendancesummary', '/api/studentattendancesummary'], function (j) { return !!(j && j.AttendanceInfo); });
+                await tryPaths(['/timetable', '/connectportal/timetable', '/api/timetable', '/studenttimetable', '/connectportal/studenttimetable'], function (j) { return Array.isArray(j) || !!(j && (j.timetable || j.Timetable || j.Schedule || j.schedule || j.entries)); });
+              })();
+            })();
+            """;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -106,6 +139,7 @@ public class MainActivity extends BridgeActivity {
             @Override
             public void onPageStarted(WebView view, String url, Bitmap favicon) {
                 super.onPageStarted(view, url, favicon);
+                selfFetchAttempted = false;
                 view.evaluateJavascript(HOOK, null);
             }
 
@@ -116,24 +150,79 @@ public class MainActivity extends BridgeActivity {
                 if (pendingImport && url != null && url.startsWith(LOCAL_PREFIX)) {
                     pendingImport = false;
                     doImport();
+                    return;
                 }
+                if (isPortalUrl(url) && !isLoginUrl(url)) {
+                    loggedInStep = true;
+                    if (!selfFetchAttempted) {
+                        selfFetchAttempted = true;
+                        // Best-effort: ask the logged-in portal page itself (same
+                        // origin, page's own session) for the three payloads.
+                        // Cookies/tokens are never read; bodies are classified
+                        // by shape in classify() and dropped if they don't match.
+                        view.evaluateJavascript(SELF_FETCH, null);
+                    }
+                }
+                refreshSteps();
             }
         });
 
+        float density = getResources().getDisplayMetrics().density;
+
+        statusView = new TextView(this);
+        statusView.setTextColor(Color.WHITE);
+        statusView.setTextSize(13);
+        statusView.setBackgroundColor(0xCC000000);
+        int padH = (int) (12 * density), padV = (int) (8 * density);
+        statusView.setPadding(padH, padV, padH, padV);
+        FrameLayout.LayoutParams statusLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        statusLp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        statusLp.topMargin = (int) (56 * density);
+        refreshSteps();
+
         Button syncButton = new Button(this);
         syncButton.setText("Sync to Atlas");
-        float density = getResources().getDisplayMetrics().density;
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
         lp.bottomMargin = (int) (88 * density);
-        syncButton.setOnClickListener(v -> sendToAtlas());
+        syncButton.setOnClickListener(v -> {
+            // Ask the logged-in portal page itself for the payloads first
+            // (same-origin fetches using the page's own session), then import
+            // whatever has been captured (page-observed or self-fetched).
+            webView.evaluateJavascript(SELF_FETCH, null);
+            webView.postDelayed(this::sendToAtlas, 1800);
+        });
         ViewGroup parent = (ViewGroup) webView.getParent();
         if (parent != null) {
+            parent.addView(statusView, statusLp);
             parent.addView(syncButton, lp);
         }
 
         webView.post(() -> webView.loadUrl(PORTAL_URL));
+    }
+
+    private boolean isPortalUrl(String url) {
+        if (url == null) return false;
+        String host = Uri.parse(url).getHost();
+        return host != null && host.contains("upes.ac.in");
+    }
+
+    private boolean isLoginUrl(String url) {
+        if (url == null) return true;
+        String path = String.valueOf(Uri.parse(url).getPath()).toLowerCase();
+        return path.contains("login") || path.contains("signin") || path.contains("sign-in") || path.contains("/sso");
+    }
+
+    private void refreshSteps() {
+        if (statusView == null) return;
+        boolean step1 = loggedInStep || dropdownJson != null || summaryJson != null || timetableJson != null;
+        String text = "1. Log in " + (step1 ? "✓" : "○")
+                + "  2. Open Attendance " + (summaryJson != null ? "✓" : "○")
+                + "\n3. Open Timetable " + (timetableJson != null ? "✓" : "○")
+                + "  4. Tap Sync " + (syncTapped ? "✓" : "○");
+        statusView.setText(text);
     }
 
     private class PortalBridge {
@@ -172,6 +261,7 @@ public class MainActivity extends BridgeActivity {
         if (dropdownJson != null && summaryJson != null && timetableJson != null) {
             sendToAtlas();
         }
+        refreshSteps();
     }
 
     private void sendToAtlas() {
@@ -179,6 +269,8 @@ public class MainActivity extends BridgeActivity {
             Toast.makeText(this, "No portal JSON captured yet. Sign in, open the dashboard, then tap Sync to Atlas.", Toast.LENGTH_LONG).show();
             return;
         }
+        syncTapped = true;
+        refreshSteps();
         pendingImport = true;
         webView.loadUrl(LOCAL_PREFIX + "index.html");
     }
