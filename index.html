@@ -1810,6 +1810,13 @@
     </section>
 
     <!-- Student Today (Phase 2B; rendered by the main script in student mode) -->
+    <section id="student-sync-progress" class="st-card" hidden aria-label="Sync progress">
+      <div class="st-section__header"><h3 class="st-section__title">Syncing your semester…</h3></div>
+      <p class="st-t-body" id="sync-progress-stage">Starting…</p>
+      <pre id="sync-shape" class="st-code-area" hidden></pre>
+      <p id="sync-progress-error" class="st-field__error" hidden></p>
+      <div class="st-form-actions"><button type="button" class="st-btn st-btn--primary" data-action="open-portal" id="sync-retry-btn" hidden>Retry sign-in</button></div>
+    </section>
     <section id="student-today" class="st-today st-scope" aria-label="Today (student mode)"></section>
 
     <!-- KPIs -->
@@ -6345,20 +6352,109 @@
 
     /* Public sync entry point (Capacitor WebView / console can call this):
        payloads are raw parsed UPES objects; returns the sync result. */
+    function stComputeSyncChanges(beforeSessions, beforeSlots, after) {
+      const changes = [];
+      const subjName = id => { const s = (after.subjects || []).find(x => x.id === id); return s ? s.name : "A class"; };
+      for (const s of (after.sessions || [])) {
+        const b = beforeSessions.get(s.id);
+        if (!b) {
+          if (changes.length < 8) changes.push("New class: " + subjName(s.subjectId) + " on " + s.date + " at " + s.start);
+        } else if (b.status !== s.status && s.status === "cancelled") {
+          if (changes.length < 8) changes.push("Cancelled: " + subjName(s.subjectId) + " on " + s.date + " at " + s.start);
+        } else if (b.start !== s.start || b.date !== s.date) {
+          if (changes.length < 8) changes.push("Moved: " + subjName(s.subjectId) + " was " + b.date + " " + b.start + ", now " + s.date + " " + s.start);
+        }
+      }
+      for (const slot of (after.slots || [])) {
+        const b = beforeSlots.get(slot.id);
+        if (b && (b.room !== slot.room || b.start !== slot.start || b.end !== slot.end || b.weekday !== slot.weekday || b.virtualRoom !== slot.virtualRoom)) {
+          if (changes.length < 8) changes.push("Timetable changed: " + subjName(slot.subjectId) + " slot at " + slot.start + (slot.room ? " in Room " + slot.room : ""));
+        }
+      }
+      return changes;
+    }
     if (window.AtlasUpesSync && !window.AtlasUpesSync.importPayloads) {
       window.AtlasUpesSync.importPayloads = function (payloads, opts) {
+        const hadSubjects = !!(academic && academic.subjects && academic.subjects.length);
+        const beforeSessions = new Map(((academic && academic.sessions) || []).map(s => [s.id, s]));
+        const beforeSlots = new Map(((academic && academic.slots) || []).map(s => [s.id, s]));
         const res = window.AtlasUpesSync.syncUpesPayloads(academic, payloads, opts || {});
         if (res && res.ok) {
           academic = res.academic;
           if (academic.meta) academic.meta.setupDone = true;
           saveAcademicState();
+          window.__atlasLastSyncChanges = hadSubjects ? stComputeSyncChanges(beforeSessions, beforeSlots, academic) : [];
           materializeAcademic();
           setView(currentView);
         }
         return res;
       };
     }
+    let __atlasNativeSyncStateData = null;
+    function stFmtSyncTime(ms) {
+      const d = new Date(ms);
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      return d.getDate() + " " + months[d.getMonth()] + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    }
+    window.__atlasNativeSyncState = function (state) {
+      __atlasNativeSyncStateData = state || null;
+      renderSyncStatus();
+      if (currentView === "today") renderStudentToday();
+    };
+    window.__atlasShowSyncProgress = function (info) {
+      const el = $("#student-sync-progress");
+      if (!el) return;
+      el.hidden = false;
+      const stage = $("#sync-progress-stage"), err = $("#sync-progress-error"), retry = $("#sync-retry-btn"), shape = $("#sync-shape");
+      if (stage) stage.textContent = "Syncing your semester…";
+      if (err) { err.hidden = true; err.textContent = ""; }
+      if (retry) retry.hidden = true;
+      if (shape) {
+        const txt = (info && info.shape) || "";
+        shape.textContent = txt;
+        shape.hidden = !txt;
+      }
+    };
+    window.__atlasSyncProgress = function (info) {
+      const el = $("#student-sync-progress");
+      if (!el) return;
+      const stage = $("#sync-progress-stage"), err = $("#sync-progress-error"), retry = $("#sync-retry-btn"), shape = $("#sync-shape");
+      if (info && info.stage === "error") {
+        el.hidden = false;
+        if (stage) stage.textContent = "Sync failed";
+        if (err) { err.hidden = false; err.textContent = info.error || "Sync failed. Please retry."; }
+        if (retry) retry.hidden = false;
+      } else {
+        el.hidden = false;
+        if (stage) stage.textContent = "Syncing your semester…";
+      }
+      if (shape && info && info.shape) { shape.textContent = info.shape; shape.hidden = false; }
+    };
+    window.__atlasImportFromNative = function (payloads) {
+      const prog = $("#student-sync-progress");
+      const res = window.AtlasUpesSync && window.AtlasUpesSync.importPayloads ? window.AtlasUpesSync.importPayloads(payloads) : null;
+      if (res && res.ok) {
+        if (prog) prog.hidden = true;
+        if (__atlasNativeSyncStateData) {
+          __atlasNativeSyncStateData.lastSyncedAt = Date.now();
+          __atlasNativeSyncStateData.sessionExpired = false;
+          __atlasNativeSyncStateData.hasSession = true;
+        }
+        renderSyncStatus();
+        showToast("Synced your semester.");
+      } else if (prog) {
+        prog.hidden = false;
+        const err = $("#sync-progress-error"), retry = $("#sync-retry-btn"), stage = $("#sync-progress-stage");
+        if (stage) stage.textContent = "Sync failed";
+        if (err) { err.hidden = false; err.textContent = ((res && res.errors) || ["Import failed."]).join("; "); }
+        if (retry) retry.hidden = false;
+      }
+      return res;
+    };
     function stSyncStatusText() {
+      if (__atlasNativeSyncStateData && __atlasNativeSyncStateData.lastSyncedAt) {
+        return "Last synced " + stFmtSyncTime(__atlasNativeSyncStateData.lastSyncedAt) + (__atlasNativeSyncStateData.sessionExpired ? " · session expired" : "");
+      }
       if (!academic) return "Not connected yet.";
       const subjects = academic.subjects || [];
       const synced = subjects.filter(s => (s.portalCourseIds || []).length || (s.portalModuleIds || []).length).length;
@@ -6559,13 +6655,21 @@
         html += '<section class="st-setup-prompt"><h3 class="st-setup-prompt__title">Welcome to Atlas Student</h3>' +
           '<p class="st-setup-prompt__body">Connect your UPES classes and attendance in minutes, try a sample semester, or enter things yourself. Everything stays on this device.</p>' +
           '<div class="st-setup-prompt__actions">' +
-          '<button type="button" class="st-btn st-btn--primary" data-action="open-sync">Connect MyUPES (Android App / Web Sync)</button>' +
+          '<button type="button" class="st-btn st-btn--primary" data-action="open-portal">Sign in with MyUPES</button>' +
           '<button type="button" class="st-btn st-btn--secondary" data-action="load-sample">Try with Sample Semester</button>' +
           '<button type="button" class="st-btn st-btn--ghost" data-action="open-manual">Quick Manual Setup</button>' +
           '</div></section>';
       } else {
         html += '<div class="st-sync-bar"><div class="st-sync-bar__meta"><span class="st-sync-bar__status" id="today-sync-status">' + escapeHtml(stSyncStatusText()) + '</span></div>' +
           '<div class="st-sync-bar__actions"><button type="button" class="st-btn st-btn--secondary" data-action="open-sync">Sync with UPES Portal</button></div></div>';
+      }
+      if (__atlasNativeSyncStateData && __atlasNativeSyncStateData.sessionExpired) {
+        html += stBannerHtml("offline", "<strong>Session expired.</strong> Sign in again to refresh your classes.", '<button type="button" class="st-btn st-btn--primary" data-action="open-portal">Sign in with MyUPES</button>');
+      }
+      if (window.__atlasLastSyncChanges && window.__atlasLastSyncChanges.length) {
+        html += '<section class="st-card"><div class="st-section__header"><h3 class="st-section__title">Since last sync</h3></div><ul class="st-t-body">' +
+          window.__atlasLastSyncChanges.map(ch => '<li>' + escapeHtml(ch) + '</li>').join("") +
+          '</ul><div class="st-form-actions"><button type="button" class="st-btn st-btn--ghost" data-action="dismiss-sync-changes">Dismiss</button></div></section>';
       }
       html += '<div class="st-today-grid"><div class="st-today-col">';
       if (model.punch.kind !== "none" && model.punch.session) {
@@ -7036,7 +7140,11 @@
       const b = e.target.closest("[data-action]");
       if (!b) return;
       const action = b.dataset.action;
-      if (action === "open-sync") { openSyncModal(); }
+      if (action === "open-sync" || action === "open-portal") {
+        if (window.AndroidAtlasPortal && window.AndroidAtlasPortal.openLogin) window.AndroidAtlasPortal.openLogin();
+        else openSyncModal();
+      }
+      else if (action === "dismiss-sync-changes") { window.__atlasLastSyncChanges = []; renderStudentToday(); }
       else if (action === "close-sync") { closeSyncModal(); }
       else if (action === "run-sync") { stRunSync(); }
       else if (action === "copy-snippet") {
@@ -7204,6 +7312,30 @@
       const countEl = card.querySelector("[data-countdown]");
       if (countEl) countEl.textContent = punch.label;
     }, 1000);
+
+    /* Pull-to-refresh on Student Today: native silent refresh in the APK,
+       plain materialize+rerender on web. */
+    (function () {
+      const el = $("#student-today");
+      if (!el) return;
+      let startY = null;
+      el.addEventListener("touchstart", e => {
+        if (window.scrollY <= 0 && e.touches && e.touches[0]) startY = e.touches[0].clientY;
+      }, { passive: true });
+      el.addEventListener("touchend", e => {
+        if (startY === null || !e.changedTouches || !e.changedTouches[0]) return;
+        const dy = e.changedTouches[0].clientY - startY;
+        startY = null;
+        if (dy > 120) {
+          if (window.AndroidAtlasPortal && window.AndroidAtlasPortal.refresh) {
+            if (window.__atlasShowSyncProgress) window.__atlasShowSyncProgress({});
+            window.AndroidAtlasPortal.refresh();
+          } else if (materializeAcademic()) {
+            setView(currentView);
+          }
+        }
+      }, { passive: true });
+    })();
 
     /* ============ Init ============ */
     (function initVisit() {

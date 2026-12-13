@@ -122,7 +122,7 @@ function startServer(dir) {
       const checks = await page.evaluate(() => {
         const has = s => !!document.querySelector(s);
         return {
-          todaySync: has('#student-today [data-action="open-sync"]'),
+          todaySync: has('#student-today [data-action="open-sync"], #student-today [data-action="open-portal"]'),
           welcomeCard: has('#student-today .st-setup-prompt') && has('#student-today [data-action="load-sample"]') && has('#student-today [data-action="open-manual"]'),
           attendance: has("#view-attendance .st-subject-card") || has("#view-attendance .st-empty") || has("#student-attendance-root > *"),
           timetableTabs: has('#view-timetable [data-action="tt-day"]'),
@@ -141,7 +141,7 @@ function startServer(dir) {
       });
       await page.waitForTimeout(400);
       await page.evaluate(() => {
-        const b = [...document.querySelectorAll('[data-action="open-sync"]')].find(e => e.getBoundingClientRect().width > 0);
+        const b = [...document.querySelectorAll('[data-action="open-sync"], [data-action="open-portal"]')].find(e => e.getBoundingClientRect().width > 0);
         if (b) b.click();
       });
       await page.waitForTimeout(300);
