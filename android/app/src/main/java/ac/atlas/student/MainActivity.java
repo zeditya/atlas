@@ -1,14 +1,22 @@
 package ac.atlas.student;
 
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -23,23 +31,27 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Phase 3A product flow (no spike overlay/button):
- *  - Boot lands on local Atlas. If a previous sync left a portal session, a
- *    throttled silent refresh runs in the background (at most once per app
- *    open and once per 15 minutes unless manually requested).
- *  - "Sign in with MyUPES" (AndroidAtlasPortal.openLogin) loads the portal
- *    login in the WebView. The student signs in themselves (reCAPTCHA
- *    included; never bypassed, never automated).
- *  - The injected hook tees the portal page's own attendance/timetable/
- *    dropdown responses, learns each endpoint's path/method from the page's
- *    own requests, keeps the page's Authorization token in a page-local
- *    closure (memory only: never posted to native, logged, or persisted),
- *    and records request shapes (method, path, body field names/types,
- *    header names — never values) for the on-screen dev capture.
- *  - After login, the page itself replays the summary call for the full term
- *    (per the confirmed body contract; one all-courses request, falling back
- *    to sequential per-course requests) plus timetable (term start to
- *    today+14d), then hands the captured JSON to Atlas locally.
+ * Phase 3A product flow:
+ *  - Boot always lands on local Atlas. The portal WebView opens only from the
+ *    in-app "Sign in with MyUPES" action (AndroidAtlasPortal.openLogin) or a
+ *    manual pull-to-refresh. No persisted "in portal" state.
+ *  - A visible "Back to Atlas" bar (and the Android back button) leaves the
+ *    portal at any time, discarding an in-progress sync.
+ *  - After login is detected (any non-login portal page), sync starts
+ *    automatically behind a native "Syncing your semester..." overlay while
+ *    the portal page stays loaded underneath: attendancedropdown (POST,
+ *    body exactly {StudentUniqueID} from studentloginbasicinfo), then
+ *    studentattendancesummary for the full term (one all-courses request,
+ *    falling back to sequential per-course requests), then timetable
+ *    (term start .. today+14d). The page's own Authorization value is kept
+ *    in a page-local closure only (Approach A) — never posted to native,
+ *    logged, stored, or put in a URL. Request shapes (method, path, header
+ *    names, body field names/types, status) are captured for the dev
+ *    sync-details display; values are never captured.
+ *  - A sync counts as complete only when dropdown + summary for ALL courses
+ *    + timetable are captured, signalled by the page ('synccomplete'). A
+ *    45-second watchdog returns to Atlas with an incomplete error instead;
+ *    partial data is never imported (earlier good data is kept).
  */
 public class MainActivity extends BridgeActivity {
 
@@ -49,6 +61,9 @@ public class MainActivity extends BridgeActivity {
     private static final long SYNC_THROTTLE_MS = 15 * 60 * 1000L;
 
     private WebView webView;
+    private LinearLayout backBar;
+    private LinearLayout syncOverlay;
+    private TextView syncDetailView;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private String dropdownJson = null;
     private String summaryJson = null;
@@ -57,10 +72,25 @@ public class MainActivity extends BridgeActivity {
     private String pendingError = null;
     private boolean autoSyncActive = false;
     private boolean finishedSync = false;
+    private boolean syncCompleteReceived = false;
     private boolean selfFetchAttempted = false;
     private boolean driveFormAttempted = false;
+    private boolean watchdogScheduled = false;
     private boolean syncAttemptedThisOpen = false;
+    private String currentUrl = null;
     private final Map<String, String> shapes = new LinkedHashMap<>();
+    private final Runnable watchdog1 = () -> {
+        if (!autoSyncActive || finishedSync) return;
+        if (summaryJson == null && !driveFormAttempted) {
+            driveFormAttempted = true;
+            webView.evaluateJavascript("window.__atlasDriveForm && window.__atlasDriveForm()", null);
+            handler.postDelayed(() -> {
+                if (autoSyncActive && !finishedSync) finishSync();
+            }, 15000);
+        } else {
+            finishSync();
+        }
+    };
 
     private static final String HOOK = """
             (function () {
@@ -71,8 +101,10 @@ public class MainActivity extends BridgeActivity {
               var templates = {};
               var lastBody = {};
               var summaryParts = [];
+              var expectedCourses = 0;
               var syncRunning = false;
               var authFailedPosted = false;
+              var completePosted = false;
               function kindOfUrl(u) {
                 u = String(u || '').toLowerCase();
                 if (u.indexOf('attendancedropdown') >= 0) return 'dropdown';
@@ -126,12 +158,14 @@ public class MainActivity extends BridgeActivity {
                 try { Object.keys(body).forEach(function (k) { out[k] = typeof body[k]; }); } catch (e) {}
                 return out;
               }
-              function recordShape(kind, method, url, body, headers) {
+              function recordShape(kind, method, url, body, headers, status) {
                 try {
-                  window.AndroidAtlasBridge.post('shape', JSON.stringify({
+                  var rec = {
                     kind: kind, method: String(method || 'GET').toUpperCase(),
                     path: pathOf(url), bodyFields: bodyFields(body), headers: headers || []
-                  }));
+                  };
+                  if (status !== null && status !== undefined) rec.status = status;
+                  window.AndroidAtlasBridge.post('shape', JSON.stringify(rec));
                 } catch (e) {}
               }
               function findToken(obj, depth) {
@@ -164,23 +198,43 @@ public class MainActivity extends BridgeActivity {
                 } catch (e) {}
                 return null;
               }
-              function handleBody(kind, t) {
+              function coveredCourseCount() {
+                var seen = {};
+                var text = syncRunning ? combinedSummaryText() : lastBody.summary;
+                if (!text) return 0;
+                try {
+                  var j = JSON.parse(text);
+                  (j.AttendanceInfo || []).forEach(function (c) { seen[String(c.CourseId || '') + '|' + String(c.CourseName || '')] = true; });
+                  return Object.keys(seen).length;
+                } catch (e) { return 0; }
+              }
+              function postCompleteIfReady() {
+                if (completePosted) return;
+                if (!lastBody.dropdown || !lastBody.timetable) return;
+                if (expectedCourses > 0 && coveredCourseCount() < expectedCourses) return;
+                if (coveredCourseCount() === 0) return;
+                completePosted = true;
+                window.AndroidAtlasBridge.post('synccomplete', '');
+              }
+              function handleBody(kind, t, status) {
                 if (kind === 'token') {
                   try { var found = findToken(JSON.parse(t), 0); if (found && !tok) tok = found; } catch (e) {}
                   return;
                 }
                 if (kind === 'basicinfo') {
+                  recordShape('basicinfo', 'GET', '/apigateway/connect-portal/api/studentloginbasicinfo', t, [], status);
                   try {
                     var sid = findStudentId(JSON.parse(t), 0);
                     if (sid && !studentUniqueId) studentUniqueId = sid;
                   } catch (e) {}
-                  return; // never posted to native: it may carry the student id
+                  return; // never posted to native: it carries the student id
                 }
                 var k = classifyText(t);
                 if (!k) return;
                 lastBody[k] = t;
                 if (k === 'summary' && syncRunning) { summaryParts.push(t); return; }
                 window.AndroidAtlasBridge.post('data', t);
+                postCompleteIfReady();
               }
               function tee(kind, promise) {
                 try {
@@ -189,7 +243,7 @@ public class MainActivity extends BridgeActivity {
                       if (r.status === 401 || r.status === 403) {
                         if (!authFailedPosted) { authFailedPosted = true; window.AndroidAtlasBridge.post('authfailed', ''); }
                       }
-                      r.clone().text().then(function (t) { handleBody(kind, t); }).catch(function () {});
+                      r.clone().text().then(function (t) { handleBody(kind, t, r.status); }).catch(function () {});
                     } catch (e) {}
                   }).catch(function () {});
                 } catch (e) {}
@@ -206,7 +260,7 @@ public class MainActivity extends BridgeActivity {
                   try { if (args[0] && args[0].headers) authFromInit({ headers: args[0].headers }); } catch (e) {}
                   if (kind) {
                     templates[kind] = { method: String(method).toUpperCase(), url: String(url), body: (init && typeof init.body === 'string') ? init.body : null };
-                    recordShape(kind, method, url, templates[kind].body, headerNames(init));
+                    recordShape(kind, method, url, templates[kind].body, headerNames(init), null);
                   }
                   var p = of.apply(this, args);
                   if (kind) tee(kind, p);
@@ -229,14 +283,14 @@ public class MainActivity extends BridgeActivity {
                 var kind = kindOfUrl(xhr.__atlasUrl);
                 if (kind) {
                   templates[kind] = { method: String(xhr.__atlasMethod || 'GET').toUpperCase(), url: String(xhr.__atlasUrl), body: (typeof body === 'string') ? body : null };
-                  recordShape(kind, xhr.__atlasMethod, xhr.__atlasUrl, templates[kind].body, xhr.__atlasHeaders || []);
+                  recordShape(kind, xhr.__atlasMethod, xhr.__atlasUrl, templates[kind].body, xhr.__atlasHeaders || [], null);
                   xhr.addEventListener('load', function () {
                     try {
                       if (xhr.status === 401 || xhr.status === 403) {
                         if (!authFailedPosted) { authFailedPosted = true; window.AndroidAtlasBridge.post('authfailed', ''); }
                       }
                       var t = (!xhr.responseType || xhr.responseType === 'text') ? xhr.responseText : '';
-                      if (t) handleBody(kind, String(t));
+                      if (t) handleBody(kind, String(t), xhr.status);
                     } catch (e) {}
                   });
                 }
@@ -283,10 +337,16 @@ public class MainActivity extends BridgeActivity {
                 d.setDate(d.getDate() + n);
                 return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
               }
+              function fmtLikeDate(sample, isoDate) {
+                var p = isoDate.split('-');
+                if (/^[0-9]{2}-[0-9]{2}-[0-9]{4}$/.test(sample)) return p[2] + '-' + p[1] + '-' + p[0];
+                if (/^[0-9]{2}[/][0-9]{2}[/][0-9]{4}$/.test(sample)) return p[2] + '/' + p[1] + '/' + p[0];
+                return isoDate;
+              }
               function toIso(v) {
                 var s = String(v || '').slice(0, 10);
                 if (/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(s)) return s;
-                var m = s.match(/^([0-9]{1,2})[-\\/]([0-9]{1,2})[-\\/]([0-9]{4})$/);
+                var m = s.match(/^([0-9]{1,2})[-/]([0-9]{1,2})[-/]([0-9]{4})$/);
                 if (m) return m[3] + '-' + pad2(m[2]) + '-' + pad2(m[1]);
                 var d = new Date(s + 'T12:00:00');
                 if (!isNaN(d.getTime())) return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
@@ -298,7 +358,7 @@ public class MainActivity extends BridgeActivity {
                 for (var k2 in obj) { var r = findKeyRecursive(obj[k2], re, depth + 1); if (r !== null && r !== undefined) return r; }
                 return null;
               }
-              function combinedSummary() {
+              function combinedSummaryText() {
                 var infos = [];
                 var seen = {};
                 var summaryObj = null;
@@ -316,15 +376,45 @@ public class MainActivity extends BridgeActivity {
                 if (!infos.length) return null;
                 return JSON.stringify({ AttendanceSummary: summaryObj || {}, AttendanceInfo: infos });
               }
+              function isLoginPath() {
+                var p = String(location.pathname || '').toLowerCase();
+                return p.indexOf('login') >= 0 || p.indexOf('signin') >= 0 || p.indexOf('sign-in') >= 0 || p.indexOf('/sso') >= 0;
+              }
+              setInterval(function () {
+                try {
+                  if (window.__atlasLoginNotified) return;
+                  if (isLoginPath()) return;
+                  if (studentUniqueId || lastBody.dropdown || lastBody.summary) {
+                    window.__atlasLoginNotified = true;
+                    window.AndroidAtlasBridge.post('logindetected', '');
+                  }
+                } catch (e) {}
+              }, 800);
               window.__atlasRunSync = async function () {
+                if (syncRunning) return true;
                 syncRunning = true;
                 summaryParts = [];
+                completePosted = false;
                 try {
-                  // --- dropdown (template replay, then candidates) ---
+                  if (!studentUniqueId) {
+                    try { await fetchText('/apigateway/connect-portal/api/studentloginbasicinfo', { method: 'GET' }); } catch (e) {}
+                  }
+                  if (!studentUniqueId) {
+                    for (var w = 0; w < 16 && !studentUniqueId; w++) await sleep(500);
+                  }
+                  if (!lastBody.dropdown && studentUniqueId) {
+                    try {
+                      await fetchText('/apigateway/student-attendance/attendancedropdown', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ StudentUniqueID: studentUniqueId })
+                      });
+                    } catch (e) {}
+                  }
                   if (!lastBody.dropdown && templates.dropdown) {
                     try {
                       var tpl0 = templates.dropdown;
-                      var o0 = { method: tpl0.method || 'GET', credentials: 'include', headers: authHeaders() };
+                      var o0 = { method: tpl0.method || 'GET', headers: {} };
                       if (tpl0.body && String(tpl0.method).toUpperCase() !== 'GET') { o0.body = tpl0.body; o0.headers['Content-Type'] = 'application/json'; }
                       await fetchText(tpl0.url, o0);
                     } catch (e) {}
@@ -335,7 +425,7 @@ public class MainActivity extends BridgeActivity {
                       try { await fetchText(cand[i0], { method: 'GET' }); } catch (e) {}
                     }
                   }
-                  var termStart = null, termEnd = null, termCodeId = null, courseFamilyId = null, courses = [];
+                  var termStart = null, termCodeId = null, courseFamilyId = null, courses = [];
                   try {
                     var dd = JSON.parse(lastBody.dropdown || '{}');
                     courseFamilyId = findKeyRecursive(dd, /coursefamilyid/i, 0);
@@ -348,56 +438,71 @@ public class MainActivity extends BridgeActivity {
                     if (term) {
                       termCodeId = term.TermCodeId;
                       termStart = toIso(term.TermStartDate);
-                      termEnd = toIso(term.TermEndDate);
                       courses = (term.ModuleDropdownDetailsList || []).map(function (m) {
                         var idNum = Number(m.ModuleId);
                         return { ID: isFinite(idNum) && String(m.ModuleId).trim() !== '' ? idNum : m.ModuleId, Name: m.ModuleName };
                       }).filter(function (c) { return c.Name; });
                     }
                   } catch (e) {}
+                  expectedCourses = courses.length;
                   function summaryBody(courseList) {
                     return {
                       StudentUniqueID: studentUniqueId,
                       CourseFamilyId: courseFamilyId,
                       TermCodeId: termCodeId,
                       TermStartDate: termStart,
-                      TermEndDate: termEnd,
+                      TermEndDate: termStart ? toIso((JSON.parse(lastBody.dropdown || '{}').TermDropdownDetailsList || []).filter(function (t) { return String(t.TermCodeId) === String(termCodeId); })[0]?.TermEndDate) : null,
                       StartDate: termStart,
                       EndDate: todayIso(),
                       CourseList: courseList
                     };
                   }
-                  async function callSummary(courseList) {
-                    var tpl = templates.summary;
-                    var url = tpl && tpl.url ? tpl.url : null;
-                    var method = tpl && tpl.method ? String(tpl.method).toUpperCase() : 'POST';
-                    if (!url) {
-                      var paths = ['/studentattendancesummary', '/connectportal/studentattendancesummary', '/api/studentattendancesummary'];
-                      for (var pi = 0; pi < paths.length; pi++) {
-                        try {
-                          var t = await fetchText(paths[pi], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(summaryBody(courseList)) });
-                          return t;
-                        } catch (e) { if (String(e.message || '').indexOf('auth') === 0) throw e; }
-                      }
-                      throw new Error('summary path not found');
-                    }
-                    var opts = { method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(summaryBody(courseList)) };
-                    if (method === 'GET') { opts.method = 'POST'; }
-                    return await fetchText(url, opts);
+                  async function callHardcoded(courseList) {
+                    return await fetchText('/apigateway/student-attendance/studentattendancesummary', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify(summaryBody(courseList))
+                    });
                   }
-                  if (!lastBody.summary && courses.length && studentUniqueId) {
-                    var allOk = false;
+                  if (courses.length && studentUniqueId) {
+                    var okAll = false;
                     try {
-                      var allText = await callSummary(courses);
+                      var allText = await callHardcoded(courses);
                       var allJson = JSON.parse(allText);
-                      var got = (allJson.AttendanceInfo || []).length;
-                      allOk = got >= courses.length;
-                      if (!allOk) summaryParts = [];
-                    } catch (e) { allOk = false; }
-                    if (!allOk) {
+                      okAll = ((allJson.AttendanceInfo || []).length >= courses.length);
+                      if (!okAll) summaryParts = [];
+                    } catch (e) { okAll = false; if (String(e.message || '').indexOf('auth') === 0) throw e; }
+                    if (!okAll) {
                       for (var ci = 0; ci < courses.length; ci++) {
-                        try { await callSummary([courses[ci]]); } catch (e) { if (String(e.message || '').indexOf('auth') === 0) break; }
-                        await sleep(350);
+                        try { await callHardcoded([courses[ci]]); } catch (e) { if (String(e.message || '').indexOf('auth') === 0) break; }
+                        await sleep(400);
+                      }
+                    }
+                    if (coveredCourseCount() < courses.length && templates.summary) {
+                      var tpl = templates.summary;
+                      var tplBody = null;
+                      try { tplBody = JSON.parse(tpl.body || 'null'); } catch (e) {}
+                      if (tplBody && typeof tplBody === 'object' && !Array.isArray(tplBody)) {
+                        var courseKey = null, startKey = null, endKey = null;
+                        Object.keys(tplBody).forEach(function (k) {
+                          if (/course/i.test(k) && courseKey === null) courseKey = k;
+                          if (/start/i.test(k) && startKey === null) startKey = k;
+                          if (/end|to$/i.test(k) && endKey === null) endKey = k;
+                        });
+                        if (courseKey) {
+                          for (var cj = 0; cj < courses.length; cj++) {
+                            var body = JSON.parse(JSON.stringify(tplBody));
+                            body[courseKey] = courses[cj].ID;
+                            if (startKey && termStart) body[startKey] = fmtLikeDate(String(tplBody[startKey]), termStart);
+                            if (endKey) body[endKey] = fmtLikeDate(String(tplBody[endKey]), todayIso());
+                            try {
+                              var ro = { method: tpl.method || 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+                              if (String(tpl.method).toUpperCase() === 'GET') ro.method = 'POST';
+                              await fetchText(tpl.url, ro);
+                            } catch (e) {}
+                            await sleep(400);
+                          }
+                        }
                       }
                     }
                   }
@@ -423,28 +528,22 @@ public class MainActivity extends BridgeActivity {
                       } catch (e) {}
                     }
                     if (!lastBody.timetable) {
-                      var tcand = ['/timetable', '/connectportal/timetable', '/api/timetable', '/studenttimetable', '/connectportal/studenttimetable'];
-                      for (var ti2 = 0; ti2 < tcand.length && !lastBody.timetable; ti2++) {
-                        try { await fetchText(tcand[ti2], { method: 'GET' }); } catch (e) {}
-                      }
+                      try {
+                        await fetchText('/apigateway/api/timetable', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+                      } catch (e) {}
                     }
                   }
                 } finally {
                   syncRunning = false;
-                  var combined = combinedSummary();
+                  var combined = combinedSummaryText();
                   if (combined) {
                     lastBody.summary = combined;
                     window.AndroidAtlasBridge.post('data', combined);
                   }
+                  postCompleteIfReady();
                 }
                 return true;
               };
-              function fmtLikeDate(sample, isoDate) {
-                var p = isoDate.split('-');
-                if (/^[0-9]{2}-[0-9]{2}-[0-9]{4}$/.test(sample)) return p[2] + '-' + p[1] + '-' + p[0];
-                if (/^[0-9]{2}\\/[0-9]{2}\\/[0-9]{4}$/.test(sample)) return p[2] + '/' + p[1] + '/' + p[0];
-                return isoDate;
-              }
               window.__atlasDriveForm = async function () {
                 function findField(re) {
                   var els = Array.prototype.slice.call(document.querySelectorAll('select,input'));
@@ -495,19 +594,13 @@ public class MainActivity extends BridgeActivity {
                 if (courseSel.tagName === 'SELECT') {
                   for (var o = 0; o < courseSel.options.length; o++) values.push(courseSel.options[o].value);
                 } else { values = ['']; }
-                var hadSummary = !!lastBody.summary;
                 for (var v = 0; v < values.length; v++) {
                   setVal(courseSel, values[v]);
                   if (startIn) setVal(startIn, startIn.type === 'date' ? startVal : fmtLikeDate(startIn.value || '04-08-2026', startVal));
                   if (endIn) setVal(endIn, endIn.type === 'date' ? todayIso() : fmtLikeDate(endIn.value || '03-12-2026', todayIso()));
                   try { btn.click(); } catch (e) {}
                   await sleep(1500);
-                  if (lastBody.summary && !hadSummary && v >= 0) {
-                    /* portal's own response captured by the tee; one course is
-                       enough to prove the path — native watchdog will finish
-                       the sync with what was captured. */
-                    if (values.length > 1) break;
-                  }
+                  if (lastBody.summary && values.length === 1) break;
                 }
                 return true;
               };
@@ -531,17 +624,64 @@ public class MainActivity extends BridgeActivity {
         // This app never reads CookieManager.
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
+        float density = getResources().getDisplayMetrics().density;
+
+        backBar = new LinearLayout(this);
+        backBar.setOrientation(LinearLayout.HORIZONTAL);
+        backBar.setBackgroundColor(Color.parseColor("#11131A"));
+        backBar.setPadding((int) (8 * density), (int) (4 * density), (int) (8 * density), (int) (4 * density));
+        Button backBtn = new Button(this);
+        backBtn.setText("‹ Back to Atlas");
+        backBtn.setTextColor(Color.WHITE);
+        backBtn.setBackgroundColor(Color.TRANSPARENT);
+        backBtn.setOnClickListener(v -> exitPortalToAtlas());
+        backBar.addView(backBtn, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        backBar.setVisibility(View.GONE);
+
+        syncOverlay = new LinearLayout(this);
+        syncOverlay.setOrientation(LinearLayout.VERTICAL);
+        syncOverlay.setGravity(Gravity.CENTER);
+        syncOverlay.setBackgroundColor(Color.parseColor("#08090D"));
+        syncOverlay.setPadding((int) (24 * density), (int) (24 * density), (int) (24 * density), (int) (24 * density));
+        TextView syncTitle = new TextView(this);
+        syncTitle.setText("Syncing your semester…");
+        syncTitle.setTextColor(Color.WHITE);
+        syncTitle.setTextSize(20);
+        syncTitle.setGravity(Gravity.CENTER);
+        syncDetailView = new TextView(this);
+        syncDetailView.setTextColor(Color.parseColor("#A5A198"));
+        syncDetailView.setTextSize(13);
+        syncDetailView.setGravity(Gravity.CENTER);
+        syncOverlay.addView(syncTitle);
+        syncOverlay.addView(syncDetailView);
+        syncOverlay.setVisibility(View.GONE);
+
+        ViewGroup parent = (ViewGroup) webView.getParent();
+        if (parent != null) {
+            FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            barLp.gravity = Gravity.TOP;
+            parent.addView(backBar, barLp);
+            FrameLayout.LayoutParams overlayLp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            parent.addView(syncOverlay, overlayLp);
+        }
+
         getBridge().setWebViewClient(new BridgeWebViewClient(getBridge()) {
             @Override
             public void onPageStarted(WebView view, String url, Bitmap favicon) {
                 super.onPageStarted(view, url, favicon);
+                currentUrl = url;
                 selfFetchAttempted = false;
                 view.evaluateJavascript(HOOK, null);
+                updateChrome();
             }
 
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                currentUrl = url;
                 view.evaluateJavascript(HOOK, null);
                 if (url != null && url.startsWith(LOCAL_PREFIX)) {
                     forwardNativeState();
@@ -556,26 +696,87 @@ public class MainActivity extends BridgeActivity {
                         pendingImport = false;
                         showSyncProgressOnAtlas();
                         doImport();
-                    } else if (getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean("hasSession", false)
-                            && !getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean("sessionExpired", false)
-                            && !autoSyncActive) {
-                        // Silent background refresh (throttled inside startPortalSync).
-                        startPortalSync(false);
                     }
+                    updateChrome();
                     return;
                 }
-                if (isPortalUrl(url) && !isLoginUrl(url) && autoSyncActive && !finishedSync) {
-                    if (!selfFetchAttempted) {
-                        selfFetchAttempted = true;
-                        view.evaluateJavascript("window.__atlasRunSync && window.__atlasRunSync()", null);
-                        scheduleWatchdog();
-                    }
+                updateChrome();
+                if (isPortalUrl(url) && !isLoginUrl(url) && autoSyncActive && !finishedSync && !selfFetchAttempted) {
+                    beginSyncFromLogin();
                 }
             }
         });
 
-        // Boot lands on local Atlas (Capacitor start URL); the portal only
-        // opens from the in-app Sign in action or the silent refresh above.
+        // Boot lands on local Atlas (Capacitor start URL). The portal opens
+        // only from the in-app Sign in action or pull-to-refresh.
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && isPortalUrl(webView.getUrl())) {
+            exitPortalToAtlas();
+            return;
+        }
+        super.onBackPressed();
+    }
+
+    private void beginSyncFromLogin() {
+        selfFetchAttempted = true;
+        showSyncOverlay();
+        webView.evaluateJavascript("window.__atlasRunSync && window.__atlasRunSync()", null);
+        handler.removeCallbacks(watchdog1);
+        handler.postDelayed(watchdog1, 45000);
+    }
+
+    private void showSyncOverlay() {
+        if (syncOverlay != null) syncOverlay.setVisibility(View.VISIBLE);
+        if (backBar != null) backBar.setVisibility(View.GONE);
+        if (syncDetailView != null) {
+            String shapesNow = shapeText();
+            syncDetailView.setText(shapesNow.isEmpty() ? "Fetching your courses, attendance and timetable…" : shapesNow);
+        }
+        applyWebViewTopMargin(false);
+    }
+
+    private void hideSyncOverlay() {
+        if (syncOverlay != null) syncOverlay.setVisibility(View.GONE);
+        updateChrome();
+    }
+
+    private void updateChrome() {
+        boolean portal = isPortalUrl(currentUrl);
+        boolean syncing = syncOverlay != null && syncOverlay.getVisibility() == View.VISIBLE;
+        if (backBar != null) {
+            backBar.setVisibility(portal && !syncing ? View.VISIBLE : View.GONE);
+        }
+        applyWebViewTopMargin(portal && !syncing);
+    }
+
+    private void applyWebViewTopMargin(boolean withBar) {
+        if (webView == null) return;
+        ViewGroup.LayoutParams lp = webView.getLayoutParams();
+        if (lp instanceof FrameLayout.LayoutParams) {
+            int margin = withBar ? (int) (48 * getResources().getDisplayMetrics().density) : 0;
+            FrameLayout.LayoutParams flp = (FrameLayout.LayoutParams) lp;
+            if (flp.topMargin != margin) {
+                flp.topMargin = margin;
+                webView.setLayoutParams(flp);
+            }
+        }
+    }
+
+    private void exitPortalToAtlas() {
+        handler.removeCallbacks(watchdog1);
+        autoSyncActive = false;
+        finishedSync = true;
+        syncCompleteReceived = false;
+        dropdownJson = null;
+        summaryJson = null;
+        timetableJson = null;
+        pendingImport = false;
+        pendingError = null;
+        hideSyncOverlay();
+        webView.loadUrl(LOCAL_PREFIX + "index.html");
     }
 
     private class PortalLauncher {
@@ -597,40 +798,43 @@ public class MainActivity extends BridgeActivity {
         syncAttemptedThisOpen = true;
         autoSyncActive = true;
         finishedSync = false;
+        syncCompleteReceived = false;
         selfFetchAttempted = false;
         driveFormAttempted = false;
+        pendingError = null;
+        dropdownJson = null;
+        summaryJson = null;
+        timetableJson = null;
         webView.loadUrl(PORTAL_URL);
-    }
-
-    private void scheduleWatchdog() {
-        handler.postDelayed(() -> {
-            if (!autoSyncActive || finishedSync) return;
-            if (summaryJson == null && !driveFormAttempted) {
-                driveFormAttempted = true;
-                webView.evaluateJavascript("window.__atlasDriveForm && window.__atlasDriveForm()", null);
-                handler.postDelayed(this::finishSyncFromWatchdog, 15000);
-            } else {
-                finishSyncFromWatchdog();
-            }
-        }, 30000);
-    }
-
-    private void finishSyncFromWatchdog() {
-        if (!autoSyncActive || finishedSync) return;
-        finishSync();
     }
 
     private void finishSync() {
         if (finishedSync) return;
         finishedSync = true;
         autoSyncActive = false;
-        pendingImport = dropdownJson != null || summaryJson != null || timetableJson != null;
-        if (!pendingImport) {
+        handler.removeCallbacks(watchdog1);
+        hideSyncOverlay();
+        boolean complete = syncCompleteReceived && dropdownJson != null && summaryJson != null && timetableJson != null;
+        if (complete) {
+            pendingImport = true;
+            pendingError = null;
+        } else {
+            pendingImport = false;
+            String missing = missingList();
             pendingError = sessionExpiredFlag()
-                    ? "Your portal session has expired. Sign in again and retry."
-                    : "No portal data was captured. Sign in, open Attendance and Timetable, then retry.";
+                    ? "Sync incomplete — your portal session has expired. Sign in again and retry. Your earlier data is unchanged."
+                    : "Sync incomplete" + (missing.isEmpty() ? "" : " — missing " + missing) + ". Your earlier data is unchanged. Tap Retry to try again.";
         }
         webView.loadUrl(LOCAL_PREFIX + "index.html");
+    }
+
+    private String missingList() {
+        StringBuilder sb = new StringBuilder();
+        if (dropdownJson == null) sb.append("courses");
+        if (summaryJson == null) { if (sb.length() > 0) sb.append(", "); sb.append("attendance for all courses"); }
+        else if (!syncCompleteReceived) { if (sb.length() > 0) sb.append(", "); sb.append("complete attendance"); }
+        if (timetableJson == null) { if (sb.length() > 0) sb.append(", "); sb.append("timetable"); }
+        return sb.toString();
     }
 
     private boolean sessionExpiredFlag() {
@@ -647,6 +851,13 @@ public class MainActivity extends BridgeActivity {
                 } else if ("authfailed".equals(kind)) {
                     getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("sessionExpired", true).apply();
                     if (autoSyncActive) finishSync();
+                } else if ("synccomplete".equals(kind)) {
+                    syncCompleteReceived = true;
+                    if (autoSyncActive) finishSync();
+                } else if ("logindetected".equals(kind)) {
+                    if (autoSyncActive && !finishedSync && !selfFetchAttempted) {
+                        beginSyncFromLogin();
+                    }
                 } else {
                     classify(body);
                 }
@@ -660,10 +871,12 @@ public class MainActivity extends BridgeActivity {
             String kind = obj.optString("kind", "");
             String method = obj.optString("method", "");
             String path = obj.optString("path", "");
+            int status = obj.optInt("status", -1);
             JSONArray headers = obj.optJSONArray("headers");
             JSONObject fields = obj.optJSONObject("bodyFields");
             StringBuilder sb = new StringBuilder();
             sb.append(method).append(' ').append(path);
+            if (status >= 0) sb.append(" → ").append(status);
             if (headers != null && headers.length() > 0) {
                 sb.append(" headers=[");
                 for (int i = 0; i < headers.length(); i++) {
@@ -689,6 +902,9 @@ public class MainActivity extends BridgeActivity {
             // Shape strings are names/types only by construction; ignore parse failures.
         }
         forwardShapeToAtlas();
+        if (syncOverlay != null && syncOverlay.getVisibility() == View.VISIBLE && syncDetailView != null) {
+            syncDetailView.setText(shapeText());
+        }
     }
 
     private String shapeText() {
@@ -738,13 +954,7 @@ public class MainActivity extends BridgeActivity {
                 if (obj.has("TermDropdownDetailsList")) {
                     dropdownJson = body;
                 } else if (obj.has("AttendanceInfo")) {
-                    boolean firstSummary = summaryJson == null;
                     summaryJson = body;
-                    if (firstSummary && autoSyncActive && !finishedSync) {
-                        handler.postDelayed(() -> {
-                            if (autoSyncActive && !finishedSync) finishSync();
-                        }, 6000);
-                    }
                 } else if (obj.has("AttendanceSummary") || obj.has("studentattendancesummary")) {
                     summaryJson = body;
                 } else {
@@ -756,9 +966,9 @@ public class MainActivity extends BridgeActivity {
         } catch (Exception ignored) {
             // Not one of the three shapes: drop it. Bodies are never logged.
         }
-        if (dropdownJson != null && summaryJson != null && timetableJson != null) {
-            finishSync();
-        }
+        // Completeness is decided by the page ('synccomplete') because only it
+        // knows whether the summary covers ALL courses. Partial captures are
+        // kept in memory only and never imported.
     }
 
     private void doImport() {

@@ -28,22 +28,31 @@ run's Artifacts section.
 ## Owner test steps
 
 1. Install the debug APK (allow installs from this source). Open Atlas.
-2. The WebView opens `myupes-beta.upes.ac.in`. Sign in yourself, including
+2. Atlas itself opens first. Tap **Sign in with MyUPES** — only then does
+   the portal login open inside the WebView. Sign in yourself, including
    any reCAPTCHA. Do not type your password anywhere except the portal page.
    (The portal host is in Capacitor's `server.allowNavigation`, so the
    post-login redirect to `/connectportal/user/student/home/dashboard`
-   stays inside the WebView instead of opening in the system browser.)
-3. Follow the on-screen steps line — "1. Log in ✓  2. Open Attendance ○
-   3. Open Timetable ○  4. Tap Sync ○" — it ticks as data is captured.
-   The bridge also asks the logged-in portal page itself (same origin,
-   the page's own session) for the three endpoints, so you may not need
-   to browse to Attendance/Timetable at all; if a step stays unticked,
-   open that portal page manually, then tap **Sync to Atlas**. Import
-   happens automatically once all three payloads are captured.
-4. Atlas loads locally and imports. Check Attendance: for every course,
-   compare Atlas's percentage with the portal card's percentage
-   (`TotalPresentPercentageTermWise`). They should match within 0.01.
-5. Report back, per course: portal % vs Atlas %, plus any condoned counts
+   stays inside the WebView instead of opening in the system browser.
+   A "‹ Back to Atlas" bar at the top — and the Android back button —
+   return to Atlas at any time.)
+3. As soon as login is detected, sync starts automatically behind a
+   "Syncing your semester…" overlay — no taps, and you do not need to open
+   Attendance or Timetable yourself: the bridge reuses the page's own
+   session to fetch attendancedropdown, studentattendancesummary (full
+   term, all courses), and timetable (term start to today+14 days), then
+   imports everything at once and lands on Today. If anything is missing
+   after 45 seconds you get "Sync incomplete" with Retry, and your earlier
+   data is kept untouched. The Atlas sync screen also shows the dev
+   request-shape capture (method, path, header names, body field names —
+   never values) for the three endpoints.
+4. Reopening the app always lands on Atlas (never straight back into the
+   portal). Pull down on Today to refresh manually; sync bars show
+   "Last synced <time>", and an expired session shows a sign-in prompt.
+5. Check Attendance: for every course, compare Atlas's percentage with
+   the portal card's percentage (`TotalPresentPercentageTermWise`). They
+   should match within 0.01.
+6. Report back, per course: portal % vs Atlas %, plus any condoned counts
    shown. Mismatches are expected to be investigated, especially around
    condoned attendance (see the condoned assumption in `upes-sync.js`).
 
